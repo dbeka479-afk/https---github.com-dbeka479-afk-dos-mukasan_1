@@ -17,10 +17,8 @@ if not _secret_key:
     )
 SECRET_KEY = _secret_key
 
-ALLOWED_HOSTS = [
-    'dos-mukasan.kz',
-    'www.dos-mukasan.kz',
-]
+_hosts = os.environ.get('ALLOWED_HOSTS', 'dos-mukasan.kz,www.dos-mukasan.kz')
+ALLOWED_HOSTS = [h.strip() for h in _hosts.split(',') if h.strip()]
 
 # ── HTTPS / SSL ────────────────────────────────────────
 SECURE_SSL_REDIRECT             = True
