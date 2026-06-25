@@ -9,12 +9,7 @@ from core.sitemaps import sitemaps
 from two_factor.admin import AdminSiteOTPRequired, unpatch_admin
 from two_factor.urls import urlpatterns as tf_urlpatterns
 
-if settings.DEBUG:
-    # В dev-режиме отменяем monkey-patch two_factor на AdminSite.login,
-    # чтобы admin использовал стандартную форму входа без OTP.
-    unpatch_admin()
-else:
-    admin.site.__class__ = AdminSiteOTPRequired
+unpatch_admin()
 
 admin.site.site_header = "Дос-Мукасан — Управление"
 admin.site.site_title  = "Дос-Мукасан"
@@ -45,6 +40,6 @@ urlpatterns += i18n_patterns(
     prefix_default_language=False,
 )
 
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL,  document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

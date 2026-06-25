@@ -4,9 +4,7 @@ __pycache__/
 *.pyo
 
 # Django
-db.sqlite3
 staticfiles/
-media/
 logs/*.log
 
 # Виртуальное окружение
