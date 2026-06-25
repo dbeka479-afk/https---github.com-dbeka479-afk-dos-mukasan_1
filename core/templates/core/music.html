@@ -1,0 +1,477 @@
+{% extends 'core/base.html' %}
+{% load i18n static %}
+{% block title %}Музыка | Дос-Мукасан{% endblock %}
+{% block meta_description %}Музыкальный архив ансамбля «Дос-Мұқасан» — альбомы, песни, аудиозаписи. Слушайте легендарную казахскую эстраду онлайн.{% endblock %}
+{% block og_description %}Полный музыкальный архив «Дос-Мұқасан»: альбомы и песни с 1967 года. Слушайте легендарную казахскую музыку онлайн.{% endblock %}
+{% block og_type %}music.playlist{% endblock %}
+
+{% block extra_head %}
+<style>
+/* PAGE HERO */
+.music-hero {
+  position: relative; padding: 8rem 0 4rem; text-align: center; overflow: hidden;
+}
+.music-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(226,215,151,0.1) 0%, transparent 60%), var(--bg);
+}
+.music-hero::after {
+  content: ''; position: absolute; bottom: 0; left: 10%; right: 10%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.3;
+}
+.music-hero .container { position: relative; z-index: 1; }
+.music-hero__brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-style: italic; font-weight: 400;
+  color: var(--text); line-height: 1.1; margin: 0.5rem 0 0.8rem;
+}
+.music-hero__sub {
+  font-size: 0.75rem; font-weight: 700;
+  letter-spacing: 0.35em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ALBUMS GRID */
+.albums-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.album-card {
+  display: block; position: relative;
+  border-radius: 14px; overflow: hidden;
+  aspect-ratio: 3/2;
+  text-decoration: none; color: inherit;
+  background: var(--bg-3);
+  border: 1px solid var(--border-light);
+  transition: all 0.35s ease;
+  cursor: pointer;
+}
+.album-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 30px rgba(226,215,151,0.12);
+  border-color: rgba(226,215,151,0.3);
+}
+.album-card__img {
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+  transition: transform 0.5s ease;
+  filter: brightness(0.7);
+}
+.album-card:hover .album-card__img { transform: scale(1.05); filter: brightness(0.85); }
+
+/* Если нет обложки — заглушка */
+.album-card__placeholder {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #1a1505, #0d0b04);
+  font-size: 4rem; opacity: 0.4;
+}
+
+.album-card__overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 1.5rem;
+}
+.album-card__meta {
+  font-size: 0.65rem; font-weight: 700;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 0.4rem;
+}
+.album-card__title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem; font-weight: 600;
+  color: #fff; line-height: 1.2; margin-bottom: 0.5rem;
+}
+.album-card__info {
+  display: flex; align-items: center; gap: 1rem;
+  font-size: 0.75rem; color: rgba(255,255,255,0.55);
+}
+.album-card__arrow {
+  position: absolute; top: 1rem; right: 1rem;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(226,215,151,0.15);
+  border: 1px solid rgba(226,215,151,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem; color: var(--gold);
+  opacity: 0; transform: scale(0.8);
+  transition: all 0.3s;
+}
+.album-card:hover .album-card__arrow { opacity: 1; transform: scale(1); }
+
+/* TRACKS LIST */
+.tracks-list { display: flex; flex-direction: column; }
+.track-row {
+  display: flex; align-items: center; gap: 1.2rem;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-radius: 10px;
+  transition: background 0.2s;
+  cursor: pointer;
+}
+.track-row:hover { background: rgba(226,215,151,0.05); }
+.track-row:last-child { border-bottom: none; }
+
+.track-num {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; font-weight: 700;
+  color: var(--text-dim); flex-shrink: 0;
+  transition: all 0.2s;
+}
+.track-row:hover .track-num {
+  background: var(--gold); color: #000; border-color: var(--gold);
+}
+.track-row.playing .track-num {
+  background: var(--gold); color: #000; border-color: var(--gold);
+}
+
+.track-info { flex: 1; min-width: 0; }
+.track-title {
+  font-size: 0.95rem; font-weight: 600; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.track-row.playing .track-title { color: var(--gold); }
+.track-album {
+  font-size: 0.75rem; color: var(--text-dim); margin-top: 0.1rem;
+}
+
+.track-duration {
+  font-size: 0.78rem; color: var(--text-dim); flex-shrink: 0;
+}
+
+/* ── ПРОГРЕСС-БАР СВЕРХУ ── */
+.bp-progress-top {
+  width: 100%;
+  height: 3px;
+  background: rgba(255,255,255,0.08);
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  transition: height 0.2s;
+}
+.bp-progress-top:hover { height: 5px; }
+
+.bp-progress-top__fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+  border-radius: 0 2px 2px 0;
+  width: 0%;
+  transition: width 0.1s linear;
+  pointer-events: none;
+}
+
+/* Ползунок-точка */
+.bp-progress-top__thumb {
+  position: absolute;
+  top: 50%; right: calc(100% - var(--pct, 0%));
+  transform: translate(50%, -50%);
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  box-shadow: 0 0 8px rgba(226,215,151,0.6);
+}
+.bp-progress-top:hover .bp-progress-top__thumb { opacity: 1; }
+
+/* ── ОСНОВНАЯ СТРОКА ── */
+.bp-row {
+  display: flex;
+  align-items: center;
+  padding: 0.7rem 2rem;
+  gap: 0;
+  height: 64px;
+}
+
+/* ЛЕВАЯ ЧАСТЬ — обложка + инфо */
+.bp-left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex: 1;
+  min-width: 0;
+}
+.bp-cover {
+  width: 42px; height: 42px;
+  border-radius: 6px;
+  background: var(--bg-3);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; color: var(--gold-dark);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.bp-cover img { width: 100%; height: 100%; object-fit: cover; }
+.bp-info { min-width: 0; }
+.bp-title {
+  font-size: 0.85rem; font-weight: 600;
+  color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 200px;
+}
+.bp-album {
+  font-size: 0.72rem; color: var(--text-muted);
+  margin-top: 1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+/* ЦЕНТРАЛЬНАЯ ЧАСТЬ — управление */
+.bp-center {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.bp-ctrl {
+  background: none; border: none;
+  color: rgba(255,255,255,0.45);
+  cursor: pointer;
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  transition: color 0.2s, background 0.2s;
+  font-size: 0.95rem;
+}
+.bp-ctrl:hover {
+  color: #fff;
+  background: rgba(255,255,255,0.07);
+}
+.bp-ctrl.active { color: var(--gold); }
+
+/* Кнопка PLAY — большая, жёлтая */
+.bp-ctrl--play {
+  width: 40px; height: 40px;
+  background: var(--gold);
+  color: #000;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.bp-ctrl--play:hover {
+  background: var(--gold-light);
+  color: #000;
+  transform: scale(1.06);
+}
+
+/* Иконки SVG кнопок */
+.bp-ctrl svg {
+  width: 18px; height: 18px;
+  fill: currentColor;
+}
+.bp-ctrl--play svg { width: 16px; height: 16px; }
+
+/* ПРАВАЯ ЧАСТЬ — время + громкость */
+.bp-right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1;
+  justify-content: flex-end;
+}
+.bp-times {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+  min-width: 80px;
+  text-align: right;
+}
+
+/* Громкость */
+.bp-vol-wrap {
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.bp-vol-icon {
+  background: none; border: none;
+  color: rgba(255,255,255,0.45);
+  cursor: pointer; font-size: 1rem;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; transition: color 0.2s, background 0.2s;
+}
+.bp-vol-icon:hover { color: #fff; background: rgba(255,255,255,0.07); }
+
+.bp-vol-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 80px; height: 3px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+  transition: height 0.2s;
+}
+.bp-vol-slider:hover { height: 4px; }
+.bp-vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.bp-vol-slider:hover::-webkit-slider-thumb {
+  background: var(--gold);
+  transform: scale(1.2);
+}
+.bp-vol-slider::-moz-range-thumb {
+  width: 12px; height: 12px;
+  border-radius: 50%; border: none;
+  background: #fff; cursor: pointer;
+}
+
+/* Отступ снизу для контента чтобы плеер не перекрывал */
+body.player-open { padding-bottom: 72px; }
+
+@media (max-width: 768px) {
+  .bp-row { padding: 0.7rem 1rem; }
+  .bp-title, .bp-album { max-width: 120px; }
+  .bp-times { display: none; }
+  .bp-vol-slider { width: 60px; }
+  .bp-center { gap: 0.1rem; }
+}
+/* Прогресс */
+.bp-progress {
+  flex: 1; max-width: 300px;
+  display: flex; flex-direction: column; gap: 0.3rem;
+}
+.bp-bar {
+  width: 100%; height: 3px; background: var(--bg-3);
+  border-radius: 2px; cursor: pointer; position: relative;
+}
+.bp-bar-fill {
+  height: 100%; background: var(--gold);
+  border-radius: 2px; width: 0%;
+  transition: width 0.1s linear;
+}
+.bp-times {
+  display: flex; justify-content: space-between;
+  font-size: 0.68rem; color: var(--text-dim);
+}
+
+/* Громкость */
+.bp-volume {
+  display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;
+}
+.bp-volume-icon { font-size: 0.9rem; color: var(--text-muted); cursor: pointer; }
+.bp-volume input[type=range] {
+  width: 80px; height: 3px; appearance: none;
+  background: var(--bg-3); border-radius: 2px; cursor: pointer;
+}
+.bp-volume input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 11px; height: 11px;
+  border-radius: 50%; background: var(--gold);
+}
+
+/* Пусто */
+.music-empty {
+  text-align: center; padding: 5rem 2rem; color: var(--text-muted);
+}
+.music-empty__icon { font-size: 4rem; opacity: 0.2; margin-bottom: 1.5rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="music-hero">
+  <div class="container">
+    <span class="tag">{% trans "Аудиоархив" %}</span>
+    <h1 class="music-hero__brand">Дос-Мукасан</h1>
+    <p class="music-hero__sub">{% trans "1967 год — легенда казахстанской музыки" %}</p>
+  </div>
+</section>
+
+<!-- АЛЬБОМЫ -->
+{% if albums %}
+<section class="section">
+  <div class="container">
+    <div class="section-header" style="text-align:left;margin-bottom:2rem">
+      <span class="tag">{% trans "Дискография" %}</span>
+      <h2 class="section-title">{% trans "Альбомы" %}</h2>
+    </div>
+    <div class="albums-grid">
+      {% for album in albums %}
+      <a href="{% url 'core:album_detail' album.pk %}" class="album-card">
+        {% if album.cover %}
+          <img src="{{ album.cover.url }}" alt="{{ album.title }}" class="album-card__img" loading="lazy">
+        {% else %}
+          <div class="album-card__placeholder">◈</div>
+        {% endif %}
+        <div class="album-card__overlay">
+          <div class="album-card__meta">
+            {{ album.year }} · {{ album.get_album_type_display }}
+          </div>
+          <div class="album-card__title">{{ album.title }}</div>
+          <div class="album-card__info">
+            <span>{% blocktrans with count=album.songs.count %}{{ count }} песен{% endblocktrans %}</span>
+            {% if album.photos.count %}
+            <span>· {% blocktrans with count=album.photos.count %}{{ count }} фото{% endblocktrans %}</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="album-card__arrow">→</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ТРЕКИ -->
+<section class="section {% if albums %}section--dark{% endif %}">
+  <div class="container">
+    <div class="section-header" style="text-align:left;margin-bottom:2rem">
+      <span class="tag">{% trans "Треки" %}</span>
+      <h2 class="section-title">{% trans "Легендарные песни" %}</h2>
+    </div>
+
+    {% if songs %}
+    <div class="tracks-list" id="tracksList">
+      {% for song in songs %}
+      <div class="track-row"
+           data-index="{{ forloop.counter0 }}"
+           data-src="{{ song.audio_file.url }}"
+           data-title="{{ song.title }}"
+           data-album="{% if song.album %}{{ song.album.title }}{% else %}Дос-Мукасан{% endif %}"
+           data-cover="{% if song.cover_image %}{{ song.cover_image.url }}{% elif song.album and song.album.cover %}{{ song.album.cover.url }}{% endif %}"
+           onclick="playTrack(this)">
+        <div class="track-num">{{ forloop.counter|stringformat:"02d" }}</div>
+        <div class="track-info">
+          <div class="track-title">{{ song.title }}</div>
+          <div class="track-album">
+            {% if song.album %}{{ song.album.title }}{% else %}Дос-Мукасан{% endif %}
+            {% if song.year %} · {{ song.year }}{% endif %}
+          </div>
+        </div>
+        {% if song.duration %}
+        <div class="track-duration">{{ song.duration }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="music-empty">
+      <div class="music-empty__icon">♪</div>
+      <h3>{% trans "Музыкальный архив пополняется" %}</h3>
+      <p>{% trans "Добавьте MP3 файлы через панель управления" %}</p>
+      <a href="/mukasan-panel/core/song/add/" class="btn btn--gold" style="margin-top:1.5rem">
+        {% trans "Добавить песню →" %}
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+
+{% endblock %}

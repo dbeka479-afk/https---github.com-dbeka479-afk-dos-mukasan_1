@@ -1,0 +1,389 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block meta_description %}{{ album.title }}{% if album.year %} ({{ album.year }}){% endif %} — {{ album.description|striptags|truncatechars:130 }}{% endblock %}
+{% block og_description %}{{ album.title }}{% if album.year %} ({{ album.year }}){% endif %} · ансамбль «Дос-Мұқасан». {{ album.description|striptags|truncatechars:100 }}{% endblock %}
+{% block og_image %}{% if album.cover %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ album.cover.url }}">{% else %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/img/dos-m.jpg' %}">{% endif %}{% endblock %}
+{% block twitter_image %}{% if album.cover %}<meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ album.cover.url }}">{% else %}<meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/img/dos-m.jpg' %}">{% endif %}{% endblock %}
+{% block og_type %}music.album{% endblock %}
+{% block schema_org %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MusicAlbum",
+  "name": "{{ album.title }}",
+  {% if album.year %}"datePublished": "{{ album.year }}",{% endif %}
+  "description": "{{ album.description|striptags|escapejs }}",
+  {% if album.cover %}"image": "{{ request.scheme }}://{{ request.get_host }}{{ album.cover.url }}",{% endif %}
+  "byArtist": {
+    "@type": "MusicGroup",
+    "name": "Дос-Мұқасан",
+    "url": "{{ request.scheme }}://{{ request.get_host }}"
+  },
+  "numTracks": {{ songs|length }},
+  "url": "{{ request.build_absolute_uri }}"
+}
+</script>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+.album-hero {
+  position: relative; min-height: 55vh;
+  display: flex; align-items: flex-end; overflow: hidden;
+}
+.album-hero__bg {
+  position: absolute; inset: 0; z-index: 0;
+}
+.album-hero__bg img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: brightness(0.4) saturate(0.7);
+}
+.album-hero__bg-placeholder {
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, #1a1505, #0d0b04);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8rem; opacity: 0.15;
+}
+.album-hero__dim {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.98) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.2) 100%);
+}
+.album-hero__content {
+  position: relative; z-index: 2;
+  padding: 4rem 0 3rem; width: 100%;
+}
+.album-hero__type {
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--gold);
+  margin-bottom: 0.8rem;
+}
+.album-hero__title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 700; color: #fff; line-height: 1.1;
+  margin-bottom: 1rem;
+}
+.album-hero__meta {
+  display: flex; gap: 1.5rem; flex-wrap: wrap;
+  font-size: 0.82rem; color: rgba(255,255,255,0.55);
+}
+.album-hero__back {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: 0.78rem; color: rgba(255,255,255,0.5);
+  text-decoration: none; margin-bottom: 1.5rem;
+  transition: color 0.2s;
+}
+.album-hero__back:hover { color: var(--gold); }
+
+/* LAYOUT */
+.album-layout {
+  display: grid; grid-template-columns: 1fr 380px;
+  gap: 3rem; align-items: start;
+}
+@media(max-width:900px) { .album-layout { grid-template-columns: 1fr; } }
+
+/* TRACKS */
+.al-tracks { display: flex; flex-direction: column; }
+.al-track {
+  display: flex; align-items: center; gap: 1.2rem;
+  padding: 0.9rem 0.8rem; border-radius: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  cursor: pointer; transition: background 0.2s;
+}
+.al-track:hover { background: rgba(226,215,151,0.06); }
+.al-track:last-child { border-bottom: none; }
+.al-track.playing { background: rgba(226,215,151,0.08); }
+
+.al-track-num {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 700; color: var(--text-dim);
+  flex-shrink: 0; transition: all 0.2s;
+}
+.al-track:hover .al-track-num,
+.al-track.playing .al-track-num {
+  background: var(--gold); color: #000; border-color: var(--gold);
+}
+.al-track-title {
+  font-size: 0.92rem; font-weight: 600; color: var(--text); flex: 1;
+}
+.al-track.playing .al-track-title { color: var(--gold); }
+.al-track-dur { font-size: 0.75rem; color: var(--text-dim); }
+
+/* PHOTOS GRID */
+.album-photos-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.8rem;
+}
+.album-photo-item {
+  aspect-ratio: 1; border-radius: 10px; overflow: hidden;
+  cursor: pointer; border: 1px solid var(--border-light);
+  transition: all 0.3s;
+}
+.album-photo-item:hover {
+  border-color: var(--gold); transform: scale(1.03);
+  box-shadow: 0 0 20px rgba(226,215,151,0.2);
+}
+.album-photo-item img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.4s;
+}
+.album-photo-item:hover img { transform: scale(1.08); }
+
+/* MINI PLAYER */
+.al-player {
+  position: sticky; top: 100px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border-light);
+  border-radius: 20px; padding: 1.8rem;
+}
+.al-player__cover {
+  width: 100%; aspect-ratio: 1; border-radius: 14px; overflow: hidden;
+  margin-bottom: 1.5rem; background: var(--bg-3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 5rem; color: var(--gold-dark); opacity: 0.5;
+  border: 1px solid var(--border-light);
+}
+.al-player__cover img { width: 100%; height: 100%; object-fit: cover; }
+.al-player__title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem; color: var(--text); margin-bottom: 0.2rem;
+}
+.al-player__sub { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1.2rem; }
+.al-player__bar {
+  width: 100%; height: 3px; background: var(--bg-3);
+  border-radius: 2px; cursor: pointer; margin-bottom: 0.4rem;
+}
+.al-player__fill {
+  height: 100%; background: var(--gold); border-radius: 2px;
+  width: 0%; transition: width 0.1s linear;
+}
+.al-player__times {
+  display: flex; justify-content: space-between;
+  font-size: 0.68rem; color: var(--text-dim); margin-bottom: 1.2rem;
+}
+.al-player__controls {
+  display: flex; align-items: center; justify-content: center; gap: 1rem;
+}
+.al-ctrl {
+  background: none; border: none; color: var(--text-muted);
+  font-size: 1.2rem; cursor: pointer; transition: color 0.2s;
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+}
+.al-ctrl:hover { color: var(--text); }
+.al-ctrl--play {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--gold); color: #000; font-size: 1.2rem;
+  transition: all 0.2s;
+}
+.al-ctrl--play:hover { background: var(--gold-light); transform: scale(1.06); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="album-hero">
+  <div class="album-hero__bg">
+    {% if album.cover %}
+      <img src="{{ album.cover.url }}" alt="{{ album.title }}">
+    {% else %}
+      <div class="album-hero__bg-placeholder">◈</div>
+    {% endif %}
+    <div class="album-hero__dim"></div>
+  </div>
+  <div class="album-hero__content">
+    <div class="container">
+      <a href="{% url 'core:music' %}" class="album-hero__back">← Назад к музыке</a>
+      <div class="album-hero__type">
+        {{ album.get_album_type_display }}
+      </div>
+      <h1 class="album-hero__title">{{ album.title }}</h1>
+      <div class="album-hero__meta">
+        {% if album.year %}<span> {{ album.year }}</span>{% endif %}
+        {% if songs %}<span> {{ songs|length }} песен</span>{% endif %}
+        {% if photos %}<span>📷 {{ photos|length }} фото</span>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- КОНТЕНТ -->
+<section class="section">
+  <div class="container">
+
+    {% if album.description %}
+    <p style="max-width:700px;color:var(--text-muted);font-size:1rem;line-height:1.8;margin-bottom:3rem">
+      {{ album.description }}
+    </p>
+    {% endif %}
+
+    <div class="album-layout">
+
+      <!-- СЛЕВА: треки + фото -->
+      <div>
+        <!-- Треки -->
+        {% if songs %}
+        <div style="margin-bottom:3rem">
+          <span class="tag">Треки</span>
+          <div class="al-tracks" style="margin-top:1.2rem" id="alTracks">
+            {% for song in songs %}
+            <div class="al-track"
+                 data-index="{{ forloop.counter0 }}"
+                 data-src="{{ song.audio_file.url }}"
+                 data-title="{{ song.title }}"
+                 onclick="alPlay(this)">
+              <div class="al-track-num">{{ forloop.counter|stringformat:"02d" }}</div>
+              <div class="al-track-title">{{ song.title }}</div>
+              {% if song.duration %}
+              <div class="al-track-dur">{{ song.duration }}</div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Фотографии альбома -->
+        {% if photos %}
+        <div>
+          <span class="tag">Фото из архива</span>
+          <div class="album-photos-grid" style="margin-top:1.2rem">
+            {% for p in photos %}
+            <div class="album-photo-item"
+                 onclick="openAlbumPhoto('{{ p.image.url }}', '{{ p.caption }}')"
+                 title="{{ p.caption }}">
+              <img src="{{ p.image.url }}" alt="{{ p.caption }}" loading="lazy">
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if not songs and not photos %}
+        <div style="text-align:center;padding:4rem 2rem;color:var(--text-muted)">
+          <div style="font-size:3rem;opacity:0.2;margin-bottom:1rem">◈</div>
+          <p>Материалы добавляются через панель управления</p>
+          <a href="/mukasan-panel/core/album/{{ album.pk }}/change/" class="btn btn--outline" style="margin-top:1rem">
+            Редактировать альбом →
+          </a>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- СПРАВА: мини-плеер -->
+      {% if songs %}
+      <div class="al-player">
+        <div class="al-player__cover" id="alCover">
+          {% if album.cover %}
+            <img src="{{ album.cover.url }}" alt="{{ album.title }}">
+          {% else %}◈{% endif %}
+        </div>
+        <div class="al-player__title" id="alTitle">Выберите трек</div>
+        <div class="al-player__sub" id="alSub">{{ album.title }}</div>
+        <div class="al-player__bar" onclick="alSeek(event)">
+          <div class="al-player__fill" id="alFill"></div>
+        </div>
+        <div class="al-player__times">
+          <span id="alCur">0:00</span>
+          <span id="alTot">0:00</span>
+        </div>
+        <div class="al-player__controls">
+          <button class="al-ctrl" onclick="alPrev()">⏮</button>
+          <button class="al-ctrl al-ctrl--play" id="alPlayBtn" onclick="alToggle()">▶</button>
+          <button class="al-ctrl" onclick="alNext()">⏭</button>
+        </div>
+        <audio id="alAudio"></audio>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</section>
+
+<!-- LIGHTBOX для фото -->
+<div id="alLightbox" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.95);align-items:center;justify-content:center;flex-direction:column;gap:1rem"
+     onclick="this.style.display='none'">
+  <img id="alLbImg" src="" alt="" style="max-height:85vh;max-width:90vw;border-radius:10px;object-fit:contain">
+  <p id="alLbCaption" style="color:rgba(255,255,255,0.6);font-size:0.85rem"></p>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Сбор треков
+const alTracks = [];
+document.querySelectorAll('.al-track').forEach(r => {
+  alTracks.push({ src: r.dataset.src, title: r.dataset.title });
+});
+
+const alAudio   = document.getElementById('alAudio');
+const alPlayBtn = document.getElementById('alPlayBtn');
+const alFill    = document.getElementById('alFill');
+const alCur     = document.getElementById('alCur');
+const alTot     = document.getElementById('alTot');
+const alTitle   = document.getElementById('alTitle');
+
+let alIdx = -1, alOn = false;
+
+function fmt(s) {
+  if (!s||isNaN(s)) return '0:00';
+  return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+}
+
+function alPlay(row) {
+  document.querySelectorAll('.al-track').forEach(r => r.classList.remove('playing'));
+  row.classList.add('playing');
+  alIdx = +row.dataset.index;
+  alAudio.src = alTracks[alIdx].src;
+  alTitle.textContent = alTracks[alIdx].title;
+  alAudio.play().then(() => { alOn=true; alPlayBtn.textContent='⏸'; }).catch(()=>{});
+}
+
+function alToggle() {
+  if (!alAudio.src) { if(alTracks.length) alPlay(document.querySelector('.al-track')); return; }
+  alOn = !alOn;
+  alOn ? (alAudio.play(), alPlayBtn.textContent='⏸') : (alAudio.pause(), alPlayBtn.textContent='▶');
+}
+
+function alPrev() {
+  if (!alTracks.length) return;
+  const i = (alIdx-1+alTracks.length)%alTracks.length;
+  alPlay(document.querySelectorAll('.al-track')[i]);
+}
+function alNext() {
+  if (!alTracks.length) return;
+  const i = (alIdx+1)%alTracks.length;
+  alPlay(document.querySelectorAll('.al-track')[i]);
+}
+
+alAudio.addEventListener('ended', alNext);
+alAudio.addEventListener('timeupdate', () => {
+  if (!alAudio.duration) return;
+  alFill.style.width = (alAudio.currentTime/alAudio.duration*100)+'%';
+  alCur.textContent  = fmt(alAudio.currentTime);
+});
+alAudio.addEventListener('loadedmetadata', () => {
+  alTot.textContent = fmt(alAudio.duration);
+});
+
+function alSeek(e) {
+  const pct = e.offsetX / e.currentTarget.offsetWidth;
+  if (alAudio.duration) alAudio.currentTime = pct * alAudio.duration;
+}
+
+// Lightbox для фото
+function openAlbumPhoto(src, caption) {
+  const lb = document.getElementById('alLightbox');
+  document.getElementById('alLbImg').src        = src;
+  document.getElementById('alLbCaption').textContent = caption || '';
+  lb.style.display = 'flex';
+  event.stopPropagation();
+}
+</script>
+{% endblock %}

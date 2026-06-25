@@ -1,0 +1,448 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: dos-mukasan 1.0\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+# ─── NAVIGATION ───
+msgid "Главная"
+msgstr "Home"
+
+msgid "История"
+msgstr "History"
+
+msgid "Участники"
+msgstr "Members"
+
+msgid "Архив"
+msgstr "Archive"
+
+msgid "Музыка"
+msgstr "Music"
+
+msgid "Галерея"
+msgstr "Gallery"
+
+msgid "Контакты"
+msgstr "Contact"
+
+msgid "Меню"
+msgstr "Menu"
+
+# ─── FOOTER ───
+msgid "Навигация"
+msgstr "Navigation"
+
+msgid "Соцсети"
+msgstr "Social Media"
+
+msgid "О проекте"
+msgstr "About"
+
+msgid "История ансамбля"
+msgstr "Ensemble History"
+
+msgid "Досым Сулеев"
+msgstr "Dosym Suleev"
+
+msgid "Голос эпохи. Душа народа."
+msgstr "Voice of the Era. Soul of the People."
+
+msgid "1967 — настоящее время"
+msgstr "1967 — present"
+
+msgid ""
+"Цифровой музей-архив создан студентом университета в рамках конкурсного "
+"проекта. Будущий официальный сайт ансамбля."
+msgstr ""
+"Digital museum-archive created by a university student as a competition "
+"project. Future official website of the ensemble."
+
+msgid "© 2026 Дос-Мукасан · Цифровой музей-архив · Алматы, Казахстан"
+msgstr "© 2026 Dos-Mukasan · Digital museum-archive · Almaty, Kazakhstan"
+
+# ─── HOME PAGE ───
+msgid "Дос-Мукасан — Легенда казахской музыки"
+msgstr "Dos-Mukasan — Legend of Kazakh Music"
+
+msgid "ДОС-<br>МУКАСАН"
+msgstr "DOS-<br>MUKASAN"
+
+msgid "ЛЕГЕНДА КАЗАХСТАНСКОЙ МУЗЫКИ"
+msgstr "LEGEND OF KAZAKHSTANI MUSIC"
+
+msgid "ГАЛЕРЕЯ"
+msgstr "GALLERY"
+
+msgid "СЛУШАТЬ МУЗЫКУ"
+msgstr "LISTEN TO MUSIC"
+
+msgid "Об ансамбле"
+msgstr "About the Ensemble"
+
+msgid "Больше полувека"
+msgstr "More than half a century"
+
+msgid "музыкальной истории"
+msgstr "of musical history"
+
+msgid ""
+"В 1967 году шестеро студентов Казахского политехнического института\n"
+"          взяли в руки гитары — и родился «Дос-Мукасан». Они не просто играли\n"
+"          музыку: они первыми соединили дух казахской степи с ритмами мировой\n"
+"          эстрады, открыв новую эпоху в истории отечественной культуры."
+msgstr ""
+"In 1967, six students from the Kazakh Polytechnic Institute picked up guitars "
+"— and Dos-Mukasan was born. They did not simply play music: they were the "
+"first to blend the spirit of the Kazakh steppe with the rhythms of world pop, "
+"opening a new era in the history of national culture."
+
+msgid ""
+"Их песни — «Дударай», «Жайдарман», «Алия» — звучали на каждой свадьбе\n"
+"          и в каждом доме от Алматы до Москвы. Полвека спустя эти мелодии\n"
+"          по-прежнему передаются от отцов к детям — живые, тёплые, свои."
+msgstr ""
+"Their songs — \"Dudaray\", \"Zhaiderman\", \"Aliya\" — rang out at every wedding "
+"and in every home from Almaty to Moscow. Half a century later, these melodies "
+"are still passed from fathers to children — alive, warm, and beloved."
+
+msgid "«Музыка не стареет — она просто ждёт, когда её снова услышат»"
+msgstr "\"Music never ages — it simply waits to be heard again\""
+
+msgid "Читать историю →"
+msgstr "Read the History →"
+
+msgid "лет на сцене"
+msgstr "years on stage"
+
+msgid "записанных песен"
+msgstr "recorded songs"
+
+msgid "участников"
+msgstr "members"
+
+msgid "год основания"
+msgstr "founded"
+
+# ─── ARCHIVE ───
+msgid "Сохраняя историю."
+msgstr "Preserving history."
+
+msgid "Вдохновляя будущее."
+msgstr "Inspiring the future."
+
+msgid "Поиск по архиву"
+msgstr "Search archive"
+
+msgid "Введите название материала..."
+msgstr "Enter material title..."
+
+msgid "Период"
+msgstr "Period"
+
+msgid "Выберите период"
+msgstr "Select period"
+
+msgid "1980-е годы"
+msgstr "1980s"
+
+msgid "1990-е годы"
+msgstr "1990s"
+
+msgid "2000-е годы"
+msgstr "2000s"
+
+msgid "2010-е и далее"
+msgstr "2010s and beyond"
+
+msgid "Год"
+msgstr "Year"
+
+msgid "Выберите год"
+msgstr "Select year"
+
+msgid "Все годы"
+msgstr "All years"
+
+msgid "Тип материала"
+msgstr "Material type"
+
+msgid "Выберите тип"
+msgstr "Select type"
+
+msgid "Все материалы"
+msgstr "All materials"
+
+msgid "Сортировка"
+msgstr "Sort"
+
+msgid "Сначала старые"
+msgstr "Oldest first"
+
+msgid "По названию"
+msgstr "By title"
+
+msgid "Сначала новые"
+msgstr "Newest first"
+
+msgid "Материалы"
+msgstr "Materials"
+
+msgid "Найдено:"
+msgstr "Found:"
+
+msgid "Сбросить"
+msgstr "Reset"
+
+msgid "Читать полностью →"
+msgstr "Read more →"
+
+msgid "Материалов пока нет"
+msgstr "No materials yet"
+
+msgid "Для выбранных фильтров документы ещё не добавлены."
+msgstr "No documents have been added for the selected filters."
+
+msgid "Добавить материал →"
+msgstr "Add material →"
+
+# ─── CONTACT PAGE ───
+msgid "Контакты | Дос-Мукасан"
+msgstr "Contact | Dos-Mukasan"
+
+msgid "Контакты — Дос-Мукасан"
+msgstr "Contact — Dos-Mukasan"
+
+msgid "Свяжитесь с командой архива «Дос-Мұқасан». Адрес, телефон, email и форма обратной связи."
+msgstr "Contact the Dos-Mukasan archive team. Address, phone, email and contact form."
+
+msgid "Связаться с нами"
+msgstr "Get in Touch"
+
+msgid "Контакты"
+msgstr "Contact"
+
+msgid "Если у вас есть вопросы, архивные материалы или предложения о сотрудничестве — мы рады вашему сообщению."
+msgstr "If you have questions, archival materials or partnership proposals — we welcome your message."
+
+msgid "Адрес"
+msgstr "Address"
+
+msgid "Казахстан, Алматы, 050000"
+msgstr "Kazakhstan, Almaty, 050000"
+
+msgid "ул. Сатпаева, 22, офис 301"
+msgstr "22 Satpayev St., Office 301"
+
+msgid "Телефон"
+msgstr "Phone"
+
+msgid "Электронная почта"
+msgstr "Email"
+
+msgid "Время работы"
+msgstr "Working hours"
+
+msgid "Пн — Пт: 10:00 — 18:00"
+msgstr "Mon — Fri: 10:00 — 18:00"
+
+msgid "Сб — Вс: выходные дни"
+msgstr "Sat — Sun: closed"
+
+msgid "Карта расположения"
+msgstr "Location map"
+
+msgid "Сообщение отправлено!"
+msgstr "Message sent!"
+
+msgid "Спасибо, мы свяжемся с вами в ближайшее время."
+msgstr "Thank you, we will get back to you shortly."
+
+msgid "Написать ещё"
+msgstr "Send another"
+
+msgid "Написать нам"
+msgstr "Write to Us"
+
+msgid "Все поля обязательны для заполнения."
+msgstr "All fields are required."
+
+msgid "Ваше имя"
+msgstr "Your name"
+
+msgid "Иван Иванов"
+msgstr "John Smith"
+
+msgid "Тема"
+msgstr "Subject"
+
+msgid "Предложение о сотрудничестве"
+msgstr "Partnership proposal"
+
+msgid "Сообщение"
+msgstr "Message"
+
+msgid "Напишите ваш вопрос или предложение..."
+msgstr "Write your question or suggestion..."
+
+msgid "Отправить сообщение"
+msgstr "Send message"
+
+# ─── ABOUT PAGE (about.html) ───
+msgid "ГОЛОС ЭПОХИ"
+msgstr "VOICE OF AN ERA"
+
+msgid "История легендарного ансамбля, покорившего сердца миллионов."
+msgstr "The history of a legendary ensemble that captured millions of hearts."
+
+msgid "Песни, которые знают. Музыка, которую помнят."
+msgstr "Songs that are known. Music that is remembered."
+
+msgid "Основание"
+msgstr "Foundation"
+
+msgid "Рождение легенды"
+msgstr "Birth of a Legend"
+
+msgid "Основатели ансамбля"
+msgstr "Founders of the Ensemble"
+
+msgid "Ключевой участник"
+msgstr "Key Member"
+
+msgid "Биография →"
+msgstr "Biography →"
+
+msgid "Хронология"
+msgstr "Timeline"
+
+msgid "История в датах"
+msgstr "History in Dates"
+
+msgid "Все"
+msgstr "All"
+
+msgid "Смотреть архив →"
+msgstr "View Archive →"
+
+msgid "Основание ансамбля"
+msgstr "Founding of the Ensemble"
+
+msgid "Студенты политеха создали «Дос-Мукасан». Первые репетиции в общежитии, первые выступления на студенческих вечерах."
+msgstr "Polytechnic students founded «Dos-Mukasan». First rehearsals in the dormitory, first performances at student evenings."
+
+msgid "Первые записи"
+msgstr "First Recordings"
+
+msgid "Начало студийной работы. Первые песни расходятся по всему СССР. Ансамбль выходит на республиканские площадки."
+msgstr "The beginning of studio work. First songs spread throughout the USSR. The ensemble takes to republican stages."
+
+msgid "Всесоюзная известность"
+msgstr "All-Union Fame"
+
+msgid "Гастроли по десяткам городов СССР. Первые виниловые пластинки миллионными тиражами. Лауреаты всесоюзных конкурсов."
+msgstr "Tours to dozens of USSR cities. First vinyl records in million-copy print runs. Laureates of all-union competitions."
+
+msgid "Золотое десятилетие"
+msgstr "The Golden Decade"
+
+msgid "Эпоха лучших хитов. Казахские мотивы в современных аранжировках. Легендарные альбомы — золотой фонд эстрады."
+msgstr "The era of greatest hits. Kazakh motifs in modern arrangements. Legendary albums — the golden treasury of pop music."
+
+msgid "Независимый Казахстан"
+msgstr "Independent Kazakhstan"
+
+msgid "«Дос-Мукасан» — символ национальной идентичности. Государственные награды. Музыка звучит на торжествах независимости."
+msgstr "«Dos-Mukasan» — a symbol of national identity. State awards. Music sounds at independence celebrations."
+
+msgid "Наследие и возрождение"
+msgstr "Heritage and Revival"
+
+msgid "Новое поколение открывает музыку ансамбля. Юбилейные концерты, переиздания альбомов, признание на государственном уровне."
+msgstr "A new generation discovers the ensemble's music. Anniversary concerts, album re-releases, state recognition."
+
+msgid "Сегодня"
+msgstr "Today"
+
+msgid "Живая легенда"
+msgstr "A Living Legend"
+
+msgid "«Дос-Мукасан» продолжает путешествие. Живая история страны, голос нескольких поколений, символ вечного искусства."
+msgstr "«Dos-Mukasan» continues its journey. A living history of the country, the voice of several generations, a symbol of eternal art."
+
+# ─── MEMBERS PAGE (members.html) ───
+msgid "Состав ансамбля"
+msgstr "Ensemble Members"
+
+msgid "Легендарный «Звёздный» состав"
+msgstr "The Legendary «Star» Lineup"
+
+msgid "Ключевая фигура"
+msgstr "Key Figure"
+
+msgid "Основатель"
+msgstr "Founder"
+
+msgid "Читать биографию →"
+msgstr "Read Biography →"
+
+msgid "Участники добавляются"
+msgstr "Members being added"
+
+msgid "Добавьте участников через панель управления"
+msgstr "Add members via the admin panel"
+
+# ─── MUSIC PAGE (music.html) ───
+msgid "Аудиоархив"
+msgstr "Audio Archive"
+
+msgid "1967 год — легенда казахстанской музыки"
+msgstr "1967 — A Legend of Kazakhstani Music"
+
+msgid "Дискография"
+msgstr "Discography"
+
+msgid "Альбомы"
+msgstr "Albums"
+
+msgid "%(count)s песен"
+msgstr "%(count)s songs"
+
+msgid "%(count)s фото"
+msgstr "%(count)s photos"
+
+msgid "Треки"
+msgstr "Tracks"
+
+msgid "Легендарные песни"
+msgstr "Legendary Songs"
+
+msgid "Музыкальный архив пополняется"
+msgstr "Music archive is being updated"
+
+msgid "Добавьте MP3 файлы через панель управления"
+msgstr "Add MP3 files via the admin panel"
+
+msgid "Добавить песню →"
+msgstr "Add Song →"
+
+# ─── GALLERY PAGE (gallery.html) ───
+msgid "Архивные снимки, концерты, видео"
+msgstr "Archive photos, concerts, video"
+
+msgid "Видео"
+msgstr "Video"
+
+msgid "Материалы скоро появятся"
+msgstr "Materials coming soon"
+
+msgid "Фотографии и видео добавляются через панель управления"
+msgstr "Photos and videos are added via the admin panel"
+
+msgid "Добавить →"
+msgstr "Add →"
+
+msgid "Смотреть на YouTube"
+msgstr "Watch on YouTube"

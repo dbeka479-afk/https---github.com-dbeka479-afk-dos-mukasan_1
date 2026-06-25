@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Django
+db.sqlite3
+staticfiles/
+media/
+logs/*.log
+
+# Виртуальное окружение
+.venv/
+venv/
+env/
+
+# Секреты и переменные окружения
+.env
+.env.*
+*.secret
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
