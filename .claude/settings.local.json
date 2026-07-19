@@ -13,7 +13,11 @@
       "PowerShell(Select-String -Path \"C:\\\\Users\\\\Shaks\\\\PycharmProjects\\\\dos-mukasan\\\\.venv\\\\Lib\\\\site-packages\\\\unfold\\\\admin.py\" -Pattern \"^class Tab|^class Stack|^TabularInline|^StackedInline\" | Select-Object -First 10 | ForEach-Object { $_.Line })",
       "PowerShell(Head -30)",
       "PowerShell(Get-Content \"C:\\\\Users\\\\Shaks\\\\PycharmProjects\\\\dos-mukasan\\\\.venv\\\\Lib\\\\site-packages\\\\unfold\\\\templatetags\\\\unfold.py\" | Select-String \"def component|def register\" | Select-Object -First 20 | ForEach-Object { $_.Line })",
-      "PowerShell(Select-String -Path \"C:\\\\Users\\\\Shaks\\\\PycharmProjects\\\\dos-mukasan\\\\.venv\\\\Lib\\\\site-packages\\\\unfold\\\\settings.py\" -Pattern \"DASHBOARD_CALLBACK|dashboard\" | ForEach-Object { $_.Line })"
+      "PowerShell(Select-String -Path \"C:\\\\Users\\\\Shaks\\\\PycharmProjects\\\\dos-mukasan\\\\.venv\\\\Lib\\\\site-packages\\\\unfold\\\\settings.py\" -Pattern \"DASHBOARD_CALLBACK|dashboard\" | ForEach-Object { $_.Line })",
+      "Bash(git stash *)",
+      "Bash(git fetch *)",
+      "Skill(keybindings-help)",
+      "Skill(keybindings-help:*)"
     ]
   }
 }
