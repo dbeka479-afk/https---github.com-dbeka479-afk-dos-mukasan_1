@@ -383,13 +383,12 @@ em { color: var(--gold); font-style: italic; }
 
 /* Лого — курсив как на референсе */
 .nav__logo { display: flex; flex-direction: column; line-height: 1.1; }
-.nav__logo-main {
-  font-family: var(--font-display);
-  font-size: 1.5rem; font-weight: 400; font-style: italic;
-  letter-spacing: 0.05em; color: var(--gold);
-  transition: color var(--tr);
+.nav__logo-img {
+  display: block; height: 2.3rem; width: auto;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+  transition: filter var(--tr);
 }
-.nav__logo:hover .nav__logo-main { color: var(--gold-light); }
+.nav__logo:hover .nav__logo-img { filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4)) brightness(1.1); }
 .nav__logo-sub { font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--text-dim); }
 
 /* Ссылки */
@@ -830,7 +829,8 @@ blockquote cite { font-size: 0.78rem; color: var(--gold); letter-spacing: 0.1em;
 /* ── 20. ФУТЕР ── */
 .footer { background: var(--bg-2); border-top: 1px solid var(--border); padding-top: 2rem; }
 .footer__inner { max-width: var(--container); margin: 0 auto; padding: 0 2rem 2rem; display: grid; grid-template-columns: 1.5fr 1fr 1.3fr; gap: 2rem; align-items: start; }
-.footer__logo    { font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; letter-spacing: 0.12em; color: var(--gold); margin-bottom: 0.25rem; line-height: 1.1; }
+.footer__logo    { margin-bottom: 0.25rem; }
+.footer__logo-img { display: block; height: 2.8rem; width: auto; }
 .footer__tagline { font-size: 1rem; font-style: italic; color: var(--text-muted); line-height: 1.45; }
 .footer__col-title { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem; line-height: 1.25; font-weight: 700; }
 .footer__nav     { display: flex; flex-direction: column; gap: 0.12rem; }

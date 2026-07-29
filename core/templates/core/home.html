@@ -59,21 +59,19 @@
   width: min(760px, 58vw) !important;
 }
 #hero-title {
-  font-family: 'Cormorant Garamond', Georgia, serif !important;
-  font-size: clamp(4rem, 7vw, 7.6rem) !important;
-  font-weight: 700 !important;
   position: relative !important;
   display: inline-block !important;
   overflow: visible !important;
   isolation: isolate !important;
-  color: #E2D797 !important;
-  letter-spacing: 0.06em !important;
-  line-height: 0.86 !important;
   margin: 0 0 1rem 0 !important;
-  text-shadow:
-    0 2px 20px rgba(0, 0, 0, 0.6),
-    0 0 30px rgba(255, 255, 255, 0.2) !important;
   animation: heroTitleGlow 4s ease-in-out infinite !important;
+}
+#hero-title img {
+  display: block !important;
+  height: clamp(4.4rem, 7.5vw, 8.2rem) !important;
+  width: auto !important;
+  max-width: none !important;
+  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.55)) !important;
 }
 #hero-title::after {
   content: '' !important;
@@ -109,11 +107,6 @@
   transform-origin: 50% 80% !important;
   animation: titleDustBreathe 6.4s ease-in-out infinite !important;
   z-index: 1 !important;
-}
-.hero-title__text {
-  position: relative !important;
-  z-index: 2 !important;
-  display: block !important;
 }
 .hero-title__dust {
   position: absolute !important;
@@ -171,7 +164,8 @@
   font-weight: 600 !important;
   letter-spacing: 0.4em !important;
   text-transform: uppercase !important;
-  color: rgba(255,255,255,0.72) !important;
+  color: #E2D797 !important;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.5) !important;
   margin: 0 0 1.8rem 0 !important;
 }
 #hero-btns {
@@ -248,19 +242,8 @@
   }
 }
 @keyframes heroTitleGlow {
-  0%, 100% {
-    filter: brightness(1);
-    text-shadow:
-      0 2px 20px rgba(0, 0, 0, 0.6),
-      0 0 24px rgba(226, 215, 151, 0.25);
-  }
-  50% {
-    filter: brightness(1.1);
-    text-shadow:
-      0 2px 20px rgba(0, 0, 0, 0.7),
-      0 0 40px rgba(226, 215, 151, 0.5),
-      0 0 80px rgba(226, 215, 151, 0.2);
-  }
+  0%, 100% { filter: brightness(1); }
+  50%      { filter: brightness(1.06); }
 }
 @keyframes heroTitleShine {
   0%, 42% { transform: translateX(-130%) skewX(-12deg); opacity: 0; }
@@ -729,7 +712,7 @@
   </div>
   <div id="hero-content">
     <h1 id="hero-title">
-      <span class="hero-title__text">{% trans "ДОС-<br>МУКАСАН" %}</span>
+      <img src="{% static 'core/img/logo-wordmark.png' %}" alt="{% trans 'Дос-Мукасан' %}">
       <span class="hero-title__dust hero-title__dust--one"></span>
       <span class="hero-title__dust hero-title__dust--two"></span>
       <span class="hero-title__dust hero-title__dust--three"></span>

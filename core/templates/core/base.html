@@ -77,7 +77,7 @@
   <div class="nav__inner">
 
     <a href="{% url 'core:home' %}" class="nav__logo">
-      <span class="nav__logo-main">Дос-Мукасан</span>
+      <img src="{% static 'core/img/logo-wordmark.png' %}" alt="Дос-Мукасан" class="nav__logo-img">
       <span class="nav__logo-sub">1967 · Алматы</span>
     </a>
 
@@ -241,7 +241,7 @@
   <!-- Верхняя сетка: лого / навигация / о проекте -->
   <div class="footer__inner">
     <div>
-      <div class="footer__logo">Дос-Мукасан</div>
+      <div class="footer__logo"><img src="{% static 'core/img/logo-wordmark.png' %}" alt="Дос-Мукасан" class="footer__logo-img"></div>
       <p class="footer__tagline">{% trans "Голос эпохи. Душа народа." %}</p>
       <p style="font-size:0.8rem;color:var(--text-dim);margin-top:0.12rem;line-height:1.4">{% trans "1967 — настоящее время" %}</p>
     </div>
