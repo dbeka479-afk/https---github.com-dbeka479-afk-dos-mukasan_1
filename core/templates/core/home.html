@@ -160,9 +160,9 @@
 }
 #hero-sub {
   font-family: 'Nunito Sans', sans-serif !important;
-  font-size: 0.85rem !important;
+  font-size: clamp(1.05rem, 1.8vw, 1.4rem) !important;
   font-weight: 600 !important;
-  letter-spacing: 0.4em !important;
+  letter-spacing: 0.32em !important;
   text-transform: uppercase !important;
   color: #E2D797 !important;
   text-shadow: 0 2px 12px rgba(0,0,0,0.5) !important;
@@ -199,8 +199,8 @@
     line-height: 0.9 !important;
   }
   #hero-sub {
-    font-size: 0.65rem !important;
-    letter-spacing: 0.22em !important;
+    font-size: 0.85rem !important;
+    letter-spacing: 0.18em !important;
     margin: 0 0 1rem 0 !important;
   }
   #hero-bg img {
@@ -773,7 +773,7 @@
         <blockquote class="vinyl-quote">
           {% trans "«Музыка не стареет — она просто ждёт, когда её снова услышат»" %}
         </blockquote>
-        <a href="{% url 'core:about' %}" class="btn btn--outline">{% trans "Читать историю →" %}</a>
+        <a href="{% url 'core:history_birth' %}" class="btn btn--outline">{% trans "Рождение и становление ансамбля →" %}</a>
       </div>
 
       <div class="vinyl-side">
