@@ -7,13 +7,12 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 
-from .models import Album, ArchiveDocument, EnsembleMember, News, Photo, Song, TimelineEvent
+from .models import Album, ArchiveDocument, EnsembleMember, Photo, Song, TimelineEvent
 
 
 def home(request):
     context = {
         'featured_song': Song.objects.filter(is_featured=True).first(),
-        'latest_news': News.objects.filter(status='published').order_by('-published_at', '-created_at').first(),
         'page_title': 'Дос-Мукасан — Легенда казахской музыки',
     }
     return render(request, 'core/home.html', context)
@@ -366,32 +365,6 @@ def contact(request):
     return render(request, 'core/contact.html', context)
 
 
-def news_list(request):
-    articles = News.objects.filter(status='published').order_by('-published_at', '-created_at')
-    context = {
-        'articles': articles,
-        'page_title': 'Новости | Дос-Мукасан',
-    }
-    return render(request, 'core/news_list.html', context)
-
-
-def news_detail(request, slug):
-    article = get_object_or_404(News, slug=slug, status='published')
-    photos = article.photos.all()
-    content_blocks = parse_formatted_text(article.content, photos)
-    photos_in_text = {b['url'] for b in content_blocks if b['type'] in ('photo', 'media_text')}
-    remaining_photos = [p for p in photos if p.image.url not in photos_in_text]
-    related = News.objects.filter(status='published').exclude(pk=article.pk).order_by('-published_at')[:3]
-    context = {
-        'article': article,
-        'content_blocks': content_blocks,
-        'remaining_photos': remaining_photos,
-        'related': related,
-        'page_title': f'{article.title} | Дос-Мукасан',
-    }
-    return render(request, 'core/news_detail.html', context)
-
-
 def dashboard_callback(request, context):
     """Unfold admin dashboard — статистика по контенту сайта."""
     from auditlog.models import LogEntry
@@ -402,7 +375,6 @@ def dashboard_callback(request, context):
         'photos_count':   Photo.objects.count(),
         'archive_count':  ArchiveDocument.objects.count(),
         'timeline_count': TimelineEvent.objects.count(),
-        'news_count':     News.objects.filter(status='published').count(),
         'recent_log':     LogEntry.objects.select_related('actor', 'content_type')
                                          .order_by('-timestamp')[:10],
         'site_links': [
@@ -412,7 +384,6 @@ def dashboard_callback(request, context):
             {'title': 'Музыка',    'url': '/music/'},
             {'title': 'Галерея',   'url': '/gallery/'},
             {'title': 'Архив',     'url': '/archive/'},
-            {'title': 'Новости',   'url': '/news/'},
             {'title': 'Контакты',  'url': '/contact/'},
         ],
     })

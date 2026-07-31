@@ -5,8 +5,7 @@ from modeltranslation.admin import TranslationAdmin, TranslationTabularInline
 from unfold.admin import ModelAdmin as UnfoldModelAdmin, TabularInline as UnfoldTabularInline
 from auditlog.registry import auditlog
 from .models import (EnsembleMember, MemberPhoto, Album, AlbumPhoto, Song,
-                     Photo, ArchiveDocument, ArchivePhoto, TimelineEvent,
-                     News, NewsPhoto)
+                     Photo, ArchiveDocument, ArchivePhoto, TimelineEvent)
 
 # ─── Регистрация в журнале действий ──────────────────────────
 auditlog.register(EnsembleMember)
@@ -15,7 +14,6 @@ auditlog.register(Song)
 auditlog.register(Photo)
 auditlog.register(ArchiveDocument)
 auditlog.register(TimelineEvent)
-auditlog.register(News)
 
 
 # ─── Гибридные базовые классы (unfold + modeltranslation) ────
@@ -284,113 +282,3 @@ class TimelineEventAdmin(UnfoldTranslationAdmin):
     ordering      = ('year',)
 
 
-class NewsPhotoInline(UnfoldTranslationTabularInline):
-    model   = NewsPhoto
-    extra   = 2
-    fields  = ('image', 'caption', 'order', 'preview')
-    readonly_fields = ('preview',)
-    verbose_name        = "Фото к новости"
-    verbose_name_plural = "Фотографии (используй [фото:1], [фото:2] в тексте)"
-
-    def preview(self, obj):
-        if obj.image:
-            return format_html(
-                '<img src="{}" style="height:70px;border-radius:6px;object-fit:cover">',
-                obj.image.url
-            )
-        return "—"
-    preview.short_description = "Превью"
-
-
-@admin.register(News)
-class NewsAdmin(UnfoldTranslationAdmin):
-    list_display   = ('cover_thumb', 'title', 'status_badge', 'is_event', 'event_date', 'published_at')
-    list_filter    = ('status', 'is_event')
-    search_fields  = ('title', 'excerpt', 'content')
-    prepopulated_fields = {}  # slug заполняется через save() в модели
-    readonly_fields = ('slug', 'published_at', 'created_at', 'updated_at', 'cover_preview')
-    inlines        = [NewsPhotoInline]
-
-    fieldsets = (
-        ('Основная информация', {
-            'fields': ('title', 'slug', 'status', 'published_at'),
-            'description': (
-                '<b>Статус:</b> Черновик — невидим на сайте. '
-                'Опубликовано — появляется в разделе /news/. '
-                'Скрыто — убирает с сайта не удаляя.'
-            ),
-        }),
-        ('Обложка', {
-            'fields': ('image', 'cover_preview', 'image_url'),
-            'description': (
-                'Загрузи фото обложки (рекомендуется 1200×630 px). '
-                'Если нет — можно указать внешнюю ссылку. '
-                'Обложка показывается в списке новостей и при публикации в Telegram/WhatsApp/соцсетях.'
-            ),
-        }),
-        ('Текст новости', {
-            'fields': ('excerpt', 'content'),
-            'description': (
-                '<b>Краткое описание</b> — 2-3 предложения для списка новостей.<br>'
-                '<b>Текст</b> — полный текст. Форматирование: '
-                '[жирный]...[/жирный] · [курсив]...[/курсив] · [заголовок]...[/заголовок] · '
-                '[разделитель] · [ссылка:https://...] · [фото:1] (нумерация фото снизу)'
-            ),
-        }),
-        ('Концерт / Событие', {
-            'fields': ('is_event', 'event_date', 'event_place', 'ticket_url'),
-            'classes': ('collapse',),
-            'description': (
-                'Заполни этот блок, если новость — анонс концерта. '
-                '<b>Ссылка на билеты</b> откроется в новой вкладке — встраивание не используется, '
-                'потому что большинство сайтов билетов блокируют встраивание.'
-            ),
-        }),
-        ('Служебное', {
-            'fields': ('created_at', 'updated_at'),
-            'classes': ('collapse',),
-        }),
-    )
-
-    def cover_thumb(self, obj):
-        url = obj.cover_url
-        if url:
-            return format_html(
-                '<img src="{}" style="height:48px;width:80px;border-radius:6px;object-fit:cover">',
-                url
-            )
-        return mark_safe(
-            '<div style="height:48px;width:80px;border-radius:6px;background:#111;'
-            'display:flex;align-items:center;justify-content:center;color:#555;font-size:1.1rem">📰</div>'
-        )
-    cover_thumb.short_description = ""
-
-    def cover_preview(self, obj):
-        url = obj.cover_url
-        if url:
-            return format_html(
-                '<img src="{}" style="max-width:400px;max-height:200px;border-radius:8px;object-fit:cover;margin-top:6px">',
-                url
-            )
-        return "—"
-    cover_preview.short_description = "Превью обложки"
-
-    def status_badge(self, obj):
-        colors = {
-            'draft':     ('#555', '#222', '✏️ Черновик'),
-            'published': ('#1a7a1a', '#0d2e0d', '✅ Опубликовано'),
-            'hidden':    ('#7a4a00', '#2e1c00', '🙈 Скрыто'),
-        }
-        bg, border, label = colors.get(obj.status, ('#555', '#222', obj.status))
-        return format_html(
-            '<span style="background:{};border:1px solid {};color:#ddd;'
-            'padding:2px 8px;border-radius:12px;font-size:0.78rem;white-space:nowrap">{}</span>',
-            bg, border, label
-        )
-    status_badge.short_description = "Статус"
-
-    def save_model(self, request, obj, form, change):
-        if obj.status == 'published' and not obj.published_at:
-            from django.utils import timezone
-            obj.published_at = timezone.now()
-        super().save_model(request, obj, form, change)

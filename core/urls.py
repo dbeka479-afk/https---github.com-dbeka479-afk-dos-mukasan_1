@@ -1,4 +1,4 @@
-from django.urls import path, re_path
+from django.urls import path
 from . import views
 
 app_name = 'core'
@@ -17,6 +17,4 @@ urlpatterns = [
     path('dosym/',                      views.dosym,                 name='dosym'),
     path('contact/',                    views.contact,               name='contact'),
     path('api/archive-autocomplete/',   views.archive_autocomplete,  name='archive_autocomplete'),
-    path('news/',                        views.news_list,             name='news_list'),
-    re_path(r'^news/(?P<slug>[\w-]+)/$', views.news_detail,           name='news_detail'),
 ]

@@ -2,7 +2,6 @@ from modeltranslation.translator import register, TranslationOptions
 from .models import (
     EnsembleMember, MemberPhoto, Album, AlbumPhoto,
     Song, Photo, ArchiveDocument, ArchivePhoto, TimelineEvent,
-    News, NewsPhoto,
 )
 
 
@@ -58,16 +57,4 @@ class ArchivePhotoTranslation(TranslationOptions):
 @register(TimelineEvent)
 class TimelineEventTranslation(TranslationOptions):
     fields = ('title', 'description')
-    required_languages = ('ru',)
-
-
-@register(News)
-class NewsTranslation(TranslationOptions):
-    fields = ('title', 'excerpt', 'content', 'event_place')
-    required_languages = ('ru',)
-
-
-@register(NewsPhoto)
-class NewsPhotoTranslation(TranslationOptions):
-    fields = ('caption',)
     required_languages = ('ru',)
