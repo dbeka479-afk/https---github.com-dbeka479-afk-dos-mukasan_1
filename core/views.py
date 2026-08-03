@@ -39,6 +39,13 @@ def history_prehistory(request):
     return render(request, 'core/history_prehistory.html', context)
 
 
+def history_recognition(request):
+    context = {
+        'page_title': 'Признание | Дос-Мукасан',
+    }
+    return render(request, 'core/history_recognition.html', context)
+
+
 def about(request):
     context = {
         'members': EnsembleMember.objects.filter(is_founding=True),
