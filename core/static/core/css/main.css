@@ -1381,3 +1381,71 @@ blockquote cite { font-size: 0.78rem; color: var(--gold); letter-spacing: 0.1em;
   z-index: 0;
   line-height: 1;
 }
+
+/* ══════════════════════════════════════
+   ГЛАВЫ ИСТОРИИ — общий компонент
+   (используется history_birth.html и всеми
+   страницами глав "История" в шапке меню)
+═══════════════════════════════════════ */
+.hist-hero {
+  position: relative; padding: 9rem 0 4rem;
+  text-align: center; overflow: hidden;
+}
+.hist-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(226,215,151,0.12) 0%, transparent 65%), var(--bg);
+}
+.hist-hero::after {
+  content: ''; position: absolute; bottom: 0; left: 10%; right: 10%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.3;
+}
+.hist-hero .container { position: relative; z-index: 1; }
+.hist-hero__title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.6rem, 5.5vw, 4.4rem);
+  color: var(--text); margin: 0.6rem 0 1.1rem; line-height: 1.12;
+}
+.hist-hero__chapters {
+  display: flex; justify-content: center; gap: 0.7rem; flex-wrap: wrap;
+  margin-top: 0.4rem;
+}
+.hist-hero__chapter {
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--gold); border: 1px solid var(--gold-dark);
+  padding: 0.35rem 0.9rem; border-radius: 100px;
+  background: rgba(226,215,151,0.06);
+}
+.hist-breadcrumb {
+  display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+  font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.8rem; flex-wrap: wrap;
+}
+.hist-breadcrumb a { color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+.hist-breadcrumb a:hover { color: var(--gold); }
+.hist-breadcrumb__sep { color: var(--text-dim); }
+
+.hist-article { max-width: 760px; margin: 0 auto; }
+.hist-article h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  color: var(--gold);
+  margin: 3rem 0 1.2rem;
+}
+.hist-article h2:first-child { margin-top: 0; }
+.hist-p { font-size: 1rem; color: var(--text-muted); line-height: 1.9; margin-bottom: 1.2rem; text-align: justify; hyphens: auto; }
+.hist-article blockquote { margin: 2rem 0; }
+
+.hist-notes {
+  max-width: 760px; margin: 3.5rem auto 0;
+  padding-top: 2rem; border-top: 1px solid var(--border-light);
+}
+.hist-notes__title {
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 1rem;
+}
+.hist-notes ol { padding-left: 1.3rem; }
+.hist-notes li { font-size: 0.8rem; color: var(--text-dim); line-height: 1.7; margin-bottom: 0.3rem; }
+
+.hist-cta {
+  max-width: 760px; margin: 3rem auto 0;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+}
