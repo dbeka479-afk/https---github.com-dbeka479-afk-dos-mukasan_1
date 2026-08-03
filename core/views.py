@@ -25,6 +25,34 @@ def history_birth(request):
     return render(request, 'core/history_birth.html', context)
 
 
+def history_idols(request):
+    context = {
+        'page_title': 'Кумиры молодежи 60-70-х | Дос-Мукасан',
+    }
+    return render(request, 'core/history_idols.html', context)
+
+
+def history_prehistory(request):
+    context = {
+        'page_title': 'Предыстория ансамбля | Дос-Мукасан',
+    }
+    return render(request, 'core/history_prehistory.html', context)
+
+
+def history_recognition(request):
+    context = {
+        'page_title': 'Признание | Дос-Мукасан',
+    }
+    return render(request, 'core/history_recognition.html', context)
+
+
+def history_glory(request):
+    context = {
+        'page_title': 'В зените славы | Дос-Мукасан',
+    }
+    return render(request, 'core/history_glory.html', context)
+
+
 def about(request):
     context = {
         'members': EnsembleMember.objects.filter(is_founding=True),
