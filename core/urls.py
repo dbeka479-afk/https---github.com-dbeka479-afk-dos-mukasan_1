@@ -10,6 +10,7 @@ urlpatterns = [
     path('about/kumiry-molodezhi/',     views.history_idols,         name='history_idols'),
     path('about/predystoriya/',         views.history_prehistory,    name='history_prehistory'),
     path('about/priznanie/',            views.history_recognition,   name='history_recognition'),
+    path('about/v-zenite-slavy/',       views.history_glory,         name='history_glory'),
     path('members/',                    views.members,               name='members'),
     path('members/<int:pk>/',           views.member_detail,         name='member_detail'),
     path('gallery/',                    views.gallery,               name='gallery'),

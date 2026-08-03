@@ -46,6 +46,13 @@ def history_recognition(request):
     return render(request, 'core/history_recognition.html', context)
 
 
+def history_glory(request):
+    context = {
+        'page_title': 'В зените славы | Дос-Мукасан',
+    }
+    return render(request, 'core/history_glory.html', context)
+
+
 def about(request):
     context = {
         'members': EnsembleMember.objects.filter(is_founding=True),
