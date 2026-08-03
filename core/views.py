@@ -32,6 +32,13 @@ def history_idols(request):
     return render(request, 'core/history_idols.html', context)
 
 
+def history_prehistory(request):
+    context = {
+        'page_title': 'Предыстория ансамбля | Дос-Мукасан',
+    }
+    return render(request, 'core/history_prehistory.html', context)
+
+
 def about(request):
     context = {
         'members': EnsembleMember.objects.filter(is_founding=True),
