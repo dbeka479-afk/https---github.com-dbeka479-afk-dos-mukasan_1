@@ -1449,3 +1449,43 @@ blockquote cite { font-size: 0.78rem; color: var(--gold); letter-spacing: 0.1em;
   max-width: 760px; margin: 3rem auto 0;
   display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
 }
+
+/* ══════════════════════════════════════
+   ВЫПАДАЮЩЕЕ МЕНЮ «ИСТОРИЯ»
+═══════════════════════════════════════ */
+.nav__item--dropdown { position: relative; }
+.nav__dropdown {
+  position: absolute; top: 100%; left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  min-width: 240px;
+  padding: 1.1rem 0 0.6rem;
+  background: rgba(24,10,10,0.97);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+  display: flex; flex-direction: column;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity var(--tr), transform var(--tr), visibility var(--tr);
+  z-index: 1001;
+}
+.nav__item--dropdown:hover .nav__dropdown,
+.nav__item--dropdown:focus-within .nav__dropdown {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.nav__dropdown-link {
+  display: block;
+  padding: 0.6rem 1.4rem; font-size: 0.74rem; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: none; color: var(--text-muted);
+  white-space: nowrap; transition: color var(--tr), background var(--tr);
+}
+.nav__dropdown-link:hover { color: var(--gold); background: rgba(226,215,151,0.06); }
+
+/* Подпункты истории в мобильном меню */
+.nav__mobile-menu a.nav__mobile-sub {
+  font-size: 1.1rem;
+  padding-left: 1.4rem;
+  opacity: 0.72;
+}
