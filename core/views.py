@@ -25,6 +25,13 @@ def history_birth(request):
     return render(request, 'core/history_birth.html', context)
 
 
+def history_idols(request):
+    context = {
+        'page_title': 'Кумиры молодежи 60-70-х | Дос-Мукасан',
+    }
+    return render(request, 'core/history_idols.html', context)
+
+
 def about(request):
     context = {
         'members': EnsembleMember.objects.filter(is_founding=True),
