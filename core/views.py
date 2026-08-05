@@ -46,6 +46,34 @@ def history_recognition(request):
     return render(request, 'core/history_recognition.html', context)
 
 
+def history_recognition_reviews(request):
+    context = {
+        'page_title': 'Смотры, конкурсы, фестивали | Дос-Мукасан',
+    }
+    return render(request, 'core/history_recognition_reviews.html', context)
+
+
+def history_recognition_concerts(request):
+    context = {
+        'page_title': 'Концерты | Дос-Мукасан',
+    }
+    return render(request, 'core/history_recognition_concerts.html', context)
+
+
+def history_recognition_lineup(request):
+    context = {
+        'page_title': 'Состав ансамбля | Дос-Мукасан',
+    }
+    return render(request, 'core/history_recognition_lineup.html', context)
+
+
+def history_recognition_repertoire(request):
+    context = {
+        'page_title': 'Репертуар | Дос-Мукасан',
+    }
+    return render(request, 'core/history_recognition_repertoire.html', context)
+
+
 def history_glory(request):
     context = {
         'page_title': 'В зените славы | Дос-Мукасан',

@@ -64,7 +64,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="{% static 'core/css/main.css' %}?v=15">
+  <link rel="stylesheet" href="{% static 'core/css/main.css' %}?v=18">
 
   <!-- Alpine.js — интерактивность без фреймворка -->
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -91,7 +91,17 @@
         <div class="nav__dropdown">
           <a href="{% url 'core:history_idols' %}" class="nav__dropdown-link">{% trans "Кумиры молодежи 60-70-х" %}</a>
           <a href="{% url 'core:history_prehistory' %}" class="nav__dropdown-link">{% trans "Предыстория ансамбля" %}</a>
-          <a href="{% url 'core:history_recognition' %}" class="nav__dropdown-link">{% trans "Признание" %}</a>
+          <div class="nav__dropdown-item--nested">
+            <a href="{% url 'core:history_recognition' %}" class="nav__dropdown-link nav__dropdown-link--nested">
+              {% trans "Признание" %}<span class="nav__dropdown-caret">›</span>
+            </a>
+            <div class="nav__subdropdown">
+              <a href="{% url 'core:history_recognition_reviews' %}" class="nav__dropdown-link">{% trans "Смотры, конкурсы, фестивали" %}</a>
+              <a href="{% url 'core:history_recognition_concerts' %}" class="nav__dropdown-link">{% trans "Концерты" %}</a>
+              <a href="{% url 'core:history_recognition_lineup' %}" class="nav__dropdown-link">{% trans "Состав ансамбля" %}</a>
+              <a href="{% url 'core:history_recognition_repertoire' %}" class="nav__dropdown-link">{% trans "Репертуар" %}</a>
+            </div>
+          </div>
           <a href="{% url 'core:history_glory' %}" class="nav__dropdown-link">{% trans "В зените славы" %}</a>
         </div>
       </li>
@@ -129,10 +139,6 @@
 <div class="nav__mobile-menu" id="navMobile">
   <a href="{% url 'core:home' %}"    onclick="toggleNav()">{% trans "Главная" %}</a>
   <a href="{% url 'core:about' %}"   onclick="toggleNav()">{% trans "История" %}</a>
-  <a href="{% url 'core:history_idols' %}" class="nav__mobile-sub" onclick="toggleNav()">{% trans "Кумиры молодежи 60-70-х" %}</a>
-  <a href="{% url 'core:history_prehistory' %}" class="nav__mobile-sub" onclick="toggleNav()">{% trans "Предыстория ансамбля" %}</a>
-  <a href="{% url 'core:history_recognition' %}" class="nav__mobile-sub" onclick="toggleNav()">{% trans "Признание" %}</a>
-  <a href="{% url 'core:history_glory' %}" class="nav__mobile-sub" onclick="toggleNav()">{% trans "В зените славы" %}</a>
   <a href="{% url 'core:members' %}" onclick="toggleNav()">{% trans "Участники" %}</a>
   <a href="{% url 'core:archive' %}" onclick="toggleNav()">{% trans "Архив" %}</a>
   <a href="{% url 'core:music' %}"   onclick="toggleNav()">{% trans "Музыка" %}</a>
