@@ -160,19 +160,13 @@
 }
 #hero-sub {
   font-family: 'Nunito Sans', sans-serif !important;
-  font-size: clamp(0.92rem, 1.4vw, 1.1rem) !important;
+  font-size: clamp(1.2rem, 2.2vw, 1.6rem) !important;
   font-weight: 600 !important;
   letter-spacing: 0.3em !important;
   text-transform: uppercase !important;
   color: #E2D797 !important;
   text-shadow: 0 2px 12px rgba(0,0,0,0.5) !important;
-  margin: 0 0 1.8rem 0 !important;
-}
-#hero-btns {
-  display: flex !important;
-  gap: 1.2rem !important;
-  justify-content: flex-start !important;
-  flex-wrap: wrap !important;
+  margin: 0 !important;
 }
 /* ── Большие экраны (27", ТВ) ── */
 @media (min-width: 1440px) {
@@ -199,24 +193,14 @@
     line-height: 0.9 !important;
   }
   #hero-sub {
-    font-size: 0.72rem !important;
+    font-size: 0.98rem !important;
     letter-spacing: 0.18em !important;
-    margin: 0 0 1rem 0 !important;
+    margin: 0 !important;
   }
   #hero-bg img {
     height: 100% !important;
     object-fit: cover !important;
     object-position: 42% 18% !important;
-  }
-  #hero-btns {
-    flex-direction: row !important;
-    gap: 0.7rem !important;
-    flex-wrap: wrap !important;
-  }
-  #hero-btns .btn {
-    font-size: 0.65rem !important;
-    padding: 0.5rem 1rem !important;
-    letter-spacing: 0.08em !important;
   }
   #hero-content {
     padding: 0 1.25rem 1.8rem !important;
@@ -235,10 +219,6 @@
   }
   #hero-bg img {
     object-position: 40% 20% !important;
-  }
-  #hero-btns {
-    flex-direction: column !important;
-    gap: 0.55rem !important;
   }
 }
 @keyframes heroTitleGlow {
@@ -718,10 +698,6 @@
       <span class="hero-title__dust hero-title__dust--three"></span>
     </h1>
     <p  id="hero-sub">{% trans "ФЕНОМЕН ЛЕГЕНДАРНОГО АНСАМБЛЯ" %}</p>
-    <div id="hero-btns">
-      <a href="{% url 'core:gallery' %}" class="btn btn--gold">{% trans "ГАЛЕРЕЯ" %}</a>
-      <a href="{% url 'core:music' %}" class="btn btn--ghost">{% trans "СЛУШАТЬ МУЗЫКУ" %}</a>
-    </div>
   </div>
 </section>
 

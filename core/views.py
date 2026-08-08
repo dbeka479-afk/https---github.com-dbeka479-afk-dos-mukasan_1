@@ -81,6 +81,13 @@ def history_glory(request):
     return render(request, 'core/history_glory.html', context)
 
 
+def history_anniversaries(request):
+    context = {
+        'page_title': 'Юбилейные концерты | Дос-Мукасан',
+    }
+    return render(request, 'core/history_anniversaries.html', context)
+
+
 def about(request):
     context = {
         'members': EnsembleMember.objects.filter(is_founding=True),

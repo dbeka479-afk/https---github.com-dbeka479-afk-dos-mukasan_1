@@ -405,6 +405,33 @@ em { color: var(--gold); font-style: italic; }
 .nav__links a:hover, .nav__links a.active { color: var(--gold); }
 .nav__links a:hover::after, .nav__links a.active::after { width: 100%; }
 
+/* Золотое мерцание на «Истории» — подсказка, что там есть выпадающее меню */
+.nav__link--hint {
+  background-image: linear-gradient(100deg,
+    var(--text-muted) 34%, var(--text-muted) 44%,
+    #ffffff 50%,
+    var(--text-muted) 56%, var(--text-muted) 100%);
+  background-size: 220% 100%;
+  background-position: 130% 0;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  animation: navHintShimmer 2.2s linear infinite;
+}
+@keyframes navHintShimmer {
+  0%   { background-position: 130% 0; filter: drop-shadow(0 0 0 rgba(255,255,255,0)); }
+  50%  { filter: drop-shadow(0 0 7px rgba(255,251,230,0.9)); }
+  100% { background-position: -130% 0; filter: drop-shadow(0 0 0 rgba(255,255,255,0)); }
+}
+.nav__item--dropdown:hover .nav__link--hint,
+.nav__item--dropdown:focus-within .nav__link--hint,
+.nav__link--hint.active {
+  -webkit-text-fill-color: var(--gold); color: var(--gold);
+  animation: none; background-image: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav__link--hint { animation: none; background-image: none; -webkit-text-fill-color: var(--text-muted); color: var(--text-muted); }
+}
+
 /* Бургер */
 .nav__burger {
   display: none; flex-direction: column; gap: 5px;
@@ -1476,6 +1503,146 @@ blockquote cite { font-size: 0.78rem; color: var(--gold); letter-spacing: 0.1em;
 }
 
 /* ══════════════════════════════════════
+   ЮБИЛЕЙНЫЕ КОНЦЕРТЫ — витрина, не как остальные главы
+═══════════════════════════════════════ */
+.anniv-hero {
+  position: relative; height: 62vh; min-height: 440px; max-height: 640px;
+  overflow: hidden; display: flex; align-items: flex-end;
+}
+.anniv-hero__bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.anniv-hero__bg img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.anniv-hero__bg-blur {
+  object-fit: cover; object-position: center 38%;
+  filter: blur(32px) brightness(0.5) saturate(1.15);
+  transform: scale(1.15);
+}
+.anniv-hero__bg-photo { object-fit: contain; object-position: center center; }
+.anniv-hero__dim {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(to top, rgba(18,5,5,0.98) 0%, rgba(18,5,5,0.8) 28%, rgba(18,5,5,0.28) 62%, rgba(18,5,5,0.05) 100%),
+    linear-gradient(to bottom, rgba(18,5,5,0.55) 0%, transparent 22%);
+}
+.anniv-hero__inner { position: relative; z-index: 1; width: 100%; padding-bottom: 3rem; }
+.anniv-hero__title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.6rem, 5.5vw, 4.4rem);
+  color: var(--text); margin: 0.6rem 0 0; line-height: 1.05;
+}
+
+/* Растущая «лента» юбилеев */
+.anniv-ribbon { position: relative; max-width: 880px; margin: 3.5rem auto 4.5rem; }
+.anniv-ribbon__line {
+  position: absolute; left: 0; right: 0; bottom: 27px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dark) 8%, var(--gold-dark) 92%, transparent);
+}
+.anniv-ribbon__track {
+  position: relative; display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 0.3rem; overflow-x: auto; padding: 0.5rem 0.25rem 6px;
+}
+.anniv-ribbon__item {
+  display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+  flex: 0 0 auto; transform: scale(var(--scale, 1)); transform-origin: bottom center;
+  background: none; border: none; padding: 0; margin: 0; cursor: pointer;
+  font-family: inherit; -webkit-tap-highlight-color: transparent;
+}
+.anniv-ribbon__dot {
+  width: 54px; height: 54px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, rgba(226,215,151,0.22), rgba(226,215,151,0.04));
+  border: 1px solid var(--gold-dark);
+  font-family: 'Cormorant Garamond', serif; color: var(--gold); font-weight: 600; font-size: 1.15rem;
+  transition: background var(--tr), box-shadow var(--tr), transform var(--tr);
+}
+.anniv-ribbon__item:hover .anniv-ribbon__dot,
+.anniv-ribbon__item[aria-expanded="true"] .anniv-ribbon__dot {
+  box-shadow: 0 0 22px rgba(226,215,151,0.5);
+  transform: translateY(-3px);
+}
+.anniv-ribbon__item--milestone .anniv-ribbon__dot {
+  background: radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold-dark));
+  color: #1a0a0a; box-shadow: 0 0 26px rgba(226,215,151,0.45);
+}
+.anniv-ribbon__label {
+  font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-dim); white-space: nowrap;
+}
+.anniv-ribbon__hint {
+  text-align: center; font-size: 0.68rem; color: var(--text-dim);
+  opacity: 0.6; margin: 0.5rem 0 0;
+}
+
+.anniv-panel {
+  max-width: 720px; margin: 2rem auto 0;
+  padding: 2rem 2.2rem;
+  background: rgba(255,236,180,0.04);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold-dark);
+  border-radius: var(--radius);
+  animation: annivPanelIn 0.35s ease;
+}
+.anniv-panel[hidden] { display: none; }
+@keyframes annivPanelIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.anniv-panel__head {
+  display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.1rem; flex-wrap: wrap;
+}
+.anniv-panel__year {
+  font-family: 'Cormorant Garamond', serif; font-size: 2.1rem; color: var(--gold); line-height: 1;
+}
+.anniv-panel__title {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; color: var(--text); margin: 0;
+}
+.anniv-panel__text { color: var(--text-muted); line-height: 1.85; margin: 0 0 1.2rem; }
+.anniv-panel__cite { font-size: 0.75rem; color: var(--gold-dark); font-style: italic; margin: 0; }
+@media (max-width: 640px) {
+  .anniv-panel { padding: 1.5rem 1.25rem; }
+}
+
+/* Финал — «занавес» */
+.anniv-finale {
+  position: relative; overflow: hidden; border-radius: var(--radius-lg);
+  margin: 3rem 0 3.5rem; padding: 4.5rem 2rem;
+  background: radial-gradient(ellipse at 50% 15%, rgba(70,14,14,0.95), #0c0404 78%);
+  text-align: center;
+}
+.anniv-finale__spotlight {
+  position: absolute; top: -25%; left: 50%; width: 55%; padding-top: 55%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(255,244,200,0.16), transparent 70%);
+  pointer-events: none;
+}
+.anniv-finale__curtain {
+  position: absolute; top: 0; bottom: 0; width: 11%; min-width: 46px;
+  background: repeating-linear-gradient(90deg, #3c0a0a 0 9px, #520f0f 9px 18px);
+  box-shadow: inset 0 0 40px rgba(0,0,0,0.65);
+}
+.anniv-finale__curtain--left { left: 0; border-radius: 0 55% 55% 0 / 0 40% 40% 0; }
+.anniv-finale__curtain--right { right: 0; border-radius: 55% 0 0 55% / 40% 0 0 40%; }
+.anniv-finale__inner { position: relative; z-index: 1; max-width: 620px; margin: 0 auto; }
+.anniv-finale__lead { color: var(--text-muted); line-height: 1.9; margin: 1.2rem 0 2rem; }
+.anniv-finale__voice {
+  font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--gold-dark); margin-bottom: 0.9rem;
+}
+.anniv-finale__quote {
+  font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.15rem;
+  color: var(--text); line-height: 1.75; margin: 0 0 2.4rem;
+}
+.anniv-finale__curtain-call {
+  font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 4.5vw, 3.1rem);
+  letter-spacing: 0.12em; color: var(--gold); text-shadow: 0 0 34px rgba(226,215,151,0.55);
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .anniv-ribbon__dot { width: 42px; height: 42px; font-size: 0.95rem; }
+  .anniv-finale { padding: 3.5rem 1.25rem; }
+  .anniv-finale__curtain { width: 6%; }
+}
+
+/* ══════════════════════════════════════
    ВЫПАДАЮЩЕЕ МЕНЮ «ИСТОРИЯ»
 ═══════════════════════════════════════ */
 .nav__item--dropdown { position: relative; }
@@ -1510,8 +1677,10 @@ blockquote cite { font-size: 0.78rem; color: var(--gold); letter-spacing: 0.1em;
 
 /* Вложенное меню «Признание» — второй уровень (только десктоп) */
 .nav__dropdown-item--nested { position: relative; }
-.nav__dropdown-link--nested { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
-.nav__dropdown-caret { font-size: 0.7rem; opacity: 0.55; }
+.nav__dropdown .nav__dropdown-link--nested { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.nav__dropdown-caret { font-size: 1.1rem; line-height: 1; opacity: 0.75; margin-left: 0.8rem; transition: transform var(--tr); }
+.nav__dropdown-item--nested:hover .nav__dropdown-caret,
+.nav__dropdown-item--nested:focus-within .nav__dropdown-caret { transform: translateX(3px); opacity: 1; }
 .nav__subdropdown {
   position: absolute; top: -0.6rem; left: 100%;
   margin-left: 0.3rem;

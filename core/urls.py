@@ -15,6 +15,7 @@ urlpatterns = [
     path('about/priznanie/sostav-ansamblya/',          views.history_recognition_lineup,     name='history_recognition_lineup'),
     path('about/priznanie/repertuar/',                 views.history_recognition_repertoire, name='history_recognition_repertoire'),
     path('about/v-zenite-slavy/',       views.history_glory,         name='history_glory'),
+    path('about/yubileynye-kontserty/', views.history_anniversaries, name='history_anniversaries'),
     path('members/',                    views.members,               name='members'),
     path('members/<int:pk>/',           views.member_detail,         name='member_detail'),
     path('gallery/',                    views.gallery,               name='gallery'),
