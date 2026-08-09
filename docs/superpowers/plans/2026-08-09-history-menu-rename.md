@@ -451,7 +451,7 @@ In `core/templates/core/history_birth.html`, replace lines 9-22:
     <div class="hist-breadcrumb">
       <a href="{% url 'core:home' %}">{% trans "Главная" %}</a>
       <span class="hist-breadcrumb__sep">›</span>
-      <a href="{% url 'core:history_idols' %}">{% trans "Кумиры молодежи 60-70-х" %}</a>
+      <a href="{% url 'core:about' %}">{% trans "История" %}</a>
       <span class="hist-breadcrumb__sep">›</span>
       <span style="color:var(--text)">{% trans "Рождение и становление ансамбля" %}</span>
     </div>
@@ -481,7 +481,7 @@ with:
 </section>
 ```
 
-(The breadcrumb link here was already updated to `core:history_idols` in Task 3 Step 1 — this step only adds the missing subnav include, which `history_birth.html` never had.)
+(`history_birth.html` was deliberately excluded from Task 3's file list — it needed a second, unrelated edit in this same hero block [the subnav include below], so both its breadcrumb rename AND its subnav include land in this single Task 4 edit rather than being split across two tasks touching the same lines.)
 
 - [ ] **Step 3: Add the founders member grid before the CTA**
 
@@ -490,7 +490,7 @@ In `core/templates/core/history_birth.html`, replace lines 70-74:
 ```html
   
     <div class="hist-cta">
-      <a href="{% url 'core:history_idols' %}" class="btn btn--outline">{% trans "← Кумиры молодежи 60-70-х" %}</a>
+      <a href="{% url 'core:about' %}" class="btn btn--outline">{% trans "← Вся история ансамбля" %}</a>
       <a href="{% url 'core:archive' %}" class="btn btn--gold">{% trans "Смотреть архив" %}</a>
     </div>
 ```
