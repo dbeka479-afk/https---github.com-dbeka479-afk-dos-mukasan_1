@@ -89,15 +89,6 @@ def history_anniversaries(request):
     return render(request, 'core/history_anniversaries.html', context)
 
 
-def about(request):
-    context = {
-        'members': EnsembleMember.objects.filter(is_founding=True),
-        'timeline': TimelineEvent.objects.all(),
-        'page_title': 'История | Дос-Мукасан',
-    }
-    return render(request, 'core/about.html', context)
-
-
 def members(request):
     all_members = EnsembleMember.objects.all()
     context = {
@@ -443,7 +434,7 @@ def dashboard_callback(request, context):
                                          .order_by('-timestamp')[:10],
         'site_links': [
             {'title': 'Главная',   'url': '/'},
-            {'title': 'История',   'url': '/about/'},
+            {'title': 'Кумиры молодежи 60-70-х', 'url': '/about/kumiry-molodezhi/'},
             {'title': 'Участники', 'url': '/members/'},
             {'title': 'Музыка',    'url': '/music/'},
             {'title': 'Галерея',   'url': '/gallery/'},

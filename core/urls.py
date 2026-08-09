@@ -1,11 +1,12 @@
 from django.urls import path
+from django.views.generic.base import RedirectView
 from . import views
 
 app_name = 'core'
 
 urlpatterns = [
     path('',                            views.home,                  name='home'),
-    path('about/',                      views.about,                 name='about'),
+    path('about/',                      RedirectView.as_view(pattern_name='core:history_idols'), name='about'),
     path('about/rozhdenie/',            views.history_birth,         name='history_birth'),
     path('about/kumiry-molodezhi/',     views.history_idols,         name='history_idols'),
     path('about/predystoriya/',         views.history_prehistory,    name='history_prehistory'),
