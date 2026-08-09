@@ -20,6 +20,7 @@ def home(request):
 
 def history_birth(request):
     context = {
+        'members': EnsembleMember.objects.filter(is_founding=True),
         'page_title': 'Рождение и становление ансамбля | Дос-Мукасан',
     }
     return render(request, 'core/history_birth.html', context)

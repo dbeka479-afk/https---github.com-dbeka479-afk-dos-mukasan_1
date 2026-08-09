@@ -11,13 +11,13 @@
     <div class="hist-breadcrumb">
       <a href="{% url 'core:home' %}">{% trans "Главная" %}</a>
       <span class="hist-breadcrumb__sep">›</span>
-      <a href="{% url 'core:about' %}">{% trans "История" %}</a>
+      <a href="{% url 'core:history_idols' %}">{% trans "Кумиры молодежи 60-70-х" %}</a>
       <span class="hist-breadcrumb__sep">›</span>
       <span style="color:var(--text)">{% trans "Рождение и становление ансамбля" %}</span>
     </div>
     <span class="tag">{% trans "1967 год" %}</span>
     <h1 class="hist-hero__title">{% trans "Рождение и становление ансамбля" %}</h1>
-  
+    {% include "core/partials/history_subnav.html" with active="birth" %}
   </div>
 </section>
 
@@ -67,9 +67,30 @@
 
     </article>
 
-  
+
+    {% if members %}
+    <div class="section-header" style="margin-top:3.5rem">
+      <span class="tag">{% trans "Состав" %}</span>
+      <h2 class="section-title">{% trans "Основатели ансамбля" %}</h2>
+    </div>
+    <div class="members-grid">
+      {% for m in members %}
+      <div class="member-card {% if m.is_featured %}member-card--featured{% endif %}">
+        {% if m.is_featured %}<div class="member-card__badge">{% trans "Ключевой участник" %}</div>{% endif %}
+        <div class="member-card__photo">
+          {% if m.photo %}<img src="{{ m.photo.url }}" alt="{{ m.name }}" loading="lazy">
+          {% else %}<div class="member-card__avatar">{{ m.name|first }}</div>{% endif %}
+        </div>
+        <h3 class="member-card__name">{{ m.name }}</h3>
+        <p class="member-card__role">{{ m.role }}</p>
+        <a href="{% url 'core:member_detail' m.pk %}" class="btn btn--gold btn--sm" style="margin-top:1rem">{% trans "Биография →" %}</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
     <div class="hist-cta">
-      <a href="{% url 'core:about' %}" class="btn btn--outline">{% trans "← Вся история ансамбля" %}</a>
+      <a href="{% url 'core:history_idols' %}" class="btn btn--outline">{% trans "← Кумиры молодежи 60-70-х" %}</a>
       <a href="{% url 'core:archive' %}" class="btn btn--gold">{% trans "Смотреть архив" %}</a>
     </div>
 
