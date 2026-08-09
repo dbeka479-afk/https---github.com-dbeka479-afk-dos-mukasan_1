@@ -86,11 +86,11 @@
         {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>{% trans "Главная" %}</a></li>
 
       <li class="nav__item--dropdown">
-        <a href="{% url 'core:about' %}" class="nav__link--hint
-          {% if request.resolver_match.url_name == 'about' or request.resolver_match.url_name == 'history_birth' or request.resolver_match.url_name == 'history_idols' or request.resolver_match.url_name == 'history_prehistory' or request.resolver_match.url_name == 'history_recognition' or request.resolver_match.url_name == 'history_glory' or request.resolver_match.url_name == 'history_anniversaries' %}active{% endif %}">{% trans "История" %}</a>
+        <a href="{% url 'core:history_idols' %}" class="nav__link--hint
+          {% if request.resolver_match.url_name == 'history_birth' or request.resolver_match.url_name == 'history_idols' or request.resolver_match.url_name == 'history_prehistory' or request.resolver_match.url_name == 'history_recognition' or request.resolver_match.url_name == 'history_recognition_reviews' or request.resolver_match.url_name == 'history_recognition_concerts' or request.resolver_match.url_name == 'history_recognition_lineup' or request.resolver_match.url_name == 'history_recognition_repertoire' or request.resolver_match.url_name == 'history_glory' or request.resolver_match.url_name == 'history_anniversaries' %}active{% endif %}">{% trans "Кумиры молодежи 60-70-х" %}</a>
         <div class="nav__dropdown">
-          <a href="{% url 'core:history_idols' %}" class="nav__dropdown-link">{% trans "Кумиры молодежи 60-70-х" %}</a>
           <a href="{% url 'core:history_prehistory' %}" class="nav__dropdown-link">{% trans "Предыстория ансамбля" %}</a>
+          <a href="{% url 'core:history_birth' %}" class="nav__dropdown-link">{% trans "Рождение и становление ансамбля" %}</a>
           <div class="nav__dropdown-item--nested">
             <a href="{% url 'core:history_recognition' %}" class="nav__dropdown-link nav__dropdown-link--nested">
               {% trans "Признание" %}<span class="nav__dropdown-caret">›</span>
@@ -110,14 +110,14 @@
       <li><a href="{% url 'core:members' %}"
         {% if request.resolver_match.url_name == 'members' or request.resolver_match.url_name == 'member_detail' %}class="active"{% endif %}>{% trans "Состав" %}</a></li>
 
-      <li><a href="{% url 'core:archive' %}"
-        {% if request.resolver_match.url_name == 'archive' or request.resolver_match.url_name == 'archive_detail' %}class="active"{% endif %}>{% trans "Статьи" %}</a></li>
-
       <li><a href="{% url 'core:music' %}"
         {% if request.resolver_match.url_name == 'music' %}class="active"{% endif %}>{% trans "Репертуар" %}</a></li>
 
       <li><a href="{% url 'core:gallery' %}"
         {% if request.resolver_match.url_name == 'gallery' %}class="active"{% endif %}>{% trans "Галерея" %}</a></li>
+
+      <li><a href="{% url 'core:archive' %}"
+        {% if request.resolver_match.url_name == 'archive' or request.resolver_match.url_name == 'archive_detail' %}class="active"{% endif %}>{% trans "Статьи" %}</a></li>
     </ul>
 
     <!-- Переключатель языков -->
@@ -138,12 +138,12 @@
 
 <!-- ═══ МОБИЛЬНОЕ МЕНЮ ═══ -->
 <div class="nav__mobile-menu" id="navMobile">
-  <a href="{% url 'core:home' %}"    onclick="toggleNav()">{% trans "Главная" %}</a>
-  <a href="{% url 'core:about' %}"   onclick="toggleNav()">{% trans "История" %}</a>
-  <a href="{% url 'core:members' %}" onclick="toggleNav()">{% trans "Состав" %}</a>
-  <a href="{% url 'core:archive' %}" onclick="toggleNav()">{% trans "Статьи" %}</a>
-  <a href="{% url 'core:music' %}"   onclick="toggleNav()">{% trans "Репертуар" %}</a>
-  <a href="{% url 'core:gallery' %}" onclick="toggleNav()">{% trans "Галерея" %}</a>
+  <a href="{% url 'core:home' %}"         onclick="toggleNav()">{% trans "Главная" %}</a>
+  <a href="{% url 'core:history_idols' %}" onclick="toggleNav()">{% trans "Кумиры молодежи 60-70-х" %}</a>
+  <a href="{% url 'core:members' %}"      onclick="toggleNav()">{% trans "Состав" %}</a>
+  <a href="{% url 'core:music' %}"        onclick="toggleNav()">{% trans "Репертуар" %}</a>
+  <a href="{% url 'core:gallery' %}"      onclick="toggleNav()">{% trans "Галерея" %}</a>
+  <a href="{% url 'core:archive' %}"      onclick="toggleNav()">{% trans "Статьи" %}</a>
   <!-- Переключатель языков в мобильном меню -->
   <div class="lang-switch lang-switch--mobile">
     <button onclick="switchLang('ru')" class="lang-switch__btn {% if LANGUAGE_CODE == 'ru' %}lang-switch__btn--active{% endif %}">RU</button>
