@@ -20,7 +20,6 @@ def home(request):
 
 def history_birth(request):
     context = {
-        'members': EnsembleMember.objects.filter(is_founding=True),
         'page_title': 'Рождение и становление ансамбля | Дос-Мукасан',
     }
     return render(request, 'core/history_birth.html', context)
@@ -82,9 +81,23 @@ def history_glory(request):
     return render(request, 'core/history_glory.html', context)
 
 
+def history_choice(request):
+    context = {
+        'page_title': 'Сложный выбор | Дос-Мукасан',
+    }
+    return render(request, 'core/history_choice.html', context)
+
+
+def history_phenomenon(request):
+    context = {
+        'page_title': 'Феномен ансамбля «Дос-Мукасан» | Дос-Мукасан',
+    }
+    return render(request, 'core/history_phenomenon.html', context)
+
+
 def history_anniversaries(request):
     context = {
-        'page_title': 'Юбилейные концерты | Дос-Мукасан',
+        'page_title': 'И снова вместе | Дос-Мукасан',
     }
     return render(request, 'core/history_anniversaries.html', context)
 
@@ -262,7 +275,7 @@ def gallery(request):
         'items': items,
         'categories': Photo.CATEGORIES,
         'active_category': category,
-        'page_title': 'Галерея | Дос-Мукасан',
+        'page_title': 'Фотоархив | Дос-Мукасан',
     }
     return render(request, 'core/gallery.html', context)
 
@@ -437,7 +450,7 @@ def dashboard_callback(request, context):
             {'title': 'Кумиры молодежи 60-70-х', 'url': '/about/kumiry-molodezhi/'},
             {'title': 'Участники', 'url': '/members/'},
             {'title': 'Музыка',    'url': '/music/'},
-            {'title': 'Галерея',   'url': '/gallery/'},
+            {'title': 'Фотоархив', 'url': '/gallery/'},
             {'title': 'Архив',     'url': '/archive/'},
             {'title': 'Контакты',  'url': '/contact/'},
         ],

@@ -8,14 +8,8 @@
 
 <section class="hist-hero">
   <div class="container">
-    <div class="hist-breadcrumb">
-      <a href="{% url 'core:home' %}">{% trans "Главная" %}</a>
-      <span class="hist-breadcrumb__sep">›</span>
-      <span style="color:var(--text)">{% trans "Кумиры молодежи 60-70-х" %}</span>
-    </div>
     <span class="tag">{% trans "1967–1974" %}</span>
-    <h1 class="hist-hero__title">{% trans "Кумиры молодежи 60-70-х" %}</h1>
-    {% include "core/partials/history_subnav.html" with active="idols" %}
+    {% include "core/partials/history_toc.html" %}
   </div>
 </section>
 
@@ -32,10 +26,6 @@
       <p class="hist-p">{% blocktrans %}Спустя годы, отмечая заслуги ансамбля, его назвали «Легендой казахстанской эстрады», зажгли «Звезду Дос-Мукасана» на аллее звёзд в Караганде, при жизни увековечили в бронзовой скульптурной композиции в Павлодаре.{% endblocktrans %}</p>
 
     </article>
-
-    <div class="hist-cta">
-      <a href="{% url 'core:archive' %}" class="btn btn--gold">{% trans "Смотреть архив" %}</a>
-    </div>
 
   </div>
 </section>

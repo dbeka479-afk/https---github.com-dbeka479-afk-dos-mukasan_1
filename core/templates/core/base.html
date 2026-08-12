@@ -87,7 +87,7 @@
 
       <li class="nav__item--dropdown">
         <a href="{% url 'core:history_idols' %}" class="nav__link--hint
-          {% if request.resolver_match.url_name == 'history_birth' or request.resolver_match.url_name == 'history_idols' or request.resolver_match.url_name == 'history_prehistory' or request.resolver_match.url_name == 'history_recognition' or request.resolver_match.url_name == 'history_recognition_reviews' or request.resolver_match.url_name == 'history_recognition_concerts' or request.resolver_match.url_name == 'history_recognition_lineup' or request.resolver_match.url_name == 'history_recognition_repertoire' or request.resolver_match.url_name == 'history_glory' or request.resolver_match.url_name == 'history_anniversaries' %}active{% endif %}">{% trans "Кумиры молодежи 60-70-х" %}</a>
+          {% if request.resolver_match.url_name == 'history_birth' or request.resolver_match.url_name == 'history_idols' or request.resolver_match.url_name == 'history_prehistory' or request.resolver_match.url_name == 'history_recognition' or request.resolver_match.url_name == 'history_recognition_reviews' or request.resolver_match.url_name == 'history_recognition_concerts' or request.resolver_match.url_name == 'history_recognition_lineup' or request.resolver_match.url_name == 'history_recognition_repertoire' or request.resolver_match.url_name == 'history_glory' or request.resolver_match.url_name == 'history_choice' or request.resolver_match.url_name == 'history_phenomenon' or request.resolver_match.url_name == 'history_anniversaries' %}active{% endif %}">{% trans "Кумиры молодежи 60-70-х" %}</a>
         <div class="nav__dropdown">
           <a href="{% url 'core:history_prehistory' %}" class="nav__dropdown-link">{% trans "Предыстория ансамбля" %}</a>
           <a href="{% url 'core:history_birth' %}" class="nav__dropdown-link">{% trans "Рождение и становление ансамбля" %}</a>
@@ -103,7 +103,9 @@
             </div>
           </div>
           <a href="{% url 'core:history_glory' %}" class="nav__dropdown-link">{% trans "В зените славы" %}</a>
-          <a href="{% url 'core:history_anniversaries' %}" class="nav__dropdown-link">{% trans "Юбилейные концерты" %}</a>
+          <a href="{% url 'core:history_choice' %}" class="nav__dropdown-link">{% trans "Сложный выбор" %}</a>
+          <a href="{% url 'core:history_phenomenon' %}" class="nav__dropdown-link">{% trans "Феномен ансамбля «Дос-Мукасан»" %}</a>
+          <a href="{% url 'core:history_anniversaries' %}" class="nav__dropdown-link">{% trans "И снова вместе" %}</a>
         </div>
       </li>
 
@@ -114,7 +116,7 @@
         {% if request.resolver_match.url_name == 'music' %}class="active"{% endif %}>{% trans "Репертуар" %}</a></li>
 
       <li><a href="{% url 'core:gallery' %}"
-        {% if request.resolver_match.url_name == 'gallery' %}class="active"{% endif %}>{% trans "Галерея" %}</a></li>
+        {% if request.resolver_match.url_name == 'gallery' %}class="active"{% endif %}>{% trans "Фотоархив" %}</a></li>
 
       <li><a href="{% url 'core:archive' %}"
         {% if request.resolver_match.url_name == 'archive' or request.resolver_match.url_name == 'archive_detail' %}class="active"{% endif %}>{% trans "Статьи" %}</a></li>
@@ -142,7 +144,7 @@
   <a href="{% url 'core:history_idols' %}" onclick="toggleNav()">{% trans "Кумиры молодежи 60-70-х" %}</a>
   <a href="{% url 'core:members' %}"      onclick="toggleNav()">{% trans "Состав" %}</a>
   <a href="{% url 'core:music' %}"        onclick="toggleNav()">{% trans "Репертуар" %}</a>
-  <a href="{% url 'core:gallery' %}"      onclick="toggleNav()">{% trans "Галерея" %}</a>
+  <a href="{% url 'core:gallery' %}"      onclick="toggleNav()">{% trans "Фотоархив" %}</a>
   <a href="{% url 'core:archive' %}"      onclick="toggleNav()">{% trans "Статьи" %}</a>
   <!-- Переключатель языков в мобильном меню -->
   <div class="lang-switch lang-switch--mobile">

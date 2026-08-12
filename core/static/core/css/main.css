@@ -1466,10 +1466,11 @@ blockquote cite { font-size: 0.78rem; color: var(--gold); letter-spacing: 0.1em;
 }
 .hist-article h2:first-child { margin-top: 0; }
 .hist-p { font-size: 1rem; color: var(--text-muted); line-height: 1.9; margin-bottom: 1.2rem; text-align: justify; hyphens: auto; }
+.hist-article strong { color: var(--gold); font-weight: 700; }
 .hist-article blockquote { margin: 2rem 0; }
 
 .hist-roster {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.2rem;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem;
   margin: 1.5rem 0 2.5rem;
 }
 .hist-roster__item {
@@ -1502,6 +1503,33 @@ blockquote cite { font-size: 0.78rem; color: var(--gold); letter-spacing: 0.1em;
 .hist-cta {
   max-width: 760px; margin: 3rem auto 0;
   display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+}
+
+/* ══════════════════════════════════════
+   ОГЛАВЛЕНИЕ ГЛАВ — «Кумиры молодёжи 60-70-х»
+═══════════════════════════════════════ */
+.hist-toc {
+  max-width: 640px; margin: 1.8rem auto 0;
+  display: flex; flex-direction: column; gap: 0.65rem;
+  text-align: left;
+}
+.hist-toc__item {
+  display: flex; align-items: center; gap: 1.1rem;
+  padding: 0.9rem 1.4rem; border-radius: var(--radius);
+  border: 1px solid var(--border); background: rgba(226,215,151,0.04);
+  text-decoration: none; transition: background var(--tr), border-color var(--tr), transform var(--tr);
+}
+.hist-toc__item:hover { background: rgba(226,215,151,0.12); border-color: var(--gold); transform: translateX(6px); }
+.hist-toc__num {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--gold);
+  min-width: 2.1rem; text-align: center; flex-shrink: 0;
+}
+.hist-toc__title { font-size: 0.98rem; color: var(--text); letter-spacing: 0.01em; }
+.hist-toc__arrow { margin-left: auto; color: var(--gold); opacity: 0; transition: opacity var(--tr), transform var(--tr); flex-shrink: 0; }
+.hist-toc__item:hover .hist-toc__arrow { opacity: 1; transform: translateX(3px); }
+@media (max-width: 640px) {
+  .hist-toc__item { padding: 0.75rem 1.1rem; gap: 0.8rem; }
+  .hist-toc__title { font-size: 0.9rem; }
 }
 
 /* ══════════════════════════════════════

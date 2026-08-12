@@ -17,7 +17,6 @@
     </div>
     <span class="tag">{% trans "1973 год" %}</span>
     <h1 class="hist-hero__title">{% trans "В зените славы" %}</h1>
-    {% include "core/partials/history_subnav.html" with active="glory" %}
   </div>
 </section>
 
@@ -53,7 +52,7 @@
 
     <div class="hist-cta">
       <a href="{% url 'core:history_idols' %}" class="btn btn--outline">{% trans "← Кумиры молодежи 60-70-х" %}</a>
-      <a href="{% url 'core:archive' %}" class="btn btn--gold">{% trans "Смотреть архив" %}</a>
+      <a href="{% url 'core:history_choice' %}" class="btn btn--gold">{% trans "Сложный выбор →" %}</a>
     </div>
 
   </div>
