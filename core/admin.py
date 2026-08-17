@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.templatetags.static import static
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from modeltranslation.admin import TranslationAdmin, TranslationTabularInline
@@ -127,17 +128,10 @@ class EnsembleMemberAdmin(UnfoldTranslationAdmin):
         css = {'all': ('core/css/bio_toolbar.css',)}
 
     def thumb(self, obj):
-        if obj.photo:
-            return format_html(
-                '<img src="{}" style="height:44px;width:44px;border-radius:50%;object-fit:cover;object-position:top">',
-                obj.photo.url
-            )
-        initials = obj.name[:1] if obj.name else '?'
+        url = obj.photo.url if obj.photo else static('core/img/anonymous-avatar.jpg')
         return format_html(
-            '<div style="height:44px;width:44px;border-radius:50%;background:#1a1505;'
-            'display:flex;align-items:center;justify-content:center;'
-            'font-size:1.1rem;color:#e2d797;font-weight:700">{}</div>',
-            initials
+            '<img src="{}" style="height:44px;width:44px;border-radius:50%;object-fit:cover;object-position:top">',
+            url
         )
     thumb.short_description = ""
 

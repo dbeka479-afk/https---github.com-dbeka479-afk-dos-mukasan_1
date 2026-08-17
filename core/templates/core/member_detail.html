@@ -43,14 +43,6 @@
   filter: brightness(0.5) saturate(0.7);
   display: block;
 }
-.member-hero__bg-placeholder {
-  width: 100%; height: 100%;
-  background: radial-gradient(ellipse at 50% 30%, #1a1505, #0a0804);
-  display: flex; align-items: center; justify-content: center;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 15rem; font-weight: 700;
-  color: var(--gold-dark); opacity: 0.15;
-}
 .member-hero__dim {
   position: absolute; inset: 0;
   background: linear-gradient(to top,
@@ -448,7 +440,7 @@
     {% elif member.photo %}
       <img src="{{ member.photo.url }}" alt="{{ member.name }}">
     {% else %}
-      <div class="member-hero__bg-placeholder">{{ member.name|first }}</div>
+      <img src="{% static 'core/img/anonymous-avatar.jpg' %}" alt="{{ member.name }}">
     {% endif %}
     <div class="member-hero__dim"></div>
   </div>
