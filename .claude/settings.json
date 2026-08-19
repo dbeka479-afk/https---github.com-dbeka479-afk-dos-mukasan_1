@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python manage.py runserver 8010)",
+      "Bash(curl -sf http://127.0.0.1:8010/archive/)",
+      "Bash(python -c ' *)",
+      "Bash(python manage.py runserver 8011)",
+      "Bash(curl -sf http://127.0.0.1:8011/archive/)",
+      "WebFetch(domain:dos-mukasan.kz)"
+    ]
+  }
+}

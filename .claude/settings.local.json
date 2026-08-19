@@ -17,7 +17,25 @@
       "Bash(git stash *)",
       "Bash(git fetch *)",
       "Skill(keybindings-help)",
-      "Skill(keybindings-help:*)"
+      "Skill(keybindings-help:*)",
+      "Bash(python manage.py runserver 8005)",
+      "Bash(curl -s -o /tmp/home.html -w \"%{http_code}\\\\n\" http://127.0.0.1:8005/)",
+      "Skill(run)",
+      "Skill(run:*)",
+      "Bash(python -c \"import playwright; print\\('has playwright'\\)\")",
+      "Bash(python -c ' *)",
+      "Bash(mkdir -p \"C:/Users/Shaks/AppData/Local/Temp/claude/c--Users-Shaks-PycharmProjects-dos-mukasan/b5ffffdd-cbd0-4bd1-bea2-f93bdf6e6b90/scratchpad\")",
+      "Bash(taskkill //F //PID 21536)",
+      "Bash(python manage.py runserver 8006)",
+      "Bash(disown)",
+      "Bash(curl -sf http://127.0.0.1:8006/)",
+      "Bash(break)",
+      "Bash(find \"C:/Users/Shaks/AppData/Local/Temp\" -iname \"*.png\" -newermt \"-15 minutes\" 2>/dev/null | grep -v claude-code-guide | head -30)",
+      "Read(//c/Users/Shaks/AppData/Local/Temp/**)",
+      "Bash(mkdir -p \"C:/Users/Shaks/AppData/Local/Temp/claude/c--Users-Shaks-PycharmProjects-dos-mukasan/b5ffffdd-cbd0-4bd1-bea2-f93bdf6e6b90/scratchpad/logo\")",
+      "Bash(curl -sL -o raw_logo.png \"https://lh3.googleusercontent.com/proxy/QHTXNL88VGK_9EebmlWFkc-_sG-522eMpuWZwLzk3WntV23BEX88xDDQ5X9Zs32SdIpVmhV258--ylsqK1M0dyw90UGFy0C7dqzTB-bhLv492RItgbteOGP-psS2NyuLR3OZCyiCMAkchqsa6lItJ2jgi6AajrDzN_IvTGoIk_s_R7-c\")",
+      "Bash(python -c \"import subprocess\")",
+      "Bash(pip show *)"
     ]
   }
 }
