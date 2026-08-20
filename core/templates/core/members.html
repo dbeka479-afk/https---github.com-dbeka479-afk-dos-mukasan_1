@@ -122,25 +122,18 @@
 .member-big-card__name {
   font-family: 'Cormorant Garamond', serif;
   font-size: 1.5rem; font-weight: 700;
-  color: #fff; line-height: 1.1;
-  margin-bottom: 0.3rem;
+  color: #fff; line-height: 0.95;
+  margin-bottom: 0.1rem;
 }
 .member-big-card__role {
-  font-size: 0.75rem; font-weight: 600;
+  font-size: 0.70rem; font-weight: 600;
   letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--gold); margin-bottom: 0.5rem;
 }
 .member-big-card__years {
   font-size: 0.72rem; color: rgba(255,255,255,0.5);
-  margin-bottom: 0.7rem;
-}
-.member-big-card__bio {
-  font-size: 0.82rem; color: rgba(255,255,255,0.65);
-  line-height: 1.5; margin-bottom: 1rem;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  margin-top: 0.1rem;
+  margin-bottom: 0.1rem;
 }
 .member-big-card__link {
   font-size: 0.75rem; font-weight: 600;
@@ -172,8 +165,7 @@
     font-size: 0.62rem;
     margin-bottom: 0.3rem;
   }
-  .member-big-card__years { font-size: 0.6rem; margin-bottom: 0.3rem; }
-  .member-big-card__bio { display: none; }
+  .member-big-card__years { font-size: 0.6rem; margin-top: 0.2rem; margin-bottom: 0.3rem; }
   .member-big-card__badge {
     font-size: 0.48rem;
     padding: 0.18rem 0.45rem;
@@ -189,7 +181,6 @@
   .member-big-card__photo { aspect-ratio: 4/3; }
   .member-big-card__name { font-size: 1.3rem; }
   .member-big-card__role { font-size: 0.7rem; }
-  .member-big-card__bio { display: -webkit-box; }
 }
 </style>
 {% endblock %}
@@ -235,9 +226,6 @@
             <div class="member-big-card__role">{{ m.role }}</div>
             {% if m.years_in_ensemble %}
             <div class="member-big-card__years">{{ m.years_in_ensemble }}</div>
-            {% endif %}
-            {% if m.bio_short %}
-            <div class="member-big-card__bio">{{ m.bio_short }}</div>
             {% endif %}
             <div class="member-big-card__link">{% trans "Читать биографию →" %}</div>
           </div>
