@@ -10,14 +10,14 @@ msgstr ""
 msgid "Главная"
 msgstr "Home"
 
-msgid "Кумиры молодежи 60-70-х"
-msgstr "Youth Idols of the 60s–70s"
+msgid "Страницы Историй"
+msgstr "History Pages"
 
 msgid "Рождение и становление ансамбля"
 msgstr "Birth and Formation of the Ensemble"
 
-msgid "← Кумиры молодежи 60-70-х"
-msgstr "← Youth Idols of the 60s–70s"
+msgid "← Страницы Историй"
+msgstr "← History Pages"
 
 msgid "Участники"
 msgstr "Members"
