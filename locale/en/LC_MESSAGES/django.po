@@ -10,13 +10,13 @@ msgstr ""
 msgid "Главная"
 msgstr "Home"
 
-msgid "Страницы Историй"
+msgid "Страницы истории"
 msgstr "History Pages"
 
 msgid "Рождение и становление ансамбля"
 msgstr "Birth and Formation of the Ensemble"
 
-msgid "← Страницы Историй"
+msgid "← Страницы истории"
 msgstr "← History Pages"
 
 msgid "Участники"

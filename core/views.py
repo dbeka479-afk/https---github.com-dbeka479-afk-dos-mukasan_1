@@ -27,7 +27,7 @@ def history_birth(request):
 
 def history_idols(request):
     context = {
-        'page_title': 'Страницы Историй | Дос-Мукасан',
+        'page_title': 'Страницы истории | Дос-Мукасан',
     }
     return render(request, 'core/history_idols.html', context)
 
@@ -447,7 +447,7 @@ def dashboard_callback(request, context):
                                          .order_by('-timestamp')[:10],
         'site_links': [
             {'title': 'Главная',   'url': '/'},
-            {'title': 'Страницы Историй', 'url': '/about/kumiry-molodezhi/'},
+            {'title': 'Страницы истории', 'url': '/about/kumiry-molodezhi/'},
             {'title': 'Участники', 'url': '/members/'},
             {'title': 'Музыка',    'url': '/music/'},
             {'title': 'Фотоархив', 'url': '/gallery/'},

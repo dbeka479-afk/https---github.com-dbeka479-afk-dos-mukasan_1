@@ -1,6 +1,6 @@
 {% load i18n %}
 <div class="hist-hero__chapters">
-  <a href="{% url 'core:history_idols' %}" class="hist-hero__chapter{% if active == 'idols' %} hist-hero__chapter--active{% endif %}">{% trans "Страницы Историй" %}</a>
+  <a href="{% url 'core:history_idols' %}" class="hist-hero__chapter{% if active == 'idols' %} hist-hero__chapter--active{% endif %}">{% trans "Страницы истории" %}</a>
   <a href="{% url 'core:history_prehistory' %}" class="hist-hero__chapter{% if active == 'prehistory' %} hist-hero__chapter--active{% endif %}">{% trans "Предыстория ансамбля" %}</a>
   <a href="{% url 'core:history_birth' %}" class="hist-hero__chapter{% if active == 'birth' %} hist-hero__chapter--active{% endif %}">{% trans "Рождение и становление ансамбля" %}</a>
   <a href="{% url 'core:history_recognition' %}" class="hist-hero__chapter{% if active == 'recognition' %} hist-hero__chapter--active{% endif %}">{% trans "Признание" %}</a>
