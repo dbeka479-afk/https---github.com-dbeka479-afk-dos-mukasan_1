@@ -1474,7 +1474,8 @@ blockquote cite { font-size: 0.78rem; color: var(--gold); letter-spacing: 0.1em;
   margin: 1.5rem 0 2.5rem;
 }
 .hist-roster--tight {
-  max-width: 560px; margin-left: auto; margin-right: auto;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 620px; margin-left: auto; margin-right: auto;
 }
 .hist-roster__item {
   margin: 0; text-align: center;

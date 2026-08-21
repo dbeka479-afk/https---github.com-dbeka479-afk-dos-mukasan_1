@@ -5,12 +5,11 @@ from django.utils.safestring import mark_safe
 from modeltranslation.admin import TranslationAdmin, TranslationTabularInline
 from unfold.admin import ModelAdmin as UnfoldModelAdmin, TabularInline as UnfoldTabularInline
 from auditlog.registry import auditlog
-from .models import (EnsembleMember, MemberPhoto, Album, AlbumPhoto, Song,
+from .models import (EnsembleMember, MemberPhoto, Song,
                      Photo, ArchiveDocument, ArchivePhoto, TimelineEvent)
 
 # ─── Регистрация в журнале действий ──────────────────────────
 auditlog.register(EnsembleMember)
-auditlog.register(Album)
 auditlog.register(Song)
 auditlog.register(Photo)
 auditlog.register(ArchiveDocument)
@@ -44,28 +43,6 @@ class MemberPhotoInline(UnfoldTranslationTabularInline):
             )
         return "—"
     preview.short_description = "Превью"
-
-
-class AlbumPhotoInline(UnfoldTranslationTabularInline):
-    model   = AlbumPhoto
-    extra   = 2
-    fields  = ('image', 'caption', 'order', 'preview')
-    readonly_fields = ('preview',)
-
-    def preview(self, obj):
-        if obj.image:
-            return format_html(
-                '<img src="{}" style="height:50px;border-radius:4px;object-fit:cover">',
-                obj.image.url
-            )
-        return "—"
-    preview.short_description = "Превью"
-
-
-class SongInline(UnfoldTabularInline):
-    model  = Song
-    extra  = 2
-    fields = ('title', 'audio_file', 'duration', 'order')
 
 
 class ArchivePhotoInline(UnfoldTranslationTabularInline):
@@ -136,42 +113,12 @@ class EnsembleMemberAdmin(UnfoldTranslationAdmin):
     thumb.short_description = ""
 
 
-@admin.register(Album)
-class AlbumAdmin(UnfoldTranslationAdmin):
-    list_display  = ('cover_preview', 'title', 'year', 'album_type', 'songs_count', 'photos_count')
-    list_filter   = ('album_type', 'year')
-    search_fields = ('title',)
-    inlines       = [AlbumPhotoInline, SongInline]
-
-    def cover_preview(self, obj):
-        if obj.cover:
-            return format_html(
-                '<img src="{}" style="height:48px;width:48px;border-radius:6px;object-fit:cover">',
-                obj.cover.url
-            )
-        return mark_safe(
-            '<div style="height:48px;width:48px;border-radius:6px;background:#111;'
-            'display:flex;align-items:center;justify-content:center;color:#555;font-size:1.2rem">♪</div>'
-        )
-    cover_preview.short_description = ""
-
-    def songs_count(self, obj):
-        c = obj.songs.count()
-        return format_html('🎵 {}', c) if c else '—'
-    songs_count.short_description = "Песен"
-
-    def photos_count(self, obj):
-        c = obj.photos.count()
-        return format_html('📷 {}', c) if c else '—'
-    photos_count.short_description = "Фото"
-
-
 @admin.register(Song)
 class SongAdmin(UnfoldTranslationAdmin):
-    list_display  = ('title', 'album', 'year', 'is_featured', 'duration')
+    list_display  = ('title', 'author', 'year', 'is_featured', 'duration')
     list_editable = ('is_featured',)
-    list_filter   = ('is_featured', 'album')
-    search_fields = ('title',)
+    list_filter   = ('is_featured',)
+    search_fields = ('title', 'author')
 
 
 @admin.register(Photo)

@@ -17,15 +17,6 @@
     <span class="text-xs text-font-subtle-light dark:text-font-subtle-dark uppercase tracking-wide">{% trans "Участники" %}</span>
   </a>
 
-  <a href="{% url 'admin:core_album_changelist' %}"
-     class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800
-            rounded-default p-4 flex flex-col gap-1 hover:border-primary-300
-            dark:hover:border-primary-700 hover:shadow-md transition-all">
-    <span class="material-symbols-outlined text-primary-500 text-2xl">album</span>
-    <span class="text-3xl font-bold text-font-important-light dark:text-font-important-dark">{{ albums_count }}</span>
-    <span class="text-xs text-font-subtle-light dark:text-font-subtle-dark uppercase tracking-wide">{% trans "Альбомы" %}</span>
-  </a>
-
   <a href="{% url 'admin:core_song_changelist' %}"
      class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800
             rounded-default p-4 flex flex-col gap-1 hover:border-primary-300
@@ -75,12 +66,12 @@
     <span class="text-sm font-medium text-primary-700 dark:text-primary-300">{% trans "Добавить участника" %}</span>
   </a>
 
-  <a href="{% url 'admin:core_album_add' %}"
+  <a href="{% url 'admin:core_song_add' %}"
      class="bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-800
             rounded-default p-4 flex items-center gap-3 hover:bg-primary-100
             dark:hover:bg-primary-900 transition-all">
     <span class="material-symbols-outlined text-primary-600 dark:text-primary-400 text-xl">library_add</span>
-    <span class="text-sm font-medium text-primary-700 dark:text-primary-300">{% trans "Добавить альбом" %}</span>
+    <span class="text-sm font-medium text-primary-700 dark:text-primary-300">{% trans "Добавить песню" %}</span>
   </a>
 
   <a href="{% url 'admin:core_photo_add' %}"

@@ -215,11 +215,6 @@ UNFOLD = {
                         "link": reverse_lazy("admin:core_ensemblemember_changelist"),
                     },
                     {
-                        "title": "Альбомы",
-                        "icon": "album",
-                        "link": reverse_lazy("admin:core_album_changelist"),
-                    },
-                    {
                         "title": "Песни",
                         "icon": "music_note",
                         "link": reverse_lazy("admin:core_song_changelist"),

@@ -1,6 +1,6 @@
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
-from .models import EnsembleMember, ArchiveDocument, Album
+from .models import EnsembleMember, ArchiveDocument
 
 
 class StaticSitemap(Sitemap):
@@ -37,20 +37,8 @@ class ArchiveSitemap(Sitemap):
         return reverse('core:archive_detail', args=[obj.pk])
 
 
-class AlbumSitemap(Sitemap):
-    changefreq = 'monthly'
-    priority = 0.6
-
-    def items(self):
-        return Album.objects.all()
-
-    def location(self, obj):
-        return reverse('core:album_detail', args=[obj.pk])
-
-
 sitemaps = {
     'static':   StaticSitemap,
     'members':  MemberSitemap,
     'archive':  ArchiveSitemap,
-    'albums':   AlbumSitemap,
 }

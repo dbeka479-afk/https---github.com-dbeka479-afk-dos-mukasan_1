@@ -100,47 +100,9 @@ class MemberPhoto(models.Model):
         return f"{self.member.name} — фото"
 
 
-class Album(models.Model):
-    TYPE_CHOICES = [
-        ('studio',  'Студийный альбом'),
-        ('live',    'Концертная запись'),
-        ('singles', 'Сборник синглов'),
-        ('best',    'Лучшие хиты'),
-    ]
-    title       = models.CharField("Название", max_length=300)
-    year        = models.IntegerField("Год выпуска", null=True, blank=True)
-    album_type  = models.CharField("Тип", max_length=50, choices=TYPE_CHOICES, default='studio')
-    description = models.TextField("Описание", blank=True)
-    cover       = models.ImageField("Обложка", upload_to='albums/covers/', blank=True)
-    order       = models.IntegerField("Порядок", default=0)
-
-    class Meta:
-        verbose_name        = "Альбом"
-        verbose_name_plural = "Альбомы"
-        ordering            = ['order', 'year']
-
-    def __str__(self):
-        return f"{self.title} ({self.year})"
-
-
-class AlbumPhoto(models.Model):
-    album   = models.ForeignKey(Album, on_delete=models.CASCADE, related_name='photos', verbose_name="Альбом")
-    image   = models.ImageField("Фото", upload_to='albums/photos/')
-    caption = models.CharField("Подпись", max_length=300, blank=True)
-    order   = models.IntegerField("Порядок", default=0)
-
-    class Meta:
-        verbose_name        = "Фото альбома"
-        verbose_name_plural = "Фото альбома"
-        ordering            = ['order']
-
-    def __str__(self):
-        return f"{self.album.title} — фото {self.order}"
-
-
 class Song(models.Model):
     title       = models.CharField("Название", max_length=300)
-    album       = models.ForeignKey(Album, on_delete=models.SET_NULL, null=True, blank=True, related_name='songs', verbose_name="Альбом")
+    author      = models.CharField("Автор(ы) песни", max_length=300, blank=True)
     year        = models.IntegerField("Год", null=True, blank=True)
     description = models.TextField("Описание", blank=True)
     audio_file  = models.FileField(

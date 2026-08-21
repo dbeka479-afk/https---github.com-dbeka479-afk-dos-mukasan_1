@@ -7,7 +7,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 
-from .models import Album, ArchiveDocument, EnsembleMember, Photo, Song, TimelineEvent
+from .models import ArchiveDocument, EnsembleMember, Photo, Song, TimelineEvent
 
 
 def home(request):
@@ -281,25 +281,12 @@ def gallery(request):
 
 
 def music(request):
-    albums = Album.objects.all().prefetch_related('songs', 'photos')
-    songs = Song.objects.all().select_related('album')
+    songs = Song.objects.all()
     context = {
-        'albums': albums,
         'songs': songs,
         'page_title': 'Музыка | Дос-Мукасан',
     }
     return render(request, 'core/music.html', context)
-
-
-def album_detail(request, pk):
-    album = get_object_or_404(Album, pk=pk)
-    context = {
-        'album': album,
-        'songs': album.songs.all(),
-        'photos': album.photos.all(),
-        'page_title': f'{album.title} | Дос-Мукасан',
-    }
-    return render(request, 'core/album_detail.html', context)
 
 
 def archive(request):
@@ -438,7 +425,6 @@ def dashboard_callback(request, context):
     from auditlog.models import LogEntry
     context.update({
         'members_count':  EnsembleMember.objects.count(),
-        'albums_count':   Album.objects.count(),
         'songs_count':    Song.objects.count(),
         'photos_count':   Photo.objects.count(),
         'archive_count':  ArchiveDocument.objects.count(),

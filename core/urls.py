@@ -23,7 +23,6 @@ urlpatterns = [
     path('members/<int:pk>/',           views.member_detail,         name='member_detail'),
     path('gallery/',                    views.gallery,               name='gallery'),
     path('music/',                      views.music,                 name='music'),
-    path('music/album/<int:pk>/',       views.album_detail,          name='album_detail'),
     path('archive/',                    views.archive,               name='archive'),
     path('archive/<int:pk>/',           views.archive_detail,        name='archive_detail'),
     path('dosym/',                      views.dosym,                 name='dosym'),

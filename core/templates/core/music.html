@@ -1,8 +1,8 @@
 {% extends 'core/base.html' %}
 {% load i18n static %}
 {% block title %}Музыка | Дос-Мукасан{% endblock %}
-{% block meta_description %}Музыкальный архив ансамбля «Дос-Мұқасан» — альбомы, песни, аудиозаписи. Слушайте легендарную казахскую эстраду онлайн.{% endblock %}
-{% block og_description %}Полный музыкальный архив «Дос-Мұқасан»: альбомы и песни с 1967 года. Слушайте легендарную казахскую музыку онлайн.{% endblock %}
+{% block meta_description %}Музыкальный архив ансамбля «Дос-Мұқасан» — песни, авторы, аудиозаписи. Слушайте легендарную казахскую эстраду онлайн.{% endblock %}
+{% block og_description %}Полный музыкальный архив «Дос-Мұқасан»: песни с 1967 года. Слушайте легендарную казахскую музыку онлайн.{% endblock %}
 {% block og_type %}music.playlist{% endblock %}
 
 {% block extra_head %}
@@ -31,76 +31,6 @@
   letter-spacing: 0.35em; text-transform: uppercase;
   color: var(--text-muted);
 }
-
-/* ALBUMS GRID */
-.albums-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1.5rem;
-}
-
-.album-card {
-  display: block; position: relative;
-  border-radius: 14px; overflow: hidden;
-  aspect-ratio: 3/2;
-  text-decoration: none; color: inherit;
-  background: var(--bg-3);
-  border: 1px solid var(--border-light);
-  transition: all 0.35s ease;
-  cursor: pointer;
-}
-.album-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 30px rgba(226,215,151,0.12);
-  border-color: rgba(226,215,151,0.3);
-}
-.album-card__img {
-  width: 100%; height: 100%;
-  object-fit: cover; display: block;
-  transition: transform 0.5s ease;
-  filter: brightness(0.7);
-}
-.album-card:hover .album-card__img { transform: scale(1.05); filter: brightness(0.85); }
-
-/* Если нет обложки — заглушка */
-.album-card__placeholder {
-  width: 100%; height: 100%;
-  display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, #1a1505, #0d0b04);
-  font-size: 4rem; opacity: 0.4;
-}
-
-.album-card__overlay {
-  position: absolute; inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
-  display: flex; flex-direction: column; justify-content: flex-end;
-  padding: 1.5rem;
-}
-.album-card__meta {
-  font-size: 0.65rem; font-weight: 700;
-  letter-spacing: 0.2em; text-transform: uppercase;
-  color: var(--gold); margin-bottom: 0.4rem;
-}
-.album-card__title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 1.4rem; font-weight: 600;
-  color: #fff; line-height: 1.2; margin-bottom: 0.5rem;
-}
-.album-card__info {
-  display: flex; align-items: center; gap: 1rem;
-  font-size: 0.75rem; color: rgba(255,255,255,0.55);
-}
-.album-card__arrow {
-  position: absolute; top: 1rem; right: 1rem;
-  width: 36px; height: 36px; border-radius: 50%;
-  background: rgba(226,215,151,0.15);
-  border: 1px solid rgba(226,215,151,0.3);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 0.85rem; color: var(--gold);
-  opacity: 0; transform: scale(0.8);
-  transition: all 0.3s;
-}
-.album-card:hover .album-card__arrow { opacity: 1; transform: scale(1); }
 
 /* TRACKS LIST */
 .tracks-list { display: flex; flex-direction: column; }
@@ -391,44 +321,8 @@ body.player-open { padding-bottom: 72px; }
   </div>
 </section>
 
-<!-- АЛЬБОМЫ -->
-{% if albums %}
-<section class="section">
-  <div class="container">
-    <div class="section-header" style="text-align:left;margin-bottom:2rem">
-      <span class="tag">{% trans "Дискография" %}</span>
-      <h2 class="section-title">{% trans "Альбомы" %}</h2>
-    </div>
-    <div class="albums-grid">
-      {% for album in albums %}
-      <a href="{% url 'core:album_detail' album.pk %}" class="album-card">
-        {% if album.cover %}
-          <img src="{{ album.cover.url }}" alt="{{ album.title }}" class="album-card__img" loading="lazy">
-        {% else %}
-          <div class="album-card__placeholder">◈</div>
-        {% endif %}
-        <div class="album-card__overlay">
-          <div class="album-card__meta">
-            {{ album.year }} · {{ album.get_album_type_display }}
-          </div>
-          <div class="album-card__title">{{ album.title }}</div>
-          <div class="album-card__info">
-            <span>{% blocktrans with count=album.songs.count %}{{ count }} песен{% endblocktrans %}</span>
-            {% if album.photos.count %}
-            <span>· {% blocktrans with count=album.photos.count %}{{ count }} фото{% endblocktrans %}</span>
-            {% endif %}
-          </div>
-        </div>
-        <div class="album-card__arrow">→</div>
-      </a>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
-
 <!-- ТРЕКИ -->
-<section class="section {% if albums %}section--dark{% endif %}">
+<section class="section">
   <div class="container">
     <div class="section-header" style="text-align:left;margin-bottom:2rem">
       <span class="tag">{% trans "Треки" %}</span>
@@ -442,14 +336,14 @@ body.player-open { padding-bottom: 72px; }
            data-index="{{ forloop.counter0 }}"
            data-src="{{ song.audio_file.url }}"
            data-title="{{ song.title }}"
-           data-album="{% if song.album %}{{ song.album.title }}{% else %}Дос-Мукасан{% endif %}"
-           data-cover="{% if song.cover_image %}{{ song.cover_image.url }}{% elif song.album and song.album.cover %}{{ song.album.cover.url }}{% endif %}"
+           data-album="{% if song.author %}{{ song.author }}{% else %}Дос-Мукасан{% endif %}"
+           data-cover="{% if song.cover_image %}{{ song.cover_image.url }}{% endif %}"
            onclick="playTrack(this)">
         <div class="track-num">{{ forloop.counter|stringformat:"02d" }}</div>
         <div class="track-info">
           <div class="track-title">{{ song.title }}</div>
           <div class="track-album">
-            {% if song.album %}{{ song.album.title }}{% else %}Дос-Мукасан{% endif %}
+            {% if song.author %}{{ song.author }}{% else %}Дос-Мукасан{% endif %}
             {% if song.year %} · {{ song.year }}{% endif %}
           </div>
         </div>
