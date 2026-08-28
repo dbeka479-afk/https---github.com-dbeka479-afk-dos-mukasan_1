@@ -140,23 +140,39 @@
 .gp-btn--play svg { width: 16px; height: 16px; }
 .gp-btn--close { color: rgba(255,255,255,0.4); }
 .gp-btn--close:hover { color: #fff; background: rgba(200,30,30,0.35) !important; }
-/* Громкость */
-.gp-vol {
-  -webkit-appearance: none; appearance: none;
-  width: 76px; height: 3px; background: rgba(255,255,255,0.18);
-  border-radius: 2px; outline: none; cursor: pointer; border: none;
+/* Всплывающая вертикальная громкость в мини-плеере */
+.gp-vol-wrap { position: relative; display: flex; align-items: center; }
+.gp-vol-popover {
+  position: absolute; bottom: calc(100% + 10px); left: 50%;
+  transform: translate(-50%, 6px);
+  width: 40px; height: 120px; padding: 12px 0;
+  display: flex; align-items: center; justify-content: center;
+  background: #1a0505; border: 1px solid rgba(226,215,151,0.25);
+  border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.18s, transform 0.18s;
+  z-index: 20;
 }
-.gp-vol::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 11px; height: 11px; border-radius: 50%; background: #fff; cursor: pointer;
+.gp-vol-popover.open { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.gp-vol-vertical {
+  -webkit-appearance: slider-vertical;
+  writing-mode: vertical-lr; direction: rtl;
+  width: 4px; height: 100%;
+  background: rgba(255,255,255,0.18); border-radius: 2px;
+  outline: none; cursor: pointer; border: none; accent-color: var(--gold);
 }
-.gp-vol::-moz-range-thumb {
-  width: 11px; height: 11px; border-radius: 50%; background: #fff; cursor: pointer; border: none;
+.gp-vol-vertical::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 13px; height: 13px;
+  border-radius: 50%; background: #fff; cursor: pointer;
 }
+.gp-vol-vertical::-moz-range-thumb {
+  width: 13px; height: 13px; border-radius: 50%; background: #fff; cursor: pointer; border: none;
+}
+
 body.gp-open { padding-bottom: 78px; }
 @media (max-width: 768px) {
   .gp-bar__row { padding: 0 0.8rem; }
-  .gp-bar__time, .gp-vol { display: none; }
+  .gp-bar__time { display: none; }
   #gpShuffleBtn, #gpRepeatBtn { display: none; }
   .gp-bar__expand-icon { display: none; }
 }
@@ -268,10 +284,58 @@ body.gp-open { padding-bottom: 78px; }
 .gp-full__vol-slider::-moz-range-thumb {
   width: 13px; height: 13px; border-radius: 50%; background: #fff; cursor: pointer; border: none;
 }
+
+/* Кнопка текста песни (верхний левый угол, симметрично кнопке свернуть) */
+.gp-full__lyrics-btn {
+  position: absolute; top: 1rem; left: 1rem;
+  width: 40px; height: 40px; border-radius: 50%; border: none;
+  background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.8);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  z-index: 10; pointer-events: auto;
+  transition: background 0.2s, color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.gp-full__lyrics-btn:hover  { background: rgba(255,255,255,0.2); color: #fff; }
+.gp-full__lyrics-btn.active { background: var(--gold); color: #000; }
+.gp-full__lyrics-btn svg    { width: 20px; height: 20px; pointer-events: none; }
+
+/* Панель текста песни — скрыта, пока не включена */
+.gp-full__lyrics { display: none; width: 100%; flex-direction: column; gap: 1.2rem; text-align: left; }
+.gp-full__lyrics-head { display: flex; align-items: center; gap: 0.9rem; }
+.gp-full__lyrics-cover {
+  width: 56px; height: 56px; border-radius: 10px; flex-shrink: 0;
+  background: var(--bg-3); overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--gold); font-size: 1.4rem;
+}
+.gp-full__lyrics-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gp-full__lyrics-meta { min-width: 0; }
+.gp-full__lyrics-title {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 700;
+  color: #fff; line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gp-full__lyrics-album { margin-top: 0.15rem; color: rgba(255,255,255,0.5); font-size: 0.78rem; }
+.gp-full__lyrics-text {
+  width: 100%; max-height: 38vh; overflow-y: auto;
+  white-space: pre-line; font-size: 1rem; line-height: 1.9;
+  color: rgba(255,255,255,0.85);
+  padding-right: 0.5rem;
+}
+.gp-full__lyrics-text::-webkit-scrollbar { width: 6px; }
+.gp-full__lyrics-text::-webkit-scrollbar-thumb { background: rgba(226,215,151,0.3); border-radius: 3px; }
+
+/* Режим «текст песни»: прячем обложку/заголовок, шире карточка */
+.gp-full.lyrics-mode .gp-full__inner  { width: min(100%, 640px); align-items: stretch; }
+.gp-full.lyrics-mode .gp-full__cover-art,
+.gp-full.lyrics-mode .gp-full__meta   { display: none; }
+.gp-full.lyrics-mode .gp-full__lyrics { display: flex; }
+
 @media (max-width: 768px) {
   .gp-full__inner { padding: 3rem 1.2rem 2rem; }
   .gp-full__cover-art { border-radius: 12px; }
   .gp-full__title { font-size: 1.5rem; }
+  .gp-full__lyrics-text { max-height: 32vh; }
 }
 
 /* ── 2. RESET ── */

@@ -14,6 +14,9 @@
   var fullPlayBtn, fullPrevBtn, fullNextBtn, fullCloseBtn;
   var fullShuffleBtn, fullRepeatBtn, fullVolSlider;
   var fullPlayIcon, miniPlayIcon;
+  var lyricsBtn, lyricsBarBtn, lyricsCoverEl, lyricsTitleEl, lyricsAlbumEl, lyricsTextEl;
+  var isLyricsOpen = false;
+  var volBtn, volWrap, volPopover;
 
   var ICON_PLAY  = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>';
   var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>';
@@ -28,11 +31,12 @@
     if (rows.length) {
       tracks = Array.from(rows).map(function (row, i) {
         return {
-          src:   row.dataset.src,
-          title: row.dataset.title || (row.querySelector('.track-title') || {}).textContent || '—',
-          album: row.dataset.album || 'Дос-Мукасан',
-          cover: row.dataset.cover || '',
-          index: i
+          src:    row.dataset.src,
+          title:  row.dataset.title || (row.querySelector('.track-title') || {}).textContent || '—',
+          album:  row.dataset.album || 'Дос-Мукасан',
+          cover:  row.dataset.cover || '',
+          lyrics: row.dataset.lyrics || '',
+          index:  i
         };
       }).filter(function (t) { return t.src; });
     }
@@ -69,6 +73,10 @@
       var bg = document.getElementById('gpFullBg');
       if (bg) bg.style.backgroundImage = track.cover ? 'url("' + track.cover + '")' : '';
     }
+    if (lyricsTitleEl) lyricsTitleEl.textContent = track.title;
+    if (lyricsAlbumEl) lyricsAlbumEl.textContent = track.album;
+    setCover(lyricsCoverEl, track.cover);
+    if (lyricsTextEl) lyricsTextEl.textContent = track.lyrics || 'Текст песни ещё не добавлен.';
     updateActiveRows();
   }
 
@@ -94,6 +102,8 @@
     bar.style.display = 'none';
     document.body.classList.remove('gp-open');
     if (fullPanel) fullPanel.classList.remove('open');
+    setLyricsMode(false);
+    closeVol();
   }
 
   function loadAndPlay(idx) {
@@ -171,6 +181,31 @@
     if (fullPanel) fullPanel.classList.remove('open');
   }
 
+  function setLyricsMode(on) {
+    isLyricsOpen = on;
+    if (fullPanel) fullPanel.classList.toggle('lyrics-mode', on);
+    if (lyricsBtn) lyricsBtn.classList.toggle('active', on);
+    if (lyricsBarBtn) lyricsBarBtn.classList.toggle('active', on);
+  }
+
+  function toggleLyrics() {
+    if (currentIdx < 0) return;
+    if (!fullPanel || !fullPanel.classList.contains('open')) {
+      openFull();
+      setLyricsMode(true);
+      return;
+    }
+    setLyricsMode(!isLyricsOpen);
+  }
+
+  function toggleVol() {
+    if (volPopover) volPopover.classList.toggle('open');
+  }
+
+  function closeVol() {
+    if (volPopover) volPopover.classList.remove('open');
+  }
+
   /* Global entry points — вызываются и из HTML onclick, и из addEventListener */
   window.playTrack = function (row) {
     collectTracks();
@@ -182,7 +217,9 @@
   window.gp_next       = function () { nextTrack(); };
   window.gp_close      = function () { closePlayer(); };
   window.gp_openFull   = function () { openFull(); };
-  window.gp_closeFull  = function () { closeFull(); };
+  window.gp_closeFull  = function () { closeFull(); setLyricsMode(false); };
+  window.gp_toggleLyrics = function () { toggleLyrics(); };
+  window.gp_toggleVol    = function () { toggleVol(); };
 
   /* Вызывается после SPA-навигации — обновляет список треков */
   window.gp_collectTracks = function () {
@@ -236,7 +273,23 @@
     fullVolSlider  = document.getElementById('gpFullVol');
     fullPlayIcon   = document.getElementById('gpFullPlayIcon');
 
+    lyricsBtn     = document.getElementById('gpLyricsBtn');
+    lyricsBarBtn  = document.getElementById('gpLyricsBarBtn');
+    lyricsCoverEl = document.getElementById('gpLyricsCover');
+    lyricsTitleEl = document.getElementById('gpLyricsTitle');
+    lyricsAlbumEl = document.getElementById('gpLyricsAlbum');
+    lyricsTextEl  = document.getElementById('gpLyricsText');
+
+    volBtn     = document.getElementById('gpVolBtn');
+    volWrap    = document.getElementById('gpVolWrap');
+    volPopover = document.getElementById('gpVolPopover');
+
     if (!audio || !bar) return;
+
+    /* Клик вне попапа громкости — закрыть */
+    document.addEventListener('click', function (e) {
+      if (volWrap && !volWrap.contains(e.target)) closeVol();
+    });
 
     /* Кнопки управляются через onclick в HTML (window.gp_* функции).
        Здесь только прогресс, громкость и события аудио. */

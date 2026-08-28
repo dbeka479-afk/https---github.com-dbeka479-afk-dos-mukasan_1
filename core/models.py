@@ -105,6 +105,7 @@ class Song(models.Model):
     author      = models.CharField("Автор(ы) песни", max_length=300, blank=True)
     year        = models.IntegerField("Год", null=True, blank=True)
     description = models.TextField("Описание", blank=True)
+    lyrics      = models.TextField("Текст песни", blank=True, help_text="Показывается слушателю в плеере по кнопке с текстом песни")
     audio_file  = models.FileField(
         "MP3 файл", upload_to='music/',
         validators=[FileExtensionValidator(allowed_extensions=['mp3', 'ogg', 'wav', 'flac', 'm4a'])]

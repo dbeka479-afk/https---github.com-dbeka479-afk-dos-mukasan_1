@@ -317,7 +317,7 @@ body.player-open { padding-bottom: 72px; }
   <div class="container">
     <span class="tag">{% trans "Аудиоархив" %}</span>
     <h1 class="music-hero__brand">Дос-Мукасан</h1>
-    <p class="music-hero__sub">{% trans "1967 год — легенда казахстанской музыки" %}</p>
+    <p class="music-hero__sub">{% trans "Легенда казахстанской музыки" %}</p>
   </div>
 </section>
 
@@ -325,7 +325,7 @@ body.player-open { padding-bottom: 72px; }
 <section class="section">
   <div class="container">
     <div class="section-header" style="text-align:left;margin-bottom:2rem">
-      <span class="tag">{% trans "Треки" %}</span>
+      <span class="tag">{% trans "Репертуары" %}</span>
       <h2 class="section-title">{% trans "Легендарные песни" %}</h2>
     </div>
 
@@ -338,6 +338,7 @@ body.player-open { padding-bottom: 72px; }
            data-title="{{ song.title }}"
            data-album="{% if song.author %}{{ song.author }}{% else %}Дос-Мукасан{% endif %}"
            data-cover="{% if song.cover_image %}{{ song.cover_image.url }}{% endif %}"
+           data-lyrics="{{ song.lyrics|default:'' }}"
            onclick="playTrack(this)">
         <div class="track-num">{{ forloop.counter|stringformat:"02d" }}</div>
         <div class="track-info">

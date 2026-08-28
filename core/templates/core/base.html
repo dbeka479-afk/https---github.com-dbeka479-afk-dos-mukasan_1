@@ -194,10 +194,20 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
       </button>
     </div>
-    <!-- Правая часть: время + громкость + закрыть -->
+    <!-- Правая часть: время + текст песни + громкость + закрыть -->
     <div class="gp-bar__right">
       <span id="gpTime" class="gp-bar__time">0:00 / 0:00</span>
-      <input id="gpVol" type="range" class="gp-vol" min="0" max="100" value="80" title="Громкость">
+      <button id="gpLyricsBarBtn" class="gp-btn" title="Текст песни" onclick="window.gp_toggleLyrics()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
+      </button>
+      <div id="gpVolWrap" class="gp-vol-wrap">
+        <button id="gpVolBtn" class="gp-btn" title="Громкость" onclick="window.gp_toggleVol()">
+          <svg id="gpVolIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5L6 9H2v6h4l5 4V5zm4.07 1.93a8 8 0 0 1 0 11.14M13.83 8.17a4 4 0 0 1 0 5.66"/></svg>
+        </button>
+        <div id="gpVolPopover" class="gp-vol-popover">
+          <input id="gpVol" type="range" class="gp-vol-vertical" min="0" max="100" value="80" title="Громкость" orient="vertical">
+        </div>
+      </div>
       <button id="gpCloseBtn" class="gp-btn gp-btn--close" title="Закрыть плеер" onclick="window.gp_close()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -210,7 +220,10 @@
 <div id="gpFull" class="gp-full">
   <div id="gpFullBg" class="gp-full__bg"></div>
   <div class="gp-full__overlay"></div>
-  <div class="gp-full__inner">
+  <div id="gpFullInner" class="gp-full__inner">
+    <button id="gpLyricsBtn" class="gp-full__lyrics-btn" title="Текст песни" onclick="window.gp_toggleLyrics()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
+    </button>
     <button id="gpFullClose" class="gp-full__close" title="Свернуть" onclick="window.gp_closeFull()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
     </button>
@@ -220,6 +233,16 @@
     <div class="gp-full__meta">
       <div id="gpFullTitle" class="gp-full__title">—</div>
       <div id="gpFullAlbum" class="gp-full__album">Дос-Мукасан</div>
+    </div>
+    <div id="gpLyricsPanel" class="gp-full__lyrics">
+      <div class="gp-full__lyrics-head">
+        <div id="gpLyricsCover" class="gp-full__lyrics-cover">♪</div>
+        <div class="gp-full__lyrics-meta">
+          <div id="gpLyricsTitle" class="gp-full__lyrics-title">—</div>
+          <div id="gpLyricsAlbum" class="gp-full__lyrics-album">Дос-Мукасан</div>
+        </div>
+      </div>
+      <div id="gpLyricsText" class="gp-full__lyrics-text">{% trans "Текст песни ещё не добавлен." %}</div>
     </div>
     <div class="gp-full__progress-wrap">
       <div id="gpFullProgress" class="gp-full__progress">
