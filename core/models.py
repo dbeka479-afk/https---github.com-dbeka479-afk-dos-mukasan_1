@@ -22,7 +22,6 @@ class EnsembleMember(models.Model):
     # Фото
     photo       = models.ImageField("Главное фото (для карточки на странице участников)", upload_to='members/', blank=True)
     photo_hero  = models.ImageField("Фото для страницы участника (фон сверху)", upload_to='members/', blank=True)
-    photo_young = models.ImageField("Фото в молодости (в ансамбле)", upload_to='members/', blank=True)
 
     # Даты
     birth_date  = models.DateField("Дата рождения", null=True, blank=True)

@@ -7,7 +7,7 @@
 {% block extra_head %}
 <style>
 .members-hero {
-  position: relative; padding: 8rem 0 5rem;
+  position: relative; padding: 8rem 0 4.5rem;
   text-align: center; overflow: hidden;
 }
 .members-hero::before {
@@ -25,6 +25,17 @@
   color: var(--text); margin: 0.5rem 0 1rem; line-height: 1.1;
 }
 .members-hero__title em { color: var(--gold); font-style: italic; }
+.members-hero__divider {
+  width: 90px; height: 2px; margin: 1.6rem auto 0;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  position: relative;
+}
+.members-hero__divider::before {
+  content: '◈'; position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg); color: var(--gold);
+  font-size: 0.85rem; padding: 0 0.7rem;
+}
 
 /* КАРТОЧКИ УЧАСТНИКОВ */
 .members-big-grid {
@@ -185,11 +196,9 @@
   <div class="container">
     <span class="tag">{% trans "Состав ансамбля" %}</span>
     <h1 class="members-hero__title">
-      {% trans "Первый «звёздный» состав" %}<br><em>ВИА «ДОС-МУКАСАН»</em>
+      {% trans "Первый «звёздный» состав" %}<br><em>{% trans "ансамбля" %}</em>
     </h1>
-    <p style="max-width:550px;margin:0 auto;color:var(--text-muted);font-size:1rem;line-height:1.8">
-      {% blocktrans %}Люди, ставшие легендой. Музыканты, чье творчество и уникальное звучание стали голосом целого поколения Казахстанцев.{% endblocktrans %}
-    </p>
+    <div class="members-hero__divider"></div>
   </div>
 </section>
 

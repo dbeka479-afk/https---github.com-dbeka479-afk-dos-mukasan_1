@@ -78,11 +78,10 @@ class EnsembleMemberAdmin(UnfoldTranslationAdmin):
             'fields': ('name', 'nickname', 'role', 'role_type', 'order')
         }),
         ('Фотографии', {
-            'fields': ('photo', 'photo_hero', 'photo_young'),
+            'fields': ('photo', 'photo_hero'),
             'description': (
                 'Главное фото — карточка участника. '
-                'Фото-герой — фон страницы участника (широкое). '
-                'Молодость — боковая панель.'
+                'Фото-герой — фон страницы участника (широкое).'
             ),
         }),
         ('Даты и место', {
