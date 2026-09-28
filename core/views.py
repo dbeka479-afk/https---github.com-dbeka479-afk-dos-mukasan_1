@@ -4,6 +4,7 @@ from html import escape as html_escape
 
 from django.db.models import Q
 from django.http import JsonResponse
+from django.utils.translation import gettext as _
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 
@@ -13,91 +14,91 @@ from .models import ArchiveDocument, EnsembleMember, Photo, Song, TimelineEvent
 def home(request):
     context = {
         'featured_song': Song.objects.filter(is_featured=True).first(),
-        'page_title': 'Дос-Мукасан — Легенда казахской музыки',
+        'page_title': _('Дос-Мукасан — Легенда казахской музыки'),
     }
     return render(request, 'core/home.html', context)
 
 
 def history_birth(request):
     context = {
-        'page_title': 'Рождение и становление ансамбля | Дос-Мукасан',
+        'page_title': _('Рождение и становление ансамбля') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/history_birth.html', context)
 
 
 def history_idols(request):
     context = {
-        'page_title': 'Страницы истории | Дос-Мукасан',
+        'page_title': _('Страницы истории') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/history_idols.html', context)
 
 
 def history_prehistory(request):
     context = {
-        'page_title': 'Предыстория ансамбля | Дос-Мукасан',
+        'page_title': _('Предыстория ансамбля') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/history_prehistory.html', context)
 
 
 def history_recognition(request):
     context = {
-        'page_title': 'Признание | Дос-Мукасан',
+        'page_title': _('Признание') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/history_recognition.html', context)
 
 
 def history_recognition_reviews(request):
     context = {
-        'page_title': 'Смотры, конкурсы, фестивали | Дос-Мукасан',
+        'page_title': _('Смотры, конкурсы, фестивали') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/history_recognition_reviews.html', context)
 
 
 def history_recognition_concerts(request):
     context = {
-        'page_title': 'Концерты | Дос-Мукасан',
+        'page_title': _('Концерты') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/history_recognition_concerts.html', context)
 
 
 def history_recognition_lineup(request):
     context = {
-        'page_title': 'Состав ансамбля | Дос-Мукасан',
+        'page_title': _('Состав ансамбля') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/history_recognition_lineup.html', context)
 
 
 def history_recognition_repertoire(request):
     context = {
-        'page_title': 'Репертуар | Дос-Мукасан',
+        'page_title': _('Репертуар') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/history_recognition_repertoire.html', context)
 
 
 def history_glory(request):
     context = {
-        'page_title': 'В зените славы | Дос-Мукасан',
+        'page_title': _('В зените славы') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/history_glory.html', context)
 
 
 def history_choice(request):
     context = {
-        'page_title': 'Сложный выбор | Дос-Мукасан',
+        'page_title': _('Сложный выбор') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/history_choice.html', context)
 
 
 def history_phenomenon(request):
     context = {
-        'page_title': 'Феномен ансамбля «Дос-Мукасан» | Дос-Мукасан',
+        'page_title': _('Феномен ансамбля «Дос-Мукасан»') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/history_phenomenon.html', context)
 
 
 def history_anniversaries(request):
     context = {
-        'page_title': 'И снова вместе | Дос-Мукасан',
+        'page_title': _('И снова вместе') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/history_anniversaries.html', context)
 
@@ -108,7 +109,7 @@ def members(request):
         'founding': all_members.filter(is_founding=True),
         'other_members': all_members.filter(is_founding=False),
         'all_members': all_members,
-        'page_title': 'Участники | Дос-Мукасан',
+        'page_title': _('Участники') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/members.html', context)
 
@@ -258,7 +259,7 @@ def member_detail(request, pk):
         'content_blocks': content_blocks,
         'short_blocks': short_blocks,
         'others': EnsembleMember.objects.exclude(pk=pk)[:4],
-        'page_title': f'{member.name} | Дос-Мукасан',
+        'page_title': f"{member.name} | {_('Дос-Мукасан')}",
     }
     return render(request, 'core/member_detail.html', context)
 
@@ -275,7 +276,7 @@ def gallery(request):
         'items': items,
         'categories': Photo.CATEGORIES,
         'active_category': category,
-        'page_title': 'Фотоархив | Дос-Мукасан',
+        'page_title': _('Фотоархив') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/gallery.html', context)
 
@@ -284,7 +285,7 @@ def music(request):
     songs = Song.objects.all()
     context = {
         'songs': songs,
-        'page_title': 'Музыка | Дос-Мукасан',
+        'page_title': _('Музыка') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/music.html', context)
 
@@ -348,13 +349,13 @@ def archive(request):
     all_years = years.values_list('year', flat=True).distinct().order_by('year')
 
     if selected_year:
-        period_title = f'Материалы за {selected_year} год'
+        period_title = _('Материалы за %(year)s год') % {'year': selected_year}
     elif year_from and year_to:
         period_title = f'{year_from} — {year_to}'
     elif year_from:
-        period_title = f'С {year_from} года'
+        period_title = _('С %(year)s года') % {'year': year_from}
     else:
-        period_title = 'Все материалы'
+        period_title = _('Все материалы')
 
     context = {
         'documents': documents,
@@ -368,7 +369,7 @@ def archive(request):
         'sort': sort,
         'period_title': period_title,
         'all_years': all_years,
-        'page_title': f'Архив · {period_title} | Дос-Мукасан',
+        'page_title': (_('Архив · %(period)s') % {'period': period_title}) + ' | ' + _('Дос-Мукасан'),
     }
     # HTMX-запрос — возвращаем только блок результатов
     if request.headers.get('HX-Request'):
@@ -391,7 +392,7 @@ def archive_detail(request, pk):
         'related': related,
         'content_blocks': content_blocks,
         'remaining_photos': remaining_photos,
-        'page_title': f'{doc.title} | Архив Дос-Мукасан',
+        'page_title': _('%(title)s | Архив Дос-Мукасан') % {'title': doc.title},
     }
     return render(request, 'core/archive_detail.html', context)
 
@@ -399,7 +400,7 @@ def archive_detail(request, pk):
 def dosym(request):
     context = {
         'member': EnsembleMember.objects.filter(is_featured=True).first(),
-        'page_title': 'Досым Сулеев | Дос-Мукасан',
+        'page_title': _('Досым Сулеев') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/dosym.html', context)
 
@@ -414,7 +415,7 @@ def contact(request):
         if name and email and message:
             success = True
     context = {
-        'page_title': 'Контакты | Дос-Мукасан',
+        'page_title': _('Контакты') + ' | ' + _('Дос-Мукасан'),
         'success': success,
     }
     return render(request, 'core/contact.html', context)

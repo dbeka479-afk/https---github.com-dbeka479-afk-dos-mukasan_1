@@ -1,5 +1,6 @@
 from django.db import models
 from django.core.validators import FileExtensionValidator
+from django.utils.translation import gettext_lazy as _
 
 
 class EnsembleMember(models.Model):
@@ -192,9 +193,10 @@ class Photo(models.Model):
 
 class ArchiveDocument(models.Model):
     TYPES = [
-        ('article',     'Статья'),
-        ('newspaper',   'Газетная статья'),
-        ('certificate', 'Награды'),
+        ('article',     _('Статья')),
+        ('newspaper',   _('Газетная статья')),
+        ('certificate', _('Награды')),
+        ('book',        _('Книга')),
     ]
     title         = models.CharField("Заголовок", max_length=300)
     doc_type      = models.CharField("Тип", max_length=50, choices=TYPES, default='article')

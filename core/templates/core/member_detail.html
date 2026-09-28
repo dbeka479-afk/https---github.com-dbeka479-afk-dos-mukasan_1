@@ -1,5 +1,5 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load i18n static %}
 {% block title %}{{ page_title }}{% endblock %}
 {% block meta_description %}{{ member.bio_short|striptags|truncatechars:155 }}{% endblock %}
 {% block og_description %}{{ member.bio_short|striptags|truncatechars:155 }}{% endblock %}
@@ -368,13 +368,13 @@
   </div>
   <div class="member-hero__content">
     <div class="container">
-      <a href="{% url 'core:members' %}" class="member-hero__back">← Все участники</a>
+      <a href="{% url 'core:members' %}" class="member-hero__back">{% trans "← Все участники" %}</a>
       <div class="member-hero__badges">
         {% if member.is_featured %}
-        <span class="member-hero__badge member-hero__badge--gold">★ Ключевая фигура</span>
+        <span class="member-hero__badge member-hero__badge--gold">{% trans "★ Ключевая фигура" %}</span>
         {% endif %}
         {% if member.is_founding %}
-        <span class="member-hero__badge member-hero__badge--white">Основатель ансамбля</span>
+        <span class="member-hero__badge member-hero__badge--white">{% trans "Основатель ансамбля" %}</span>
         {% endif %}
       </div>
       <h1 class="member-hero__name">{{ member.name }}</h1>
@@ -470,9 +470,9 @@
         {% else %}
         <div class="member-bio__section">
           <p style="color:var(--text-muted)">
-            Биография добавляется через панель управления.
+            {% trans "Биография добавляется через панель управления." %}
             <a href="/mukasan-panel/core/ensemblemember/{{ member.pk }}/change/"
-               style="color:var(--gold)">Редактировать →</a>
+               style="color:var(--gold)">{% trans "Редактировать →" %}</a>
           </p>
         </div>
         {% endif %}
@@ -480,7 +480,7 @@
         <!-- Фото галерея -->
         {% if photos %}
         <div class="member-bio__section">
-          <div class="member-bio__label">Фотографии ({{ photos|length }})</div>
+          <div class="member-bio__label">{% trans "Фотографии" %} ({{ photos|length }})</div>
           <div class="member-gallery__grid">
             {% for p in photos %}
             <div class="member-gallery__item"

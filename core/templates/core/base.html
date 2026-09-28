@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}{{ page_title|default:"Дос-Мукасан" }}{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}Официальный цифровой архив легендарного казахстанского ансамбля «Дос-Мұқасан», основанного в 1967 году студентами Казахского политехнического института.{% endblock %}">
+  <meta name="description" content="{% block meta_description %}{% blocktrans %}Официальный цифровой архив легендарного казахстанского ансамбля «Дос-Мұқасан», основанного в 1967 году студентами Казахского политехнического института.{% endblocktrans %}{% endblock %}">
   <meta name="keywords" content="{% block meta_keywords %}Дос-Мукасан, Дос-Мұқасан, Dos-Mukasan, казахская музыка, казахский ансамбль, Досым Сулеев, музыкальный архив, история Казахстана{% endblock %}">
   <meta name="robots" content="index, follow">
 
@@ -13,7 +13,7 @@
   <meta property="og:site_name" content="Дос-Мукасан">
   <meta property="og:type"      content="{% block og_type %}website{% endblock %}">
   <meta property="og:title"     content="{% block og_title %}{{ page_title|default:'Дос-Мукасан — Легенда казахской музыки' }}{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}Официальный цифровой архив легендарного казахстанского ансамбля «Дос-Мұқасан», основанного в 1967 году.{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{% blocktrans %}Официальный цифровой архив легендарного казахстанского ансамбля «Дос-Мұқасан», основанного в 1967 году.{% endblocktrans %}{% endblock %}">
   <meta property="og:url"       content="{{ request.build_absolute_uri }}">
   {% block og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/img/dos-m.jpg' %}">{% endblock %}
   <meta property="og:image:width"  content="1200">
@@ -22,7 +22,7 @@
   <!-- Twitter Card -->
   <meta name="twitter:card"        content="summary_large_image">
   <meta name="twitter:title"       content="{{ page_title|default:'Дос-Мукасан' }}">
-  <meta name="twitter:description" content="{% block twitter_description %}Официальный цифровой архив ансамбля «Дос-Мұқасан» — голос эпохи, душа народа.{% endblock %}">
+  <meta name="twitter:description" content="{% block twitter_description %}{% blocktrans %}Официальный цифровой архив ансамбля «Дос-Мұқасан» — голос эпохи, душа народа.{% endblocktrans %}{% endblock %}">
   {% block twitter_image %}<meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/img/dos-m.jpg' %}">{% endblock %}
 
   <!-- Canonical -->
@@ -78,7 +78,7 @@
 
     <a href="{% url 'core:home' %}" class="nav__logo">
       <img src="{% static 'core/img/logo-wordmark.png' %}" alt="Дос-Мукасан" class="nav__logo-img">
-      <span class="nav__logo-sub">1967 · Алматы</span>
+      <span class="nav__logo-sub">1967 · {% trans "Алматы" %}</span>
     </a>
 
     <ul class="nav__links">
@@ -119,7 +119,7 @@
         {% if request.resolver_match.url_name == 'gallery' %}class="active"{% endif %}>{% trans "Фотоархив" %}</a></li>
 
       <li><a href="{% url 'core:archive' %}"
-        {% if request.resolver_match.url_name == 'archive' or request.resolver_match.url_name == 'archive_detail' %}class="active"{% endif %}>{% trans "Статьи" %}</a></li>
+        {% if request.resolver_match.url_name == 'archive' or request.resolver_match.url_name == 'archive_detail' %}class="active"{% endif %}>{% trans "Архив" %}</a></li>
     </ul>
 
     <!-- Переключатель языков -->
@@ -145,7 +145,7 @@
   <a href="{% url 'core:members' %}"      onclick="toggleNav()">{% trans "Состав" %}</a>
   <a href="{% url 'core:music' %}"        onclick="toggleNav()">{% trans "Репертуар" %}</a>
   <a href="{% url 'core:gallery' %}"      onclick="toggleNav()">{% trans "Фотоархив" %}</a>
-  <a href="{% url 'core:archive' %}"      onclick="toggleNav()">{% trans "Статьи" %}</a>
+  <a href="{% url 'core:archive' %}"      onclick="toggleNav()">{% trans "Архив" %}</a>
   <!-- Переключатель языков в мобильном меню -->
   <div class="lang-switch lang-switch--mobile">
     <button onclick="switchLang('ru')" class="lang-switch__btn {% if LANGUAGE_CODE == 'ru' %}lang-switch__btn--active{% endif %}">RU</button>
@@ -169,46 +169,46 @@
       <div id="gpCover" class="gp-bar__cover">♪</div>
       <div class="gp-bar__info">
         <div id="gpTitle" class="gp-bar__title">—</div>
-        <div id="gpAlbum" class="gp-bar__album">Дос-Мукасан</div>
+        <div id="gpAlbum" class="gp-bar__album">{% trans "Дос-Мукасан" %}</div>
       </div>
       <!-- Кнопка раскрытия полного плеера -->
-      <button id="gpExpandBtn" class="gp-btn" title="Открыть полный плеер" onclick="window.gp_openFull()" style="color:rgba(255,255,255,0.4);width:30px;height:30px">
+      <button id="gpExpandBtn" class="gp-btn" title="{% trans 'Открыть полный плеер' %}" onclick="window.gp_openFull()" style="color:rgba(255,255,255,0.4);width:30px;height:30px">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
       </button>
     </div>
     <!-- Центр: кнопки управления -->
     <div class="gp-bar__controls">
-      <button id="gpShuffleBtn" class="gp-btn" title="Перемешать" onclick="window.gp_shuffle()">
+      <button id="gpShuffleBtn" class="gp-btn" title="{% trans 'Перемешать' %}" onclick="window.gp_shuffle()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><polyline points="16 21 21 21 21 16"/><path d="M4 20 21 3"/><path d="M21 20 16 20 4 4 9 4"/></svg>
       </button>
-      <button id="gpPrevBtn" class="gp-btn" title="Предыдущая" onclick="window.gp_prev()">
+      <button id="gpPrevBtn" class="gp-btn" title="{% trans 'Предыдущая' %}" onclick="window.gp_prev()">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 20 9 12l10-8v16zM5 4h2v16H5z"/></svg>
       </button>
-      <button id="gpPlayBtn" class="gp-btn gp-btn--play" title="Воспроизвести / Пауза" onclick="window.gp_togglePlay()">
+      <button id="gpPlayBtn" class="gp-btn gp-btn--play" title="{% trans 'Воспроизвести / Пауза' %}" onclick="window.gp_togglePlay()">
         <span id="gpPlayIcon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg></span>
       </button>
-      <button id="gpNextBtn" class="gp-btn" title="Следующая" onclick="window.gp_next()">
+      <button id="gpNextBtn" class="gp-btn" title="{% trans 'Следующая' %}" onclick="window.gp_next()">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l10 8-10 8V4zm14 0h-2v16h2z"/></svg>
       </button>
-      <button id="gpRepeatBtn" class="gp-btn" title="Повтор" onclick="window.gp_repeat()">
+      <button id="gpRepeatBtn" class="gp-btn" title="{% trans 'Повтор' %}" onclick="window.gp_repeat()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
       </button>
     </div>
     <!-- Правая часть: время + текст песни + громкость + закрыть -->
     <div class="gp-bar__right">
       <span id="gpTime" class="gp-bar__time">0:00 / 0:00</span>
-      <button id="gpLyricsBarBtn" class="gp-btn" title="Текст песни" onclick="window.gp_toggleLyrics()">
+      <button id="gpLyricsBarBtn" class="gp-btn" title="{% trans 'Текст песни' %}" onclick="window.gp_toggleLyrics()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
       </button>
       <div id="gpVolWrap" class="gp-vol-wrap">
-        <button id="gpVolBtn" class="gp-btn" title="Громкость" onclick="window.gp_toggleVol()">
+        <button id="gpVolBtn" class="gp-btn" title="{% trans 'Громкость' %}" onclick="window.gp_toggleVol()">
           <svg id="gpVolIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5L6 9H2v6h4l5 4V5zm4.07 1.93a8 8 0 0 1 0 11.14M13.83 8.17a4 4 0 0 1 0 5.66"/></svg>
         </button>
         <div id="gpVolPopover" class="gp-vol-popover">
-          <input id="gpVol" type="range" class="gp-vol-vertical" min="0" max="100" value="80" title="Громкость" orient="vertical">
+          <input id="gpVol" type="range" class="gp-vol-vertical" min="0" max="100" value="80" title="{% trans 'Громкость' %}" orient="vertical">
         </div>
       </div>
-      <button id="gpCloseBtn" class="gp-btn gp-btn--close" title="Закрыть плеер" onclick="window.gp_close()">
+      <button id="gpCloseBtn" class="gp-btn gp-btn--close" title="{% trans 'Закрыть плеер' %}" onclick="window.gp_close()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
@@ -221,10 +221,10 @@
   <div id="gpFullBg" class="gp-full__bg"></div>
   <div class="gp-full__overlay"></div>
   <div id="gpFullInner" class="gp-full__inner">
-    <button id="gpLyricsBtn" class="gp-full__lyrics-btn" title="Текст песни" onclick="window.gp_toggleLyrics()">
+    <button id="gpLyricsBtn" class="gp-full__lyrics-btn" title="{% trans 'Текст песни' %}" onclick="window.gp_toggleLyrics()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
     </button>
-    <button id="gpFullClose" class="gp-full__close" title="Свернуть" onclick="window.gp_closeFull()">
+    <button id="gpFullClose" class="gp-full__close" title="{% trans 'Свернуть' %}" onclick="window.gp_closeFull()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
     </button>
     <div class="gp-full__cover-art">
@@ -232,14 +232,14 @@
     </div>
     <div class="gp-full__meta">
       <div id="gpFullTitle" class="gp-full__title">—</div>
-      <div id="gpFullAlbum" class="gp-full__album">Дос-Мукасан</div>
+      <div id="gpFullAlbum" class="gp-full__album">{% trans "Дос-Мукасан" %}</div>
     </div>
     <div id="gpLyricsPanel" class="gp-full__lyrics">
       <div class="gp-full__lyrics-head">
         <div id="gpLyricsCover" class="gp-full__lyrics-cover">♪</div>
         <div class="gp-full__lyrics-meta">
           <div id="gpLyricsTitle" class="gp-full__lyrics-title">—</div>
-          <div id="gpLyricsAlbum" class="gp-full__lyrics-album">Дос-Мукасан</div>
+          <div id="gpLyricsAlbum" class="gp-full__lyrics-album">{% trans "Дос-Мукасан" %}</div>
         </div>
       </div>
       <div id="gpLyricsText" class="gp-full__lyrics-text">{% trans "Текст песни ещё не добавлен." %}</div>
@@ -255,7 +255,7 @@
       </div>
     </div>
     <div class="gp-full__controls">
-      <button id="gpFullShuffleBtn" class="gp-full__btn" title="Перемешать" onclick="window.gp_shuffle()">
+      <button id="gpFullShuffleBtn" class="gp-full__btn" title="{% trans 'Перемешать' %}" onclick="window.gp_shuffle()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><polyline points="16 21 21 21 21 16"/><path d="M4 20 21 3"/><path d="M21 20 16 20 4 4 9 4"/></svg>
       </button>
       <button id="gpFullPrevBtn" class="gp-full__btn gp-full__btn--nav" onclick="window.gp_prev()">
@@ -267,7 +267,7 @@
       <button id="gpFullNextBtn" class="gp-full__btn gp-full__btn--nav" onclick="window.gp_next()">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l10 8-10 8V4zm14 0h-2v16h2z"/></svg>
       </button>
-      <button id="gpFullRepeatBtn" class="gp-full__btn" title="Повтор" onclick="window.gp_repeat()">
+      <button id="gpFullRepeatBtn" class="gp-full__btn" title="{% trans 'Повтор' %}" onclick="window.gp_repeat()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
       </button>
     </div>

@@ -1,8 +1,8 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load i18n static %}
 {% block title %}{{ page_title }}{% endblock %}
 {% block meta_description %}{{ doc.title }}{% if doc.year %} ({{ doc.year }}){% endif %} — {{ doc.description|striptags|truncatechars:130 }}{% endblock %}
-{% block og_description %}{{ doc.title }}{% if doc.year %} ({{ doc.year }}){% endif %} · Архив ансамбля «Дос-Мұқасан». {{ doc.description|striptags|truncatechars:100 }}{% endblock %}
+{% block og_description %}{{ doc.title }}{% if doc.year %} ({{ doc.year }}){% endif %} · {% trans "Архив ансамбля «Дос-Мұқасан»." %} {{ doc.description|striptags|truncatechars:100 }}{% endblock %}
 {% block og_image %}{% if doc.preview_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ doc.preview_image.url }}">{% else %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/img/dos-m.jpg' %}">{% endif %}{% endblock %}
 {% block twitter_image %}{% if doc.preview_image %}<meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ doc.preview_image.url }}">{% else %}<meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/img/dos-m.jpg' %}">{% endif %}{% endblock %}
 {% block og_type %}article{% endblock %}
@@ -410,7 +410,7 @@
   <div class="container">
     <div class="doc-hero__badge">
       {% if doc.doc_type == 'newspaper' %}📰
-      {% elif doc.doc_type == 'certificate' %}🏅
+      {% elif doc.doc_type == 'book' %}📚{% elif doc.doc_type == 'certificate' %}🏅
       {% else %}📄{% endif %}
       {{ doc.get_doc_type_display }}
     </div>
@@ -422,7 +422,7 @@
   <div class="container">
 
     <div class="breadcrumb">
-      <a href="{% url 'core:archive' %}">Архив</a>
+      <a href="{% url 'core:archive' %}">{% trans "Архив" %}</a>
       {% if doc.year %}
       <span class="breadcrumb__sep">›</span>
       <a href="{% url 'core:archive' %}?year={{ doc.year }}">{{ doc.year }}</a>
@@ -507,7 +507,7 @@
         {% if remaining_photos %}
         <div class="doc-gallery">
           <div class="doc-gallery__header">
-            <div class="doc-gallery__title">Фотографии</div>
+            <div class="doc-gallery__title">{% trans "Фотографии" %}</div>
             <span class="doc-gallery__count">{{ remaining_photos|length }}</span>
           </div>
           <div class="doc-gallery__grid">
@@ -530,25 +530,25 @@
       <aside>
 
         <div class="doc-sidebar-block">
-          <div class="doc-sidebar-title">О материале</div>
+          <div class="doc-sidebar-title">{% trans "О материале" %}</div>
           <div class="doc-meta-row">
-            <span class="doc-meta-label">Тип</span>
+            <span class="doc-meta-label">{% trans "Тип" %}</span>
             <span class="doc-meta-value">{{ doc.get_doc_type_display }}</span>
           </div>
           {% if doc.pub_date %}
           <div class="doc-meta-row">
-            <span class="doc-meta-label">Дата</span>
+            <span class="doc-meta-label">{% trans "Дата" %}</span>
             <span class="doc-meta-value">{{ doc.pub_date|date:"d.m.Y" }}</span>
           </div>
           {% elif doc.year %}
           <div class="doc-meta-row">
-            <span class="doc-meta-label">Год</span>
+            <span class="doc-meta-label">{% trans "Год" %}</span>
             <span class="doc-meta-value">{{ doc.year }}</span>
           </div>
           {% endif %}
           {% if doc.source %}
           <div class="doc-meta-row">
-            <span class="doc-meta-label">Источник</span>
+            <span class="doc-meta-label">{% trans "Источник" %}</span>
             <span class="doc-meta-value">{{ doc.source }}</span>
           </div>
           {% endif %}
@@ -557,9 +557,9 @@
 
         {% if doc.file %}
         <div class="doc-sidebar-block">
-          <div class="doc-sidebar-title">Файл</div>
-          <a href="{{ doc.file.url }}" class="doc-download-btn" target="_blank">
-            ⬇ Открыть / скачать
+          <div class="doc-sidebar-title">{% trans "Файл" %}</div>
+          <a href="{{ doc.file.url }}" class="doc-download-btn" target="_blank" rel="noopener">
+            {% trans "⬇ Открыть / скачать" %}
           </a>
         </div>
         {% endif %}
@@ -570,16 +570,16 @@
 
     {% if related %}
     <div class="related-section">
-      <span class="tag">Того же года</span>
+      <span class="tag">{% trans "Того же года" %}</span>
       <h2 class="section-title" style="margin-top:0.5rem;margin-bottom:0">
-        Другие материалы {{ doc.year }} года
+        {% blocktrans with year=doc.year %}Другие материалы {{ year }} года{% endblocktrans %}
       </h2>
       <div class="related-grid">
         {% for item in related %}
         <a href="{% url 'core:archive_detail' item.pk %}" class="related-card">
           <div class="related-card__type">
             {% if item.doc_type == 'newspaper' %}📰
-            {% elif item.doc_type == 'certificate' %}🏅
+            {% elif item.doc_type == 'book' %}📚{% elif item.doc_type == 'certificate' %}🏅
             {% else %}📄{% endif %}
             {{ item.get_doc_type_display }}
           </div>

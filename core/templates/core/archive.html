@@ -1,8 +1,8 @@
 {% extends 'core/base.html' %}
 {% load i18n static %}
 {% block title %}{{ page_title }}{% endblock %}
-{% block meta_description %}Архив ансамбля «Дос-Мұқасан» — статьи, газетные материалы, документы и редкие публикации с 1967 года. Полная история коллектива в документах.{% endblock %}
-{% block og_description %}Документальный архив «Дос-Мұқасан»: статьи, исторические публикации и редкие материалы с 1967 года по настоящее время.{% endblock %}
+{% block meta_description %}{% blocktrans %}Архив ансамбля «Дос-Мұқасан» — статьи, газетные материалы, документы и редкие публикации с 1967 года. Полная история коллектива в документах.{% endblocktrans %}{% endblock %}
+{% block og_description %}{% blocktrans %}Документальный архив «Дос-Мұқасан»: статьи, исторические публикации и редкие материалы с 1967 года по настоящее время.{% endblocktrans %}{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -569,7 +569,7 @@
   <div class="container">
     <div class="arch-hero__stage">
       <div class="arch-hero__photo">
-        <img src="{% static 'core/img/member1.png' %}" alt="Дос-Мукасан архив">
+        <img src="{% static 'core/img/member1.png' %}" alt="{% trans 'Архив' %}">
       </div>
       <div class="arch-hero__copy">
         <h1 class="arch-hero__title">{% trans "Архив" %}</h1>
@@ -622,13 +622,13 @@
             {% else %}{% trans "Выберите период" %}{% endif %}
           </summary>
           <div class="arch-choice__menu" hx-boost="true" hx-target="#arch-results-container" hx-push-url="true">
-            <a href="{% url 'core:archive' %}{% if search_query or active_type != 'all' or sort != 'new' %}?{% if search_query %}q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}{% if search_query %}&{% endif %}type={{ active_type }}{% endif %}{% if sort != 'new' %}{% if search_query or active_type != 'all' %}&{% endif %}sort={{ sort }}{% endif %}{% endif %}">Все периоды</a>
+            <a href="{% url 'core:archive' %}{% if search_query or active_type != 'all' or sort != 'new' %}?{% if search_query %}q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}{% if search_query %}&{% endif %}type={{ active_type }}{% endif %}{% if sort != 'new' %}{% if search_query or active_type != 'all' %}&{% endif %}sort={{ sort }}{% endif %}{% endif %}">{% trans "Все периоды" %}</a>
             <a class="{% if year_from == 1967 and year_to == 1969 %}active{% endif %}" href="{% url 'core:archive' %}?year=1967&to=1969{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">1967 — 1969</a>
             <a class="{% if year_from == 1970 and year_to == 1974 %}active{% endif %}" href="{% url 'core:archive' %}?year=1970&to=1974{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">1970 — 1974</a>
             <a class="{% if year_from == 1975 and year_to == 1979 %}active{% endif %}" href="{% url 'core:archive' %}?year=1975&to=1979{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">1975 — 1979</a>
-            <a class="{% if year_from == 1980 and year_to == 1989 %}active{% endif %}" href="{% url 'core:archive' %}?year=1980&to=1989{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">1980-е годы</a>
-            <a class="{% if year_from == 1990 and year_to == 1999 %}active{% endif %}" href="{% url 'core:archive' %}?year=1990&to=1999{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">1990-е годы</a>
-            <a class="{% if year_from == 2000 and year_to == 2009 %}active{% endif %}" href="{% url 'core:archive' %}?year=2000&to=2009{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">2000-е годы</a>
+            <a class="{% if year_from == 1980 and year_to == 1989 %}active{% endif %}" href="{% url 'core:archive' %}?year=1980&to=1989{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">{% trans "1980-е годы" %}</a>
+            <a class="{% if year_from == 1990 and year_to == 1999 %}active{% endif %}" href="{% url 'core:archive' %}?year=1990&to=1999{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">{% trans "1990-е годы" %}</a>
+            <a class="{% if year_from == 2000 and year_to == 2009 %}active{% endif %}" href="{% url 'core:archive' %}?year=2000&to=2009{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">{% trans "2000-е годы" %}</a>
             <a class="{% if year_from == 2010 %}active{% endif %}" href="{% url 'core:archive' %}?year=2010{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">{% trans "2010-е и далее" %}</a>
           </div>
         </details>
@@ -669,7 +669,7 @@
           <div class="arch-choice__menu" hx-boost="true" hx-target="#arch-results-container" hx-push-url="true">
             <a class="{% if sort == 'new' %}active{% endif %}" href="{% url 'core:archive' %}?sort=new{% if year_from %}&year={{ year_from }}{% if year_to %}&to={{ year_to }}{% endif %}{% endif %}{% if selected_year %}&selected_year={{ selected_year }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">{% trans "Сначала новые" %}</a>
             <a class="{% if sort == 'old' %}active{% endif %}" href="{% url 'core:archive' %}?sort=old{% if year_from %}&year={{ year_from }}{% if year_to %}&to={{ year_to }}{% endif %}{% endif %}{% if selected_year %}&selected_year={{ selected_year }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">{% trans "Сначала старые" %}</a>
-            <a class="{% if sort == 'title' %}active{% endif %}" href="{% url 'core:archive' %}?sort=title{% if year_from %}&year={{ year_from }}{% if year_to %}&to={{ year_to }}{% endif %}{% endif %}{% if selected_year %}&selected_year={{ selected_year }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">По названию</a>
+            <a class="{% if sort == 'title' %}active{% endif %}" href="{% url 'core:archive' %}?sort=title{% if year_from %}&year={{ year_from }}{% if year_to %}&to={{ year_to }}{% endif %}{% endif %}{% if selected_year %}&selected_year={{ selected_year }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">{% trans "По названию" %}</a>
           </div>
         </details>
       </div>

@@ -1,0 +1,32 @@
+[
+  {
+    "file": "documents/dos-mukasan-sulu-2017-ru.pdf",
+    "preview_image": "doc_previews/dos-mukasan-sulu-2017-ru.jpg",
+    "doc_type": "book",
+    "year": 2017,
+    "title_ru": "Sulu Байдабеккызы. Феномен ансамбля «Дос-Мукасан» — русское издание",
+    "title_kk": "Sulu Байдабекқызы. «Дос-Мұқасан» ансамблі феномені — орысша басылым",
+    "title_en": "Sulu Baidabekkyzy. The Dos-Mukasan Phenomenon — Russian edition",
+    "source_ru": "Sulu Байдабеккызы · КазНИТУ имени К. И. Сатпаева, Алматы, 2017",
+    "source_kk": "Sulu Байдабекқызы · Қ. И. Сәтбаев атындағы ҚазҰТЗУ, Алматы, 2017",
+    "source_en": "Sulu Baidabekkyzy · Satbayev Kazakh National Research Technical University, Almaty, 2017",
+    "description_ru": "Русское издание книги об истории создания, становления и признания ансамбля «Дос-Мукасан». Автор — Sulu Байдабеккызы. Книга основана на многолетних исследованиях и собранных автором архивных материалах.\n\nАлматы: КазНИТУ, 2017. ISBN 978-601-323-086-3.\n\nПолная книга доступна в приложенном PDF на русском языке.",
+    "description_kk": "«Дос-Мұқасан» ансамблінің құрылуы, қалыптасуы және танылу тарихы туралы кітаптың орысша басылымы. Авторы — Sulu Байдабекқызы. Кітап көпжылдық зерттеулер мен автор жинаған мұрағат материалдарына негізделген.\n\nАлматы: ҚазҰТЗУ, 2017. ISBN 978-601-323-086-3.\n\nКітаптың толық орысша нұсқасы тіркелген PDF файлында берілген.",
+    "description_en": "The Russian edition of Sulu Baidabekkyzy's book on the creation, development and recognition of Dos-Mukasan. It draws on years of research and archival material collected by the author.\n\nAlmaty: KazNRTU, 2017. ISBN 978-601-323-086-3.\n\nThe attached PDF contains the complete book in Russian."
+  },
+  {
+    "file": "documents/dos-mukasan-sulu-2017-kk.pdf",
+    "preview_image": "doc_previews/dos-mukasan-sulu-2017-kk.jpg",
+    "doc_type": "book",
+    "year": 2017,
+    "title_ru": "Sulu Байдабеккызы. «Дос-Мұқасан». Ансамбль феномені — казахское издание",
+    "title_kk": "Sulu Байдабекқызы. «Дос-Мұқасан». Ансамбль феномені — қазақша басылым",
+    "title_en": "Sulu Baidabekkyzy. The Dos-Mukasan Phenomenon — Kazakh edition",
+    "source_ru": "Sulu Байдабеккызы · КазНИТУ имени К. И. Сатпаева, Алматы, 2017",
+    "source_kk": "Sulu Байдабекқызы · Қ. И. Сәтбаев атындағы ҚазҰТЗУ, Алматы, 2017",
+    "source_en": "Sulu Baidabekkyzy · Satbayev Kazakh National Research Technical University, Almaty, 2017",
+    "description_ru": "Казахское издание книги об истории создания, становления и признания ансамбля «Дос-Мұқасан». Автор — Sulu Байдабеккызы; перевод на казахский язык — М. С. Әбдіхалық. Книга основана на многолетних исследованиях и собранных автором архивных материалах.\n\nАлматы: КазҰТЗУ, 2017. ISBN 978-601-323-086-3.\n\nПолная книга доступна в приложенном PDF на казахском языке.",
+    "description_kk": "«Дос-Мұқасан» ансамблінің құрылуы, қалыптасуы және танылу тарихы туралы кітаптың қазақша басылымы. Авторы — Sulu Байдабекқызы; қазақшаға аударған — М. С. Әбдіхалық. Кітап көпжылдық зерттеулер мен автор жинаған мұрағат материалдарына негізделген.\n\nАлматы: ҚазҰТЗУ, 2017. ISBN 978-601-323-086-3.\n\nКітаптың толық қазақша нұсқасы тіркелген PDF файлында берілген.",
+    "description_en": "The Kazakh edition of Sulu Baidabekkyzy's book on the creation, development and recognition of Dos-Mukasan, translated into Kazakh by M. S. Abdikhalyk. It draws on years of research and archival material collected by the author.\n\nAlmaty: KazNRTU, 2017. ISBN 978-601-323-086-3.\n\nThe attached PDF contains the complete book in Kazakh."
+  }
+]

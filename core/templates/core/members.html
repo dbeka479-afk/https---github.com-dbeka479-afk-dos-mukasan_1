@@ -1,8 +1,8 @@
 {% extends 'core/base.html' %}
 {% load i18n static %}
-{% block title %}Участники | Дос-Мукасан{% endblock %}
-{% block meta_description %}Участники ансамбля «Дос-Мұқасан» — биографии, фотографии, годы участия и роли каждого члена легендарного казахского коллектива.{% endblock %}
-{% block og_description %}Биографии и фотографии участников ансамбля «Дос-Мұқасан» — основателей и всех членов легендарного казахского коллектива с 1967 года.{% endblock %}
+{% block title %}{% blocktrans %}Участники | Дос-Мукасан{% endblocktrans %}{% endblock %}
+{% block meta_description %}{% blocktrans %}Участники ансамбля «Дос-Мұқасан» — биографии, фотографии, годы участия и роли каждого члена легендарного казахского коллектива.{% endblocktrans %}{% endblock %}
+{% block og_description %}{% blocktrans %}Биографии и фотографии участников ансамбля «Дос-Мұқасан» — основателей и всех членов легендарного казахского коллектива с 1967 года.{% endblocktrans %}{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -196,7 +196,7 @@
   <div class="container">
     <span class="tag">{% trans "Состав ансамбля" %}</span>
     <h1 class="members-hero__title">
-      {% trans "Первый «звёздный» состав" %}<br><em>{% trans "ансамбля" %}</em>
+      {% blocktrans %}Первый «звёздный» состав<br><em>ансамбля</em>{% endblocktrans %}
     </h1>
     <div class="members-hero__divider"></div>
   </div>
@@ -244,7 +244,7 @@
     <p style="color:var(--text-muted);margin-bottom:2rem">
       {% trans "Добавьте участников через панель управления" %}
     </p>
-    <a href="/mukasan-panel/core/ensemblemember/add/" class="btn btn--gold">Добавить участника →</a>
+    <a href="/mukasan-panel/core/ensemblemember/add/" class="btn btn--gold">{% trans "Добавить участника →" %}</a>
   </div>
 </section>
 {% endif %}
