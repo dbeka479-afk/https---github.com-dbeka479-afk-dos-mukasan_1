@@ -727,15 +727,6 @@ em { color: var(--gold); font-style: italic; }
 .vinyl.spinning { animation: spin 4s linear infinite; }
 .vinyl.spinning:hover { animation-play-state: paused; }
 
-/* ── 10. ДОСЫМ SECTION ── */
-.dosym-section { position: relative; padding: 7rem 0; overflow: hidden; text-align: center; }
-.dosym-section__bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(226,215,151,0.1) 0%, transparent 65%), var(--bg-2); z-index: 0; }
-.dosym-section .container { position: relative; z-index: 1; }
-.dosym-section__inner { max-width: 700px; margin: 0 auto; }
-.dosym-section__name { font-family: var(--font-display); font-size: clamp(2.5rem,5vw,4rem); color: var(--gold); margin: 0.5rem 0 1rem; text-shadow: 0 0 60px rgba(226,215,151,0.3); }
-.dosym-section__roles { font-size: 0.8rem; letter-spacing: 0.15em; color: var(--text-muted); margin-bottom: 1.5rem; }
-.dosym-section__bio { color: var(--text-muted); font-size: 1rem; line-height: 1.8; margin-bottom: 2.5rem; max-width: 600px; margin-left: auto; margin-right: auto; }
-
 /* ── 11. СТАТИСТИКА ── */
 .stats { display: grid; grid-template-columns: repeat(4,1fr); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
 .stat { padding: 3rem 2rem; text-align: center; background: var(--bg-card); border-right: 1px solid var(--border); transition: background var(--tr); }
@@ -787,42 +778,6 @@ em { color: var(--gold); font-style: italic; }
 .member-card__avatar { width: 100%; height: 100%; background: var(--bg-3); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 2.5rem; color: var(--gold-dark); }
 .member-card__name { font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 0.3rem; }
 .member-card__role { font-size: 0.8rem; color: var(--text-muted); letter-spacing: 0.08em; margin-bottom: 1rem; }
-
-/* ── 15. СТРАНИЦА ДОСЫМА ── */
-.dosym-hero { position: relative; padding: 8rem 0 5rem; overflow: hidden; }
-.dosym-hero__bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%,rgba(226,215,151,0.1) 0%,transparent 60%),var(--bg); z-index: 0; }
-.dosym-hero .container { position: relative; z-index: 1; }
-.dosym-hero__inner { display: flex; align-items: center; gap: 4rem; }
-.dosym-hero__avatar-wrap { position: relative; flex-shrink: 0; }
-.dosym-hero__ring { position: absolute; inset: -15px; border-radius: 50%; border: 1px solid rgba(226,215,151,0.3); animation: ringPulse 3s ease-in-out infinite; }
-@keyframes ringPulse { 0%,100%{transform:scale(1);opacity:.3} 50%{transform:scale(1.05);opacity:.6} }
-.dosym-hero__avatar { width: 220px; height: 220px; border-radius: 50%; overflow: hidden; border: 3px solid var(--gold-dark); box-shadow: 0 0 60px rgba(226,215,151,0.3); }
-.dosym-hero__avatar img { width: 100%; height: 100%; object-fit: cover; }
-.dosym-hero__avatar-placeholder { width: 100%; height: 100%; background: radial-gradient(circle,#2a1f05,#1a1305); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 6rem; color: var(--gold); font-weight: 700; }
-.dosym-hero__name { font-family: var(--font-display); font-size: clamp(2rem,4vw,3.5rem); margin: 0.5rem 0 1.2rem; }
-.dosym-hero__badges { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.badge { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; padding: 0.4rem 1rem; border-radius: 100px; border: 1px solid var(--border-light); color: var(--text-muted); background: var(--bg-card); }
-.badge--gold { border-color: var(--gold-dark); color: var(--gold); background: rgba(226,215,151,0.08); }
-
-.dosym-bio { display: grid; grid-template-columns: 1fr 380px; gap: 4rem; align-items: start; }
-.dosym-bio__text p { margin-top: 1.2rem; font-size: 1rem; line-height: 1.9; }
-.fact-card { margin-bottom: 1.5rem; }
-.fact-card h3 { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.2rem; }
-.fact { font-size: 0.88rem; color: var(--text-muted); padding: 0.6rem 0; border-bottom: 1px solid var(--border-light); display: flex; gap: 0.6rem; }
-.fact:last-child { border-bottom: none; }
-.fact strong { color: var(--text); }
-.dosym-quote { text-align: center; }
-.dosym-quote__mark { font-family: var(--font-display); font-size: 5rem; color: var(--gold-dark); line-height: 0.7; margin-bottom: 1rem; }
-.dosym-quote p { font-family: var(--font-display); font-size: 1.1rem; font-style: italic; color: var(--text); margin-bottom: 1rem; }
-.dosym-quote cite { font-size: 0.78rem; color: var(--gold); letter-spacing: 0.1em; }
-
-.dual-path { display: grid; grid-template-columns: 1fr auto 1fr; gap: 2rem; align-items: center; }
-.dual-card { text-align: center; }
-.dual-card__icon { font-size: 2.5rem; color: var(--gold); margin-bottom: 1.2rem; }
-.dual-card h3 { font-family: var(--font-display); font-size: 1.4rem; margin-bottom: 1.2rem; color: var(--gold); }
-.dual-card ul li { font-size: 0.9rem; color: var(--text-muted); padding: 0.5rem 0; border-bottom: 1px solid var(--border-light); display: flex; gap: 0.5rem; }
-.dual-card ul li::before { content: '◆'; color: var(--gold-dark); font-size: 0.5rem; flex-shrink: 0; margin-top: 0.4rem; }
-.dual-divider { font-size: 2rem; color: var(--gold-dark); text-align: center; }
 
 /* ── 16. ГАЛЕРЕЯ ── */
 .filter-bar { display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center; margin-bottom: 3rem; }
@@ -933,6 +888,9 @@ blockquote cite { font-size: 0.78rem; color: var(--gold); letter-spacing: 0.1em;
 .footer__admin, .footer__admin-link { display: inline-block; margin-top: 0.5rem; font-size: 0.78rem; color: var(--gold-dark); transition: color var(--tr); }
 .footer__admin:hover, .footer__admin-link:hover { color: var(--gold); }
 .footer__bottom { border-top: 1px solid var(--border); padding: 0.55rem 2rem; max-width: var(--container); margin: 0 auto; text-align: center; font-size: 0.78rem; line-height: 1.35; color: var(--text-dim); }
+.footer__copyright, .footer__credits p { margin: 0; }
+.footer__credits { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 1.4rem; margin-top: 0.6rem; color: var(--text-muted); line-height: 1.6; }
+.footer__credit-name { white-space: nowrap; }
 
 /* ── 21. АНИМАЦИИ ── */
 @keyframes fadeUp {
@@ -952,14 +910,11 @@ blockquote cite { font-size: 0.78rem; color: var(--gold); letter-spacing: 0.1em;
 @media (max-width: 1024px) {
   .two-col       { grid-template-columns: 1fr; gap: 3rem; }
   .player-layout { grid-template-columns: 1fr; }
-  .dosym-bio     { grid-template-columns: 1fr; }
   .stats         { grid-template-columns: repeat(2,1fr); }
   .footer__inner { grid-template-columns: 1fr 1fr; gap: 2rem; }
   .timeline::before { left: 20px; }
   .tl-item, .tl-item--right { justify-content: flex-start; padding-left: 3.5rem; padding-right: 0; }
   .tl-dot { left: 20px; }
-  .dual-path { grid-template-columns: 1fr; }
-  .dual-divider { display: none; }
 }
 @media (max-width: 1100px) {
   .nav__links { display: none; }
@@ -971,9 +926,6 @@ blockquote cite { font-size: 0.78rem; color: var(--gold); letter-spacing: 0.1em;
   .members-grid { grid-template-columns: 1fr 1fr; }
   .gallery-grid { grid-template-columns: repeat(2,1fr); }
   .archive-grid { grid-template-columns: 1fr; }
-  .dosym-hero__inner { flex-direction: column; text-align: center; }
-  .dosym-hero__badges { justify-content: center; }
-  .dosym-hero__avatar { width: 160px; height: 160px; }
   .vinyl { width: 240px; height: 240px; }
   .player-vinyl-wrap .vinyl { width: 240px; height: 240px; }
   .footer__inner { grid-template-columns: 1fr; gap: 2.5rem; }

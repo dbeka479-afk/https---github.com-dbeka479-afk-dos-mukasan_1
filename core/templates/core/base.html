@@ -64,7 +64,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="{% static 'core/css/main.css' %}?v=28">
+  <link rel="stylesheet" href="{% static 'core/css/main.css' %}?v=30">
 
   <!-- Alpine.js — интерактивность без фреймворка -->
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -119,7 +119,7 @@
         {% if request.resolver_match.url_name == 'gallery' %}class="active"{% endif %}>{% trans "Фотоархив" %}</a></li>
 
       <li><a href="{% url 'core:archive' %}"
-        {% if request.resolver_match.url_name == 'archive' or request.resolver_match.url_name == 'archive_detail' %}class="active"{% endif %}>{% trans "Архив" %}</a></li>
+        {% if request.resolver_match.url_name == 'archive' or request.resolver_match.url_name == 'archive_detail' %}class="active"{% endif %}>{% trans "Статьи" %}</a></li>
     </ul>
 
     <!-- Переключатель языков -->
@@ -145,7 +145,7 @@
   <a href="{% url 'core:members' %}"      onclick="toggleNav()">{% trans "Состав" %}</a>
   <a href="{% url 'core:music' %}"        onclick="toggleNav()">{% trans "Репертуар" %}</a>
   <a href="{% url 'core:gallery' %}"      onclick="toggleNav()">{% trans "Фотоархив" %}</a>
-  <a href="{% url 'core:archive' %}"      onclick="toggleNav()">{% trans "Архив" %}</a>
+  <a href="{% url 'core:archive' %}"      onclick="toggleNav()">{% trans "Статьи" %}</a>
   <!-- Переключатель языков в мобильном меню -->
   <div class="lang-switch lang-switch--mobile">
     <button onclick="switchLang('ru')" class="lang-switch__btn {% if LANGUAGE_CODE == 'ru' %}lang-switch__btn--active{% endif %}">RU</button>
@@ -292,7 +292,6 @@
     <div>
       <h4 class="footer__col-title">{% trans "Навигация" %}</h4>
       <nav class="footer__nav">
-        <a href="{% url 'core:dosym' %}">{% trans "Досым Сулеев" %}</a>
         <a href="{% url 'core:contact' %}">{% trans "Контакты" %}</a>
       </nav>
     </div>
@@ -302,10 +301,17 @@
     </div>
   </div>
 
-  <div class="footer__bottom">{% trans "© 2026 Дос-Мукасан · Официальный цифровой архив · Алматы, Казахстан" %}</div>
+  {% now "Y" as copyright_year %}
+  <div class="footer__bottom">
+    <p class="footer__copyright">{% blocktrans with year=copyright_year %}Copyright © {{ year }} Дос-Мұқасан. Все права защищены.{% endblocktrans %}</p>
+    <div class="footer__credits">
+      <p>{% trans "Автор идеи и контента" %}: <span class="footer__credit-name">Сулеева Л.Б.</span></p>
+      <p>{% trans "Разработчики" %}: <span class="footer__credit-name">Пралы.Б.Б.</span>, <span class="footer__credit-name">Ибрагим А.Т.</span></p>
+    </div>
+  </div>
 </footer>
 
-<script src="{% static 'core/js/main.js' %}?v=15"></script>
+<script src="{% static 'core/js/main.js' %}?v=16"></script>
 {% block extra_js %}{% endblock %}
 <script src="{% static 'core/js/global-player.js' %}?v=10"></script>
 <!-- HTMX — серверные взаимодействия без JS -->

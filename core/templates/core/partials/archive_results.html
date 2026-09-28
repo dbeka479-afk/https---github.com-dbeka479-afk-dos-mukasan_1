@@ -1,55 +1,37 @@
 {% load i18n %}
-<div class="arch-results-head">
-  <div>
-    <span class="tag">{% trans "Материалы" %}</span>
+{% trans "Автор не указан" as unknown_author %}
+<div class="arch-results" data-page-title="{{ page_title }}">
+  <div class="arch-results-head">
     <h2 class="arch-results-title">{{ period_title }}</h2>
+    <span class="arch-count" role="status">{% trans "Найдено:" %} <strong>{{ documents|length }}</strong></span>
   </div>
-  <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;justify-content:flex-end">
-    <span class="arch-count">{% trans "Найдено:" %} <strong>{{ documents|length }}</strong></span>
-    {% if year_from or selected_year or active_type != 'all' or search_query %}
-    <a href="{% url 'core:archive' %}" class="active-tag"
-       hx-get="{% url 'core:archive' %}"
-       hx-target="#arch-results-container"
-       hx-push-url="{% url 'core:archive' %}">{% trans "Сбросить" %} ✕</a>
-    {% endif %}
-  </div>
-</div>
-
-<div class="arch-grid">
-  {% for doc in documents %}
-  <a href="{% url 'core:archive_detail' doc.pk %}" class="arch-card reveal">
-    <div class="arch-card__preview">
-      {% if doc.preview_image %}
-        <img src="{{ doc.preview_image.url }}" alt="{{ doc.title }}" loading="lazy">
-      {% else %}
-        <div class="arch-card__preview-icon">
-          {% if doc.doc_type == 'newspaper' %}📰
-          {% elif doc.doc_type == 'book' %}📚{% elif doc.doc_type == 'certificate' %}🏅
-          {% else %}📄{% endif %}
-        </div>
-      {% endif %}
-      <span class="arch-card__badge">{{ doc.get_doc_type_display }}</span>
-      {% if doc.year %}
-      <span class="arch-card__year-tag">{{ doc.year }}</span>
-      {% endif %}
+  <div class="arch-grid">
+    {% for doc in documents %}
+    <a href="{% url 'core:archive_detail' doc.pk %}" class="arch-card">
+      <div class="arch-card__preview">
+        {% with cover=doc.card_image %}
+          {% if cover %}
+          <img src="{{ cover.url }}" alt="{{ doc.display_title }}" loading="lazy" decoding="async" width="560" height="300">
+          {% else %}
+          <div class="arch-card__placeholder" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="32" cy="21" r="10"/>
+              <path d="M13 55v-5a19 19 0 0 1 38 0v5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          {% endif %}
+        {% endwith %}
+      </div>
+      <div class="arch-card__body">
+        <h3 class="arch-card__title">{{ doc.display_title }}</h3>
+        <p class="arch-card__author">{{ doc.display_author|default:unknown_author }}</p>
+      </div>
+    </a>
+    {% empty %}
+    <div class="arch-empty">
+      <h3>{% trans "Материалов пока нет" %}</h3>
+      <p>{% trans "Попробуйте другое название или измените фильтры." %}</p>
     </div>
-    <div class="arch-card__body">
-      <div class="arch-card__title">{{ doc.title }}</div>
-      {% if doc.source %}
-      <div class="arch-card__source">{{ doc.source }}</div>
-      {% endif %}
-      {% if doc.description %}
-      <div class="arch-card__desc">{{ doc.description|truncatewords:18 }}</div>
-      {% endif %}
-      <div class="arch-card__link">{% trans "Читать полностью →" %}</div>
-    </div>
-  </a>
-  {% empty %}
-  <div class="arch-empty">
-    <div class="arch-empty__icon">📂</div>
-    <h3>{% trans "Материалов пока нет" %}</h3>
-    <p>{% trans "Для выбранных фильтров документы ещё не добавлены." %}</p>
-    <a href="/mukasan-panel/core/archivedocument/add/" class="btn btn--outline">{% trans "Добавить материал →" %}</a>
+    {% endfor %}
   </div>
-  {% endfor %}
 </div>

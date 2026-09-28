@@ -1,755 +1,82 @@
 {% extends 'core/base.html' %}
 {% load i18n static %}
 {% block title %}{{ page_title }}{% endblock %}
-{% block meta_description %}{% blocktrans %}Архив ансамбля «Дос-Мұқасан» — статьи, газетные материалы, документы и редкие публикации с 1967 года. Полная история коллектива в документах.{% endblocktrans %}{% endblock %}
-{% block og_description %}{% blocktrans %}Документальный архив «Дос-Мұқасан»: статьи, исторические публикации и редкие материалы с 1967 года по настоящее время.{% endblocktrans %}{% endblock %}
-
+{% block meta_description %}{% trans "Статьи об ансамбле «Дос-Мұқасан»: публикации, воспоминания и газетные материалы." %}{% endblock %}
+{% block og_description %}{% trans "Статьи об ансамбле «Дос-Мұқасан»: публикации, воспоминания и газетные материалы." %}{% endblock %}
 {% block extra_head %}
 <style>
-/* ── HERO ── */
-.arch-hero {
-  position: relative;
-  padding: 8rem 0 4rem;
-  text-align: center;
-  overflow: hidden;
-}
-.arch-hero::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: radial-gradient(ellipse at 50% 0%, rgba(226,215,151,0.1) 0%, transparent 60%), var(--bg);
-}
-.arch-hero::after {
-  content: '';
-  position: absolute; bottom: 0; left: 10%; right: 10%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold), transparent);
-  opacity: 0.3;
-}
-.arch-hero .container { position: relative; z-index: 1; }
-.arch-hero__title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(2.5rem, 5vw, 4rem);
-  color: var(--gold); margin: 0.5rem 0;
-  text-shadow: 0 0 40px rgba(226,215,151,0.2);
-}
-.arch-hero__count {
-  font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;
-}
-
-/* ── LAYOUT ── */
-.arch-layout {
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 2.5rem;
-  align-items: start;
-}
-@media(max-width: 900px) {
-  .arch-layout { grid-template-columns: 1fr; }
-}
-
-/* ── САЙДБАР ── */
-.arch-sidebar {
-  position: sticky;
-  top: 90px;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.arch-sidebar-block {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 14px;
-  overflow: hidden;
-}
-
-.arch-sidebar-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 1.2rem;
-  cursor: pointer;
-  user-select: none;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
-  transition: background 0.2s;
-}
-.arch-sidebar-head:hover { background: rgba(255,255,255,0.03); }
-
-.arch-sidebar-label {
-  font-size: 0.65rem; font-weight: 700;
-  letter-spacing: 0.22em; text-transform: uppercase;
-  color: var(--gold);
-}
-.arch-sidebar-arrow {
-  font-size: 0.6rem; color: var(--text-dim);
-  transition: transform 0.3s;
-}
-.arch-sidebar-block.open .arch-sidebar-arrow {
-  transform: rotate(180deg);
-  color: var(--gold);
-}
-
-.arch-sidebar-body {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.35s cubic-bezier(0.4,0,0.2,1);
-}
-.arch-sidebar-block.open .arch-sidebar-body {
-  max-height: 600px;
-}
-.arch-sidebar-body-inner {
-  padding: 0.6rem 0.6rem 0.8rem;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-/* Кнопки фильтра */
-.arch-filter-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.5rem 0.8rem;
-  border-radius: 8px;
-  font-size: 0.84rem;
-  color: var(--text-muted);
-  text-decoration: none;
-  transition: all 0.2s;
-  cursor: pointer;
-  border: none;
-  background: none;
-  width: 100%;
-  text-align: left;
-  font-family: inherit;
-}
-.arch-filter-btn:hover {
-  background: rgba(226,215,151,0.07);
-  color: var(--text);
-}
-.arch-filter-btn.active {
-  background: rgba(226,215,151,0.1);
-  color: var(--gold);
-  font-weight: 600;
-}
-.arch-filter-btn .fi {
-  font-size: 0.9rem;
-  width: 20px;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-/* Активный тег */
-.active-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--gold);
-  background: rgba(226,215,151,0.1);
-  border: 1px solid var(--gold-dark);
-  padding: 0.25rem 0.8rem;
-  border-radius: 100px;
-  text-decoration: none;
-  margin-bottom: 1.5rem;
-  display: inline-flex;
-}
-.active-tag:hover { background: rgba(226,215,151,0.18); }
-
-/* ── КАРТОЧКИ ── */
-.arch-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1.2rem;
-}
-
-.arch-card {
-  display: flex;
-  flex-direction: column;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 14px;
-  overflow: hidden;
-  text-decoration: none;
-  color: inherit;
-  transition: all 0.3s;
-}
-.arch-card:hover {
-  border-color: rgba(192, 194, 95, 0.35);
-  transform: translateY(-4px);
-  box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 20px rgba(226,215,151,0.07);
-}
-
-.arch-card__preview {
-  height: 150px;
-  background: var(--bg-3);
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.arch-card__preview img {
-  width: 100%; height: 100%;
-  object-fit: cover;
-  transition: transform 0.5s;
-  display: block;
-}
-.arch-card:hover .arch-card__preview img { transform: scale(1.05); }
-.arch-card__preview-icon { font-size: 2.5rem; opacity: 0.2; }
-
-.arch-card__badge {
-  position: absolute; top: 0.7rem; left: 0.7rem;
-  font-size: 0.58rem; font-weight: 700;
-  letter-spacing: 0.12em; text-transform: uppercase;
-  background: rgba(0,0,0,0.75); color: var(--gold);
-  padding: 0.2rem 0.6rem; border-radius: 100px;
-  border: 1px solid var(--gold-dark);
-  backdrop-filter: blur(4px);
-}
-.arch-card__year-tag {
-  position: absolute; top: 0.7rem; right: 0.7rem;
-  font-size: 0.68rem; font-weight: 700;
-  background: rgba(0, 0, 0, 0.75); color: var(--gold);
-  padding: 0.2rem 0.6rem; border-radius: 100px;
-  border: 1px solid var(--gold-dark);
-  backdrop-filter: blur(4px);
-}
-
-.arch-card__body {
-  padding: 1.2rem;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-.arch-card__title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 1.05rem; color: var(--text);
-  line-height: 1.35;
-}
-.arch-card__source { font-size: 0.73rem; color: var(--text-dim); }
-.arch-card__desc {
-  font-size: 0.82rem; color: var(--text-muted);
-  line-height: 1.6; flex: 1;
-}
-.arch-card__link {
-  display: inline-flex; align-items: center; gap: 0.3rem;
-  font-size: 0.75rem; font-weight: 600; color: var(--gold);
-  margin-top: 0.5rem;
-  transition: gap 0.2s;
-}
-.arch-card:hover .arch-card__link { gap: 0.6rem; }
-
-/* Пусто */
-.arch-empty {
-  grid-column: 1/-1;
-  text-align: center; padding: 5rem 2rem;
-}
-.arch-empty__icon { font-size: 3.5rem; opacity: 0.15; margin-bottom: 1.5rem; }
-.arch-empty h3 {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 1.8rem; color: var(--text); margin-bottom: 0.8rem;
-}
-.arch-empty p { color: var(--text-muted); margin-bottom: 2rem; }
-
-/* Счётчик */
-.arch-toolbar {
-  display: flex; align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1.5rem;
-  flex-wrap: wrap; gap: 0.8rem;
-}
-.arch-count {
-  font-size: 0.82rem; color: var(--text-muted);
-}
-.arch-count strong { color: var(--gold); }
-
-/* Upgrade: editorial archive hero and horizontal filters */
-.arch-hero {
-  padding: 7rem 0 0;
-  text-align: left;
-  background:
-    radial-gradient(circle at 80% 8%, rgba(226,215,151,0.11), transparent 32%),
-    linear-gradient(180deg, #721E1E 0%, #541212 100%);
-}
-.arch-hero::before,
-.arch-hero::after { display: none; }
-.arch-hero > .container {
-  max-width: none;
-  padding: 0;
-}
-.arch-hero__stage {
-  position: relative;
-  min-height: 620px;
-  background: #721E1E;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
-}
-.arch-hero__photo {
-  position: relative;
-  min-height: 620px;
-  overflow: hidden;
-}
-.arch-hero__photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: 50% 50%;
-  filter: sepia(0.18) brightness(0.64) contrast(1.08) saturate(0.72);
-  display: block;
-}
-.arch-hero__photo::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg,
-      rgba(114,30,30,0) 0%,
-      rgba(114,30,30,0) 90%,
-      rgba(114,30,30,0.5) 97%,
-      #721E1E 100%
-    ),
-    radial-gradient(circle at 10% 8%, transparent 0%, rgba(0,0,0,0.3) 80%);
-}
-.arch-hero__stage::after {
-  display: none;
-}
-.arch-hero__copy {
-  position: relative;
-  z-index: 3;
-  padding: 4.5rem clamp(2rem, 5vw, 6rem) 4rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.arch-hero__title {
-  font-size: clamp(4.5rem, 10vw, 9rem);
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: transparent;
-  background: linear-gradient(100deg, #b8862b 0%, #f1d474 45%, #8b621c 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  text-shadow: none;
-  margin: 0 0 1.4rem;
-  padding-bottom: 0.12em;
-}
-.arch-hero__lead {
-  max-width: 360px;
-  font-family: var(--font-display);
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.78);
-  font-size: 1.05rem;
-  line-height: 1.15;
-  letter-spacing: 0.04em;
-  margin-bottom: 1rem;
-}
-.arch-hero__year {
-  position: absolute;
-  right: 2.8rem;
-  bottom: 2rem;
-  font-family: var(--font-display);
-  font-size: clamp(4rem, 8vw, 7rem);
-  line-height: 0.8;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(226,215,151,0.38);
-  opacity: 0.75;
-  pointer-events: none;
-}
-.arch-filter-panel {
-  position: relative;
-  z-index: 20;
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: 1.4rem 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  display: grid;
-  grid-template-columns: minmax(240px, 1.5fr) repeat(4, minmax(150px, 1fr));
-  gap: 1.2rem;
-}
-.arch-filter-section {
-  position: relative;
-  z-index: 15;
-  padding: 2rem 0 5rem;
-  background:
-    linear-gradient(180deg, #541212 0%, rgba(84,18,18,0.98) 55%, var(--bg) 100%);
-}
-.arch-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  min-width: 0;
-}
-.arch-field label {
-  font-size: 0.64rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(226,215,151,0.72);
-}
-.arch-input-wrap {
-  position: relative;
-}
-.arch-field input,
-.arch-choice__button {
-  width: 100%;
-  height: 44px;
-  border: 1px solid rgba(226,215,151,0.24);
-  border-radius: 16px;
-  background: rgba(0,0,0,0.28);
-  color: var(--text);
-  padding: 0 0.9rem;
-  font-family: var(--font-body);
-  font-size: 0.78rem;
-  outline: none;
-}
-.arch-field input::placeholder { color: rgba(255,255,255,0.35); }
-.arch-field input:focus,
-.arch-choice[open] .arch-choice__button {
-  border-color: rgba(226,215,151,0.55);
-  box-shadow: 0 0 0 1px rgba(226,215,151,0.16);
-}
-.arch-choice summary:focus,
-.arch-choice summary:focus-visible {
-  outline: none;
-}
-.arch-choice {
-  position: relative;
-  z-index: 1;
-}
-.arch-choice[open] { z-index: 60; }
-.arch-choice summary {
-  list-style: none;
-}
-.arch-choice summary::-webkit-details-marker {
-  display: none;
-}
-.arch-choice__button {
-  cursor: pointer;
-  color: rgba(232,228,220,0.72);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  user-select: none;
-}
-.arch-choice__button::after {
-  content: '⌄';
-  color: var(--gold);
-  font-size: 0.86rem;
-}
-.arch-choice__menu {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(100% + 6px);
-  z-index: 80;
-  padding: 0.35rem;
-  background: linear-gradient(180deg, #641919, #431010);
-  border: 1px solid rgba(226,215,151,0.34);
-  border-radius: 16px;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.6);
-  max-height: 260px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(226,215,151,0.55) #431010;
-}
-.arch-choice__menu::-webkit-scrollbar { width: 8px; }
-.arch-choice__menu::-webkit-scrollbar-track { background: #431010; }
-.arch-choice__menu::-webkit-scrollbar-thumb { background: rgba(226,215,151,0.48); }
-.arch-choice__menu a {
-  display: block;
-  padding: 0.66rem 0.75rem;
-  border-radius: 10px;
-  color: rgba(232,228,220,0.76);
-  text-decoration: none;
-  font-size: 0.82rem;
-  line-height: 1.1;
-}
-.arch-choice__menu a:hover,
-.arch-choice__menu a.active {
-  color: var(--gold-light);
-  background: rgba(226,215,151,0.12);
-}
-.arch-search-icon {
-  position: absolute;
-  right: 0.8rem;
-  top: 50%;
-  transform: translateY(-50%);
-  color: rgba(255,255,255,0.58);
-}
-.arch-reset {
-  align-self: end;
-  height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(226,215,151,0.32);
-  color: var(--gold);
-  text-decoration: none;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.arch-results-head {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.4rem;
-}
-.arch-results-title {
-  font-family: var(--font-display);
-  color: var(--text);
-  font-size: clamp(1.8rem, 3vw, 2.6rem);
-  line-height: 1;
-}
-.arch-layout {
-  display: block;
-}
-@media(max-width: 1000px) {
-  .arch-hero__stage { grid-template-columns: 1fr; }
-  .arch-hero__photo { min-height: 300px; }
-  .arch-hero__copy { padding: 2.4rem; }
-  .arch-filter-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media(max-width: 640px) {
-  .arch-hero { padding-top: 5.5rem; }
-  .arch-hero__stage { min-height: auto; }
-  .arch-hero__copy { padding: 2rem 1.4rem 6rem; }
-  .arch-hero__title { font-size: clamp(3.8rem, 22vw, 6rem); }
-  .arch-hero__year { right: 1.4rem; bottom: 1.4rem; }
-  .arch-filter-panel { grid-template-columns: 1fr; padding: 1rem; }
-  .arch-results-head { align-items: start; flex-direction: column; }
-}
-
-/* ── АВТОПОДСКАЗКИ ── */
-.arch-suggest {
-  position: absolute;
-  top: calc(100% + 4px); left: 0; right: 0;
-  z-index: 200;
-  list-style: none;
-  margin: 0; padding: 0.3rem;
-  background: linear-gradient(180deg, #1a1410, #0e0c09);
-  border: 1px solid rgba(226,215,151,0.28);
-  border-radius: 14px;
-  box-shadow: 0 16px 40px rgba(0,0,0,0.65);
-  max-height: 260px; overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(226,215,151,0.4) transparent;
-}
-.arch-suggest li a {
-  display: flex; justify-content: space-between; align-items: center;
-  gap: 0.6rem;
-  padding: 0.6rem 0.85rem;
-  border-radius: 9px;
-  color: rgba(232,228,220,0.82);
-  text-decoration: none; font-size: 0.83rem;
-  transition: background 0.15s, color 0.15s;
-}
-.arch-suggest li a:hover,
-.arch-suggest li a.focused {
-  background: rgba(226,215,151,0.1);
-  color: var(--gold-light);
-}
-.arch-suggest__year {
-  font-size: 0.7rem; color: var(--gold); opacity: 0.7;
-  flex-shrink: 0;
-}
+{% include "core/partials/archive_styles.html" %}
 </style>
 {% endblock %}
 
 {% block content %}
-
-<section class="arch-hero">
-  <div class="container">
-    <div class="arch-hero__stage">
+<div id="articles-page">
+  <section class="arch-hero" aria-labelledby="articles-title">
+    <div class="container arch-hero__stage">
       <div class="arch-hero__photo">
-        <img src="{% static 'core/img/member1.png' %}" alt="{% trans 'Архив' %}">
+        <img src="{% static 'core/img/articles-ensemble.jpg' %}" alt="{% trans 'Ансамбль «Дос-Мұқасан»' %}" width="980" height="532">
       </div>
       <div class="arch-hero__copy">
-        <h1 class="arch-hero__title">{% trans "Архив" %}</h1>
-        <div class="arch-hero__lead">{% trans "Сохраняя историю." %}<br>{% trans "Вдохновляя будущее." %}</div>
-        <div class="arch-hero__year">1967</div>
+        <span class="arch-hero__eyebrow">{% trans "Дос-Мукасан" %} <span aria-hidden="true"> / </span> 1967 — {% trans "настоящее время" %}</span>
+        <h1 id="articles-title" class="arch-hero__title">{% trans "Статьи" %}</h1>
+        <p class="arch-hero__lead">{% trans "История ансамбля — в словах современников." %}</p>
       </div>
     </div>
+  </section>
 
-  </div>
-</section>
-
-<section class="arch-filter-section">
-  <div class="container">
-    <form class="arch-filter-panel" method="get" action="{% url 'core:archive' %}"
-          hx-get="{% url 'core:archive' %}"
-          hx-target="#arch-results-container"
-          hx-push-url="true">
-      {% if year_from %}<input type="hidden" name="year" value="{{ year_from }}">{% endif %}
-      {% if year_to %}<input type="hidden" name="to" value="{{ year_to }}">{% endif %}
-      {% if selected_year %}<input type="hidden" name="selected_year" value="{{ selected_year }}">{% endif %}
-      {% if active_type != 'all' %}<input type="hidden" name="type" value="{{ active_type }}">{% endif %}
-      {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
-      <div class="arch-field" style="position:relative">
-        <label for="archiveSearch">{% trans "Поиск по архиву" %}</label>
-        <div class="arch-input-wrap">
-          <input id="archiveSearch" type="search" name="q" value="{{ search_query }}"
-                 placeholder="{% trans 'Введите название материала...' %}"
-                 autocomplete="off"
-                 hx-get="{% url 'core:archive' %}"
-                 hx-target="#arch-results-container"
-                 hx-trigger="input changed delay:350ms"
-                 hx-push-url="true"
-                 hx-include="[name='year'],[name='to'],[name='selected_year'],[name='type'],[name='sort']">
-          <span class="arch-search-icon">⌕</span>
+  <section class="arch-collection">
+    <div class="container">
+      <form id="article-filters" class="arch-filter-panel" method="get" action="{% url 'core:archive' %}" aria-label="{% trans 'Фильтры материалов' %}">
+        <div class="arch-field arch-field--search">
+          <label for="archiveSearch">{% trans "Поиск по статьям" %}</label>
+          <div class="arch-search-wrap">
+            <input id="archiveSearch" type="search" name="q" value="{{ search_query }}" placeholder="{% trans 'Название или автор' %}" autocomplete="off">
+            <button type="submit" class="arch-search-submit" aria-label="{% trans 'Найти' %}">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+            </button>
+          </div>
         </div>
-        <ul id="archiveSuggest" class="arch-suggest" style="display:none"></ul>
-      </div>
-
-      <div class="arch-field arch-field--select">
-        <label>{% trans "Период" %}</label>
-        <details class="arch-choice">
-          <summary class="arch-choice__button">
-            {% if year_from == 1967 and year_to == 1969 %}1967 — 1969
-            {% elif year_from == 1970 and year_to == 1974 %}1970 — 1974
-            {% elif year_from == 1975 and year_to == 1979 %}1975 — 1979
-            {% elif year_from == 1980 and year_to == 1989 %}{% trans "1980-е годы" %}
-            {% elif year_from == 1990 and year_to == 1999 %}{% trans "1990-е годы" %}
-            {% elif year_from == 2000 and year_to == 2009 %}{% trans "2000-е годы" %}
-            {% elif year_from == 2010 %}{% trans "2010-е и далее" %}
-            {% else %}{% trans "Выберите период" %}{% endif %}
-          </summary>
-          <div class="arch-choice__menu" hx-boost="true" hx-target="#arch-results-container" hx-push-url="true">
-            <a href="{% url 'core:archive' %}{% if search_query or active_type != 'all' or sort != 'new' %}?{% if search_query %}q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}{% if search_query %}&{% endif %}type={{ active_type }}{% endif %}{% if sort != 'new' %}{% if search_query or active_type != 'all' %}&{% endif %}sort={{ sort }}{% endif %}{% endif %}">{% trans "Все периоды" %}</a>
-            <a class="{% if year_from == 1967 and year_to == 1969 %}active{% endif %}" href="{% url 'core:archive' %}?year=1967&to=1969{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">1967 — 1969</a>
-            <a class="{% if year_from == 1970 and year_to == 1974 %}active{% endif %}" href="{% url 'core:archive' %}?year=1970&to=1974{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">1970 — 1974</a>
-            <a class="{% if year_from == 1975 and year_to == 1979 %}active{% endif %}" href="{% url 'core:archive' %}?year=1975&to=1979{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">1975 — 1979</a>
-            <a class="{% if year_from == 1980 and year_to == 1989 %}active{% endif %}" href="{% url 'core:archive' %}?year=1980&to=1989{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">{% trans "1980-е годы" %}</a>
-            <a class="{% if year_from == 1990 and year_to == 1999 %}active{% endif %}" href="{% url 'core:archive' %}?year=1990&to=1999{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">{% trans "1990-е годы" %}</a>
-            <a class="{% if year_from == 2000 and year_to == 2009 %}active{% endif %}" href="{% url 'core:archive' %}?year=2000&to=2009{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">{% trans "2000-е годы" %}</a>
-            <a class="{% if year_from == 2010 %}active{% endif %}" href="{% url 'core:archive' %}?year=2010{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">{% trans "2010-е и далее" %}</a>
+        <div class="arch-filter-row">
+          <div class="arch-field">
+            <label for="articlePeriod">{% trans "Период" %}</label>
+            <select id="articlePeriod" name="period">
+              <option value="">{% trans "Все периоды" %}</option>
+              {% for value, label in periods %}<option value="{{ value }}" {% if active_period == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+              {% if custom_period %}<option value="{{ active_period }}" selected>{{ period_title }}</option>{% endif %}
+            </select>
           </div>
-        </details>
-      </div>
-
-      <div class="arch-field arch-field--select">
-        <label>{% trans "Год" %}</label>
-        <details class="arch-choice">
-          <summary class="arch-choice__button">{% if selected_year %}{{ selected_year }}{% else %}{% trans "Выберите год" %}{% endif %}</summary>
-          <div class="arch-choice__menu" hx-boost="true" hx-target="#arch-results-container" hx-push-url="true">
-          <a href="{% url 'core:archive' %}{% if search_query or active_type != 'all' or sort != 'new' %}?{% if search_query %}q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}{% if search_query %}&{% endif %}type={{ active_type }}{% endif %}{% if sort != 'new' %}{% if search_query or active_type != 'all' %}&{% endif %}sort={{ sort }}{% endif %}{% endif %}">{% trans "Все годы" %}</a>
-          {% for y in all_years %}
-          <a class="{% if selected_year == y|add:0 %}active{% endif %}" href="{% url 'core:archive' %}?selected_year={{ y }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">{{ y }}</a>
-          {% endfor %}
+          <div class="arch-field">
+            <label for="articleYear">{% trans "Год" %}</label>
+            <select id="articleYear" name="selected_year">
+              <option value="">{% trans "Все годы" %}</option>
+              {% for y in all_years %}<option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>{% endfor %}
+            </select>
           </div>
-        </details>
-      </div>
-
-      <div class="arch-field arch-field--select">
-        <label>{% trans "Тип материала" %}</label>
-        <details class="arch-choice">
-          <summary class="arch-choice__button">
-            {% if active_type == 'all' %}{% trans "Выберите тип" %}{% else %}{% for val, label in doc_types %}{% if active_type == val %}{{ label }}{% endif %}{% endfor %}{% endif %}
-          </summary>
-          <div class="arch-choice__menu" hx-boost="true" hx-target="#arch-results-container" hx-push-url="true">
-          <a class="{% if active_type == 'all' %}active{% endif %}" href="{% url 'core:archive' %}{% if year_from or selected_year or search_query or sort != 'new' %}?{% if year_from %}year={{ year_from }}{% if year_to %}&to={{ year_to }}{% endif %}{% endif %}{% if selected_year %}{% if year_from %}&{% endif %}selected_year={{ selected_year }}{% endif %}{% if search_query %}{% if year_from or selected_year %}&{% endif %}q={{ search_query|urlencode }}{% endif %}{% if sort != 'new' %}{% if year_from or selected_year or search_query %}&{% endif %}sort={{ sort }}{% endif %}{% endif %}">{% trans "Все материалы" %}</a>
-          {% for val, label in doc_types %}
-          <a class="{% if active_type == val %}active{% endif %}" href="{% url 'core:archive' %}?type={{ val }}{% if year_from %}&year={{ year_from }}{% if year_to %}&to={{ year_to }}{% endif %}{% endif %}{% if selected_year %}&selected_year={{ selected_year }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if sort != 'new' %}&sort={{ sort }}{% endif %}">{{ label }}</a>
-          {% endfor %}
+          <div class="arch-field">
+            <label for="articleType">{% trans "Тип материала" %}</label>
+            <select id="articleType" name="type">
+              <option value="all">{% trans "Все материалы" %}</option>
+              {% for value, label in doc_types %}<option value="{{ value }}" {% if active_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
           </div>
-        </details>
-      </div>
-
-      <div class="arch-field arch-field--select">
-        <label>{% trans "Сортировка" %}</label>
-        <details class="arch-choice">
-          <summary class="arch-choice__button">{% if sort == 'old' %}{% trans "Сначала старые" %}{% elif sort == 'title' %}{% trans "По названию" %}{% else %}{% trans "Сначала новые" %}{% endif %}</summary>
-          <div class="arch-choice__menu" hx-boost="true" hx-target="#arch-results-container" hx-push-url="true">
-            <a class="{% if sort == 'new' %}active{% endif %}" href="{% url 'core:archive' %}?sort=new{% if year_from %}&year={{ year_from }}{% if year_to %}&to={{ year_to }}{% endif %}{% endif %}{% if selected_year %}&selected_year={{ selected_year }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">{% trans "Сначала новые" %}</a>
-            <a class="{% if sort == 'old' %}active{% endif %}" href="{% url 'core:archive' %}?sort=old{% if year_from %}&year={{ year_from }}{% if year_to %}&to={{ year_to }}{% endif %}{% endif %}{% if selected_year %}&selected_year={{ selected_year }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">{% trans "Сначала старые" %}</a>
-            <a class="{% if sort == 'title' %}active{% endif %}" href="{% url 'core:archive' %}?sort=title{% if year_from %}&year={{ year_from }}{% if year_to %}&to={{ year_to }}{% endif %}{% endif %}{% if selected_year %}&selected_year={{ selected_year }}{% endif %}{% if active_type != 'all' %}&type={{ active_type }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">{% trans "По названию" %}</a>
+          <div class="arch-field">
+            <label for="articleSort">{% trans "Сортировка" %}</label>
+            <select id="articleSort" name="sort">
+              <option value="new" {% if sort == 'new' %}selected{% endif %}>{% trans "Сначала новые" %}</option>
+              <option value="old" {% if sort == 'old' %}selected{% endif %}>{% trans "Сначала старые" %}</option>
+              <option value="title" {% if sort == 'title' %}selected{% endif %}>{% trans "По названию" %}</option>
+            </select>
           </div>
-        </details>
-      </div>
-    </form>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container">
-    <div id="arch-results-container">
-      {% include "core/partials/archive_results.html" %}
+        </div>
+        <div class="arch-filter-footer">
+          <p>{% trans "Нажмите на название, чтобы открыть материал." %}</p>
+          <a href="{% url 'core:archive' %}" class="arch-reset" data-reset>{% trans "Сбросить" %} <span aria-hidden="true">↺</span></a>
+        </div>
+      </form>
+      <div id="arch-results-container" aria-busy="false">{% include "core/partials/archive_results.html" %}</div>
     </div>
-  </div>
-</section>
-
+  </section>
+</div>
 {% endblock %}
 
-{% block extra_js %}
-<script>
-(function() {
-  const input   = document.getElementById('archiveSearch');
-  const suggest = document.getElementById('archiveSuggest');
-  if (!input || !suggest) return;
-
-  const AUTOCOMPLETE_URL = '{% url "core:archive_autocomplete" %}';
-  let timer = null;
-  let focused = -1;
-
-  function hideSuggest() {
-    suggest.style.display = 'none';
-    suggest.innerHTML = '';
-    focused = -1;
-  }
-
-  function showSuggest(items) {
-    if (!items.length) { hideSuggest(); return; }
-    suggest.innerHTML = items.map(function(it) {
-      return '<li><a href="{% url "core:archive" %}?q=' + encodeURIComponent(it.title) + '">'
-        + '<span>' + it.title.replace(/</g, '&lt;') + '</span>'
-        + (it.year ? '<span class="arch-suggest__year">' + it.year + '</span>' : '')
-        + '</a></li>';
-    }).join('');
-    suggest.style.display = 'block';
-    focused = -1;
-  }
-
-  function updateFocus(delta) {
-    var links = suggest.querySelectorAll('a');
-    if (!links.length) return;
-    links.forEach(function(a) { a.classList.remove('focused'); });
-    focused = Math.max(-1, Math.min(links.length - 1, focused + delta));
-    if (focused >= 0) links[focused].classList.add('focused');
-  }
-
-  input.addEventListener('input', function() {
-    clearTimeout(timer);
-    var q = this.value.trim();
-    if (q.length < 1) { hideSuggest(); return; }
-    timer = setTimeout(function() {
-      fetch(AUTOCOMPLETE_URL + '?q=' + encodeURIComponent(q))
-        .then(function(r) { return r.json(); })
-        .then(showSuggest)
-        ['catch'](hideSuggest);
-    }, 200);
-  });
-
-  input.addEventListener('keydown', function(e) {
-    if (suggest.style.display === 'none') return;
-    if (e.key === 'ArrowDown')  { e.preventDefault(); updateFocus(1); }
-    if (e.key === 'ArrowUp')    { e.preventDefault(); updateFocus(-1); }
-    if (e.key === 'Escape')     { hideSuggest(); }
-    if (e.key === 'Enter' && focused >= 0) {
-      e.preventDefault();
-      suggest.querySelectorAll('a')[focused].click();
-    }
-  });
-
-  document.addEventListener('click', function(e) {
-    if (!suggest.contains(e.target) && e.target !== input) hideSuggest();
-  });
-})();
-</script>
-{% endblock %}
+{% block extra_js %}<script>{% include "core/partials/archive_script.html" %}</script>{% endblock %}

@@ -165,14 +165,14 @@ class PhotoAdmin(UnfoldTranslationAdmin):
 
 @admin.register(ArchiveDocument)
 class ArchiveDocumentAdmin(UnfoldTranslationAdmin):
-    list_display   = ('thumb', 'title', 'doc_type', 'year', 'source', 'photos_count')
+    list_display   = ('thumb', 'title', 'author', 'doc_type', 'year', 'source', 'photos_count')
     list_filter    = ('doc_type', 'year')
-    search_fields  = ('title', 'source')
+    search_fields  = ('title', 'author', 'source')
     date_hierarchy = 'pub_date'
 
     fieldsets = (
         ('Основная информация', {
-            'fields': ('title', 'doc_type', 'source', 'pub_date', 'year')
+            'fields': ('title', 'author', 'doc_type', 'source', 'pub_date', 'year')
         }),
         ('Обложка', {
             'fields': ('preview_image',),

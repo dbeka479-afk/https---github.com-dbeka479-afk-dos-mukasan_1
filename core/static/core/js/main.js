@@ -410,6 +410,7 @@ const SpaNav = (function () {
 
     document.addEventListener('click', e => {
       if (e.defaultPrevented) return;   // HTMX или другая библиотека уже обработала
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       const a = e.target.closest('a[href]');
       if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
       if (shouldSkip(a.getAttribute('href'))) return;

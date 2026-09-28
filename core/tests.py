@@ -6,11 +6,107 @@ from unittest.mock import patch
 import polib
 from django.conf import settings
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils.translation import override
 
 from .models import ArchiveDocument, EnsembleMember
+from .article_presentation import split_byline
+
+
+class ArticleBylineTests(SimpleTestCase):
+    def test_legacy_bylines_in_three_languages_and_multiple_authors(self):
+        cases = [
+            ('Б.Джумадилов «Во Франции»', '«Во Франции»', 'Б.Джумадилов'),
+            ('Б. Жұмаділов. Францияда', 'Францияда', 'Б. Жұмаділов'),
+            ('B. Dzhumadilov. In France', 'In France', 'B. Dzhumadilov'),
+            ('Нуржанова Ш., Кожахметова Р. «Дос-Мукасан»: в чем феномен?', '«Дос-Мукасан»: в чем феномен?', 'Нуржанова Ш., Кожахметова Р.'),
+            ('Sh. Nurzhanova and R. Kozhakhmetova. A phenomenon', 'A phenomenon', 'Sh. Nurzhanova and R. Kozhakhmetova'),
+            ('Sulu Baidabekkyzy. The Dos-Mukasan Phenomenon', 'The Dos-Mukasan Phenomenon', 'Sulu Baidabekkyzy'),
+        ]
+        for title, display_title, author in cases:
+            with self.subTest(title=title):
+                self.assertEqual(split_byline(title), (display_title, author))
+
+    def test_does_not_treat_an_interview_subject_or_publication_as_author(self):
+        title = 'Ш. Омаров: «Источником вдохновения была народная музыка»'
+        self.assertEqual(split_byline(title), (title, ''))
+        with override('ru'):
+            doc = ArchiveDocument(title=title, source='Казахстанская правда')
+            self.assertEqual(doc.display_author, '')
+            self.assertEqual(doc.title, title)
+            doc.author = 'Редактор'
+            self.assertEqual(doc.display_author, 'Редактор')
+
+
+class ArticleReaderTests(TestCase):
+    def setUp(self):
+        self.doc = ArchiveDocument.objects.create(
+            title_ru='Б.Джумадилов «Во Франции»',
+            title_kk='Б. Жұмаділов. Францияда',
+            title_en='B. Dzhumadilov. In France',
+            description_ru='Уникальный русский текст.',
+            description_kk='Қазақ тіліндегі толық мәтін.',
+            description_en='The complete English text.',
+            source_ru='Название газеты', doc_type='newspaper', year=1985,
+            file='documents/example.pdf',
+        )
+
+    def test_listing_only_shows_title_and_author_and_reader_loads_localized_body(self):
+        for lang, heading, title, author, body in [
+            ('ru', 'Статьи', '«Во Франции»', 'Б.Джумадилов', self.doc.description_ru),
+            ('kk', 'Мақалалар', 'Францияда', 'Б. Жұмаділов', self.doc.description_kk),
+            ('en', 'Articles', 'In France', 'B. Dzhumadilov', self.doc.description_en),
+        ]:
+            with self.subTest(lang=lang), override(lang):
+                listing = self.client.get(reverse('core:archive'))
+                self.assertContains(listing, f'class="arch-hero__title">{heading}</h1>')
+                self.assertContains(listing, title)
+                self.assertContains(listing, author)
+                self.assertNotContains(listing, body)
+                self.assertNotContains(listing, 'Читать полностью')
+                self.assertNotContains(listing, 'Название газеты')
+                self.assertContains(listing, 'class="arch-card__preview"')
+                reader = self.client.get(reverse('core:archive_detail', args=[self.doc.pk]), {'reader': '1'})
+                self.assertContains(reader, body)
+                self.assertContains(reader, '/media/documents/example.pdf')
+                self.assertNotContains(reader, '<html')
+                detail = self.client.get(reverse('core:archive_detail', args=[self.doc.pk]))
+                self.assertContains(detail, body)
+                self.assertContains(detail, heading)
+                self.assertNotContains(detail, 'reader=1')
+
+    def test_filters_compose_and_search_finds_explicit_authors(self):
+        ArchiveDocument.objects.create(title_ru='Другой материал', year=1970)
+        self.doc.author_ru = 'Уникальный Автор'
+        self.doc.save()
+        with override('ru'):
+            response = self.client.get(reverse('core:archive'), {
+                'period': '1980-1989', 'type': 'newspaper', 'q': 'Уникальный Автор', 'sort': 'old',
+            }, HTTP_HX_REQUEST='true')
+            self.assertEqual([doc.pk for doc in response.context['documents']], [self.doc.pk])
+            self.assertNotContains(response, '<html')
+            self.assertIn('HX-Request', response.headers['Vary'])
+            invalid = self.client.get(reverse('core:archive'), {'year': 'bad', 'to': '99999999999'})
+            self.assertEqual(invalid.status_code, 200)
+            self.assertEqual(len(invalid.context['documents']), 2)
+
+    def test_selected_year_takes_precedence_and_empty_filters_are_clear(self):
+        with override('ru'):
+            response = self.client.get(reverse('core:archive'), {'period': '1967-1969', 'selected_year': '1985'})
+            self.assertEqual(len(response.context['documents']), 1)
+            self.assertEqual(response.context['active_period'], '')
+            empty = self.client.get(reverse('core:archive'), {'q': 'несуществующее название'})
+            self.assertContains(empty, 'Попробуйте другое название или измените фильтры.')
+            self.assertNotContains(empty, '/mukasan-panel/core/archivedocument/add/')
+
+    def test_missing_reader_is_404_and_original_fields_are_unchanged(self):
+        with override('ru'):
+            self.assertEqual(self.client.get(reverse('core:archive_detail', args=[99999]), {'reader': '1'}).status_code, 404)
+            self.client.get(reverse('core:archive'))
+            self.doc.refresh_from_db()
+            self.assertEqual(self.doc.title_ru, 'Б.Джумадилов «Во Франции»')
+            self.assertEqual(self.doc.description_ru, 'Уникальный русский текст.')
 
 
 class ArchiveBookImportTests(TestCase):

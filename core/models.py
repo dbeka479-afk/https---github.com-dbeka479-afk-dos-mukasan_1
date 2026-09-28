@@ -1,6 +1,7 @@
 from django.db import models
 from django.core.validators import FileExtensionValidator
 from django.utils.translation import gettext_lazy as _
+from .article_presentation import legacy_source_author, split_byline
 
 
 class EnsembleMember(models.Model):
@@ -199,6 +200,8 @@ class ArchiveDocument(models.Model):
         ('book',        _('Книга')),
     ]
     title         = models.CharField("Заголовок", max_length=300)
+    author        = models.CharField("Автор", max_length=300, blank=True,
+                                    help_text="Имя автора. Если не указано, используется подпись из старого заголовка.")
     doc_type      = models.CharField("Тип", max_length=50, choices=TYPES, default='article')
 
     # ← НОВОЕ: точная дата публикации
@@ -232,6 +235,21 @@ class ArchiveDocument(models.Model):
         if self.pub_date and not self.year:
             self.year = self.pub_date.year
         super().save(*args, **kwargs)
+
+    @property
+    def display_title(self):
+        return split_byline(self.title)[0]
+
+    @property
+    def display_author(self):
+        return self.author or split_byline(self.title)[1] or legacy_source_author(self.source)
+
+    @property
+    def card_image(self):
+        if self.preview_image:
+            return self.preview_image
+        photo = next(iter(self.archive_photos.all()), None)
+        return photo.image if photo else None
 
     def __str__(self):
         date_str = self.pub_date.strftime("%d.%m.%Y") if self.pub_date else str(self.year or '?')

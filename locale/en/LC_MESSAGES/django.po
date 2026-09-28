@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dos-mukasan 1.0\n"
 "Language: en\n"
-"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
@@ -2858,7 +2858,7 @@ msgid "Фотоархив"
 msgstr "Photo archive"
 
 msgid "Статьи"
-msgstr "Archive"
+msgstr "Articles"
 
 msgid "Текст песни ещё не добавлен."
 msgstr "Lyrics have not been added yet."
@@ -5039,3 +5039,75 @@ msgstr "Awards"
 
 msgid "Книга"
 msgstr "Book"
+
+msgid "Статьи · %(period)s"
+msgstr "Articles · %(period)s"
+
+msgid "%(title)s | Статьи Дос-Мукасан"
+msgstr "%(title)s | Dos-Mukasan Articles"
+
+msgid ""
+"Статьи об ансамбле «Дос-Мұқасан»: публикации, воспоминания и газетные "
+"материалы."
+msgstr ""
+"Articles about Dos-Mukasan: publications, memories and newspaper stories."
+
+msgid "Статьи об ансамбле «Дос-Мұқасан»."
+msgstr "Articles about Dos-Mukasan."
+
+msgid "Поиск по статьям"
+msgstr "Search articles"
+
+msgid "Название или автор"
+msgstr "Title or author"
+
+msgid "Автор не указан"
+msgstr "Author not specified"
+
+msgid "Отдельная страница"
+msgstr "Separate page"
+
+msgid "Попробуйте другое название или измените фильтры."
+msgstr "Try another title or change the filters."
+
+msgid "Фильтры материалов"
+msgstr "Material filters"
+
+msgid "Ансамбль «Дос-Мұқасан»"
+msgstr "The Dos-Mukasan ensemble"
+
+msgid "настоящее время"
+msgstr "present"
+
+msgid "Найти"
+msgstr "Search"
+
+msgid "Нажмите на название, чтобы открыть или свернуть материал."
+msgstr "Select a title to expand or collapse the material."
+
+msgid "Загружаем материал…"
+msgstr "Loading material…"
+
+msgid "Не удалось загрузить материал. Попробуйте ещё раз."
+msgstr "Could not load this material. Please try again."
+
+msgid "Повторить"
+msgstr "Try again"
+
+msgid "Смотреть статьи"
+msgstr "Browse articles"
+
+msgid "История ансамбля — в словах современников."
+msgstr "The ensemble’s story — in the words of its contemporaries."
+
+msgid "Нажмите на название, чтобы открыть материал."
+msgstr "Select a title to open the material."
+
+msgid "Copyright © %(year)s Дос-Мұқасан. Все права защищены."
+msgstr "Copyright © %(year)s Dos-Mukasan. All rights reserved."
+
+msgid "Автор идеи и контента"
+msgstr "Idea and content author"
+
+msgid "Разработчики"
+msgstr "Developers"

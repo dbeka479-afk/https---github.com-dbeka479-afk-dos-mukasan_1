@@ -25,7 +25,6 @@ urlpatterns = [
     path('music/',                      views.music,                 name='music'),
     path('archive/',                    views.archive,               name='archive'),
     path('archive/<int:pk>/',           views.archive_detail,        name='archive_detail'),
-    path('dosym/',                      views.dosym,                 name='dosym'),
     path('contact/',                    views.contact,               name='contact'),
     path('api/archive-autocomplete/',   views.archive_autocomplete,  name='archive_autocomplete'),
 ]

@@ -7,6 +7,7 @@ from django.http import JsonResponse
 from django.utils.translation import gettext as _
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
+from django.views.decorators.vary import vary_on_headers
 
 from .models import ArchiveDocument, EnsembleMember, Photo, Song, TimelineEvent
 
@@ -290,6 +291,7 @@ def music(request):
     return render(request, 'core/music.html', context)
 
 
+@vary_on_headers('HX-Request')
 def archive(request):
     search_query = request.GET.get('q', '').strip()
     period = request.GET.get('period', '')
@@ -298,7 +300,7 @@ def archive(request):
     selected_year = request.GET.get('selected_year')
     doc_type = request.GET.get('type', 'all')
     sort = request.GET.get('sort', 'new')
-    documents = ArchiveDocument.objects.all()
+    documents = ArchiveDocument.objects.prefetch_related('archive_photos')
 
     if period and not year_from:
         if '-' in period:
@@ -306,15 +308,18 @@ def archive(request):
         else:
             year_from = period
 
-    try:
-        if year_from:
-            year_from = int(year_from)
-        if year_to:
-            year_to = int(year_to)
-        if selected_year:
-            selected_year = int(selected_year)
-    except ValueError:
-        pass
+    def valid_year(value):
+        try:
+            value = int(value)
+            return value if 1 <= value <= 9999 else None
+        except (ValueError, TypeError):
+            return None
+
+    year_from, year_to, selected_year = map(valid_year, (year_from, year_to, selected_year))
+    period = f'{year_from}-{year_to}' if year_from and year_to else str(year_from or '')
+    if selected_year:
+        year_from = year_to = None
+        period = ''
 
     if selected_year:
         documents = documents.filter(year=selected_year)
@@ -330,6 +335,7 @@ def archive(request):
     if search_query:
         documents = documents.filter(
             Q(title__icontains=search_query) |
+            Q(author__icontains=search_query) |
             Q(description__icontains=search_query) |
             Q(source__icontains=search_query)
         )
@@ -342,10 +348,6 @@ def archive(request):
         documents = documents.order_by('-year', '-id')
 
     years = ArchiveDocument.objects.exclude(year=None)
-    if year_from:
-        years = years.filter(year__gte=year_from)
-    if year_to:
-        years = years.filter(year__lte=year_to)
     all_years = years.values_list('year', flat=True).distinct().order_by('year')
 
     if selected_year:
@@ -366,10 +368,17 @@ def archive(request):
         'selected_year': selected_year,
         'search_query': search_query,
         'active_period': period,
+        'periods': [
+            ('1967-1969', '1967 — 1969'), ('1970-1974', '1970 — 1974'),
+            ('1975-1979', '1975 — 1979'), ('1980-1989', _('1980-е годы')),
+            ('1990-1999', _('1990-е годы')), ('2000-2009', _('2000-е годы')),
+            ('2010', _('2010-е и далее')),
+        ],
+        'custom_period': period and period not in ('1967-1969', '1970-1974', '1975-1979', '1980-1989', '1990-1999', '2000-2009', '2010'),
         'sort': sort,
         'period_title': period_title,
         'all_years': all_years,
-        'page_title': (_('Архив · %(period)s') % {'period': period_title}) + ' | ' + _('Дос-Мукасан'),
+        'page_title': (_('Статьи · %(period)s') % {'period': period_title}) + ' | ' + _('Дос-Мукасан'),
     }
     # HTMX-запрос — возвращаем только блок результатов
     if request.headers.get('HX-Request'):
@@ -392,17 +401,11 @@ def archive_detail(request, pk):
         'related': related,
         'content_blocks': content_blocks,
         'remaining_photos': remaining_photos,
-        'page_title': _('%(title)s | Архив Дос-Мукасан') % {'title': doc.title},
+        'page_title': _('%(title)s | Статьи Дос-Мукасан') % {'title': doc.display_title},
     }
+    if request.GET.get('reader') == '1':
+        return render(request, 'core/partials/article_reader.html', context)
     return render(request, 'core/archive_detail.html', context)
-
-
-def dosym(request):
-    context = {
-        'member': EnsembleMember.objects.filter(is_featured=True).first(),
-        'page_title': _('Досым Сулеев') + ' | ' + _('Дос-Мукасан'),
-    }
-    return render(request, 'core/dosym.html', context)
 
 
 def contact(request):
@@ -438,7 +441,7 @@ def dashboard_callback(request, context):
             {'title': 'Участники', 'url': '/members/'},
             {'title': 'Музыка',    'url': '/music/'},
             {'title': 'Фотоархив', 'url': '/gallery/'},
-            {'title': 'Архив',     'url': '/archive/'},
+            {'title': 'Статьи',    'url': '/archive/'},
             {'title': 'Контакты',  'url': '/contact/'},
         ],
     })

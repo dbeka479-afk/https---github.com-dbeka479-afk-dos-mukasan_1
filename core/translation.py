@@ -32,7 +32,7 @@ class PhotoTranslation(TranslationOptions):
 
 @register(ArchiveDocument)
 class ArchiveDocumentTranslation(TranslationOptions):
-    fields = ('title', 'description', 'source')
+    fields = ('title', 'author', 'description', 'source')
     required_languages = ('ru',)
 
 
