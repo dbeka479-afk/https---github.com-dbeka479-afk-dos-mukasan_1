@@ -20,6 +20,13 @@ def home(request):
     return render(request, 'core/home.html', context)
 
 
+def project(request):
+    context = {
+        'page_title': _('О проекте') + ' | ' + _('Дос-Мукасан'),
+    }
+    return render(request, 'core/project.html', context)
+
+
 def history_birth(request):
     context = {
         'page_title': _('Рождение и становление ансамбля') + ' | ' + _('Дос-Мукасан'),

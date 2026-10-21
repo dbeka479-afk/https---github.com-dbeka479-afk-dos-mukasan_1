@@ -6,6 +6,7 @@ app_name = 'core'
 
 urlpatterns = [
     path('',                            views.home,                  name='home'),
+    path('project/',                    views.project,               name='project'),
     path('about/',                      RedirectView.as_view(pattern_name='core:history_idols'), name='about'),
     path('about/rozhdenie/',            views.history_birth,         name='history_birth'),
     path('about/kumiry-molodezhi/',     views.history_idols,         name='history_idols'),

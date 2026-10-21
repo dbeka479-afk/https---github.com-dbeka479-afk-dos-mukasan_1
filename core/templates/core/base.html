@@ -279,11 +279,12 @@
     <div>
       <h4 class="footer__col-title">{% trans "Навигация" %}</h4>
       <nav class="footer__nav">
+        <a href="{% url 'core:project' %}">{% trans "О проекте" %}</a>
         <a href="{% url 'core:contact' %}">{% trans "Контакты" %}</a>
       </nav>
     </div>
     <div>
-      <h4 class="footer__col-title">{% trans "О проекте" %}</h4>
+      <h4 class="footer__col-title"><a href="{% url 'core:project' %}">{% trans "О проекте" %}</a></h4>
       <p class="footer__info">{% trans "Цифровой музей-архив создан студентом университета в рамках конкурсного проекта. Будущий официальный сайт ансамбля." %}</p>
     </div>
   </div>
