@@ -37,7 +37,6 @@
   font-size: 0.85rem; padding: 0 0.7rem;
 }
 
-/* КАРТОЧКИ УЧАСТНИКОВ */
 .members-big-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -60,7 +59,6 @@
   box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 30px rgba(226,215,151,0.1);
 }
 
-/* Фото */
 .member-big-card__photo {
   position: relative;
   aspect-ratio: 3/4;
@@ -77,7 +75,6 @@
   transform: scale(1.05);
 }
 
-/* Градиент снизу */
 .member-big-card__photo::after {
   content: '';
   position: absolute; inset: 0;
@@ -88,7 +85,6 @@
   );
 }
 
-/* Бейджи поверх фото */
 .member-big-card__badges {
   position: absolute; top: 1rem; left: 1rem;
   display: flex; flex-direction: column; gap: 0.4rem;
@@ -111,7 +107,6 @@
   color: var(--gold);
 }
 
-/* Золотая карточка основателя */
 .member-big-card--founder {
   border-color: rgba(226,215,151,0.35);
   box-shadow: 0 0 0 1px rgba(226,215,151,0.1), inset 0 0 40px rgba(226,215,151,0.03);
@@ -124,7 +119,6 @@
   color: #f0e8b8;
 }
 
-/* Инфо снизу поверх фото */
 .member-big-card__overlay {
   position: absolute; bottom: 0; left: 0; right: 0;
   padding: 1rem 0.5rem 0.2rem;
@@ -152,7 +146,6 @@
   opacity: 1; transform: translateY(0);
 }
 
-/* ── Планшет (481–900px): 2 колонки ── */
 @media (max-width: 900px) {
   .members-big-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -161,7 +154,6 @@
   .members-hero { padding: 6rem 0 3rem; }
 }
 
-/* ── Мобильный (≤768px) ── */
 @media (max-width: 768px) {
   .member-big-card__name {
     font-size: 1.1rem;
@@ -177,7 +169,6 @@
   }
 }
 
-/* ── Маленький телефон (≤480px): 1 колонка ── */
 @media (max-width: 480px) {
   .members-big-grid {
     grid-template-columns: 1fr;
@@ -202,7 +193,6 @@
   </div>
 </section>
 
-<!-- ЕДИНЫЙ СПИСОК УЧАСТНИКОВ -->
 {% if all_members %}
 <section class="section reveal">
   <div class="container">
@@ -261,13 +251,13 @@ document.querySelectorAll('.member-big-card__photo img').forEach(function(img) {
     var container = img.closest('.member-big-card__photo');
     var cardRatio = container.offsetWidth / container.offsetHeight;
     if (ratio >= 1) {
-      // горизонтальное фото — лица обычно в верхней трети
+
       img.style.objectPosition = 'center 20%';
     } else if (ratio < cardRatio) {
-      // фото у́же карточки — сверху, чтобы показать лицо
+
       img.style.objectPosition = 'center 10%';
     } else {
-      // фото шире карточки — центрировать по вертикали
+
       img.style.objectPosition = 'center 25%';
     }
   }

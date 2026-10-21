@@ -1,32 +1,13 @@
-/* ============================================================
-   ДОС-МУКАСАН — main.js
-   Путь в проекте: core/static/core/js/main.js
-   ============================================================
-
-   СОДЕРЖАНИЕ:
-   1.  Навигация — скролл, бургер, мобильное меню
-   2.  Reveal-анимации при скролле (IntersectionObserver)
-   3.  Виниловая пластинка — вращение
-   4.  Галерея — Lightbox
-   5.  Музыкальный плеер
-   6.  Плавный скролл к якорям
-   7.  Инициализация при загрузке
-   ============================================================ */
-
 'use strict';
 
-/* ─────────────────────────────────────────────────────────────
-   1. НАВИГАЦИЯ
-   ───────────────────────────────────────────────────────────── */
 const Nav = (function () {
 
   const nav       = document.getElementById('mainNav');
   const burger    = document.getElementById('navBurger');
-  const mobileMenu = document.getElementById('navMobile');   // div с id="navMobile" в base.html
+  const mobileMenu = document.getElementById('navMobile');
 
   let menuOpen = false;
 
-  /* При скролле — добавляем класс .scrolled (тёмный фон) */
   function onScroll() {
     if (!nav) return;
     if (window.scrollY > 60) {
@@ -36,7 +17,6 @@ const Nav = (function () {
     }
   }
 
-  /* Открыть / закрыть мобильное меню */
   function toggleMenu() {
     menuOpen = !menuOpen;
 
@@ -48,11 +28,9 @@ const Nav = (function () {
       mobileMenu.classList.toggle('open', menuOpen);
     }
 
-    /* Блокируем скролл страницы когда меню открыто */
     document.body.style.overflow = menuOpen ? 'hidden' : '';
   }
 
-  /* Закрывать меню при клике по ссылке */
   function bindMenuLinks() {
     if (!mobileMenu) return;
     mobileMenu.querySelectorAll('a').forEach(link => {
@@ -62,14 +40,13 @@ const Nav = (function () {
     });
   }
 
-  /* Закрывать меню при нажатии Escape */
   function onKeydown(e) {
     if (e.key === 'Escape' && menuOpen) toggleMenu();
   }
 
   function init() {
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll(); // вызвать сразу при загрузке
+    onScroll();
 
     if (burger) burger.addEventListener('click', toggleMenu);
     bindMenuLinks();
@@ -80,11 +57,6 @@ const Nav = (function () {
 
 })();
 
-
-/* ─────────────────────────────────────────────────────────────
-   2. REVEAL-АНИМАЦИИ ПРИ СКРОЛЛЕ
-   Элементы с классом .reveal появляются при попадании в экран
-   ───────────────────────────────────────────────────────────── */
 const Reveal = (function () {
 
   function init() {
@@ -95,7 +67,7 @@ const Reveal = (function () {
       (entries) => {
         entries.forEach((entry, i) => {
           if (entry.isIntersecting) {
-            /* Небольшая задержка для каскадного появления */
+
             setTimeout(() => {
               entry.target.classList.add('visible');
             }, i * 80);
@@ -116,140 +88,6 @@ const Reveal = (function () {
 
 })();
 
-
-
-/* ─────────────────────────────────────────────────────────────
-   4. LIGHTBOX — просмотр фотографий
-   Использует data-атрибуты на .gallery-item:
-     data-src   — URL изображения
-     data-title — заголовок
-     data-year  — год
-   ───────────────────────────────────────────────────────────── */
-const Lightbox = (function () {
-
-  let items   = [];   // массив всех фото [{src, title, year}]
-  let current = 0;    // текущий индекс
-  let keyBound = false;
-
-  /* Создаём разметку lightbox один раз */
-  function createDOM() {
-    if (document.getElementById('lightbox')) return;
-
-    const lb = document.createElement('div');
-    lb.id = 'lightbox';
-    lb.className = 'lightbox';
-    lb.innerHTML = `
-      <div class="lightbox__inner">
-        <button class="lightbox__close" id="lbClose" title="Закрыть">✕</button>
-        <button class="lightbox__prev"  id="lbPrev"  title="Назад">‹</button>
-        <img class="lightbox__img" id="lbImg" src="" alt="">
-        <button class="lightbox__next"  id="lbNext"  title="Вперёд">›</button>
-        <div class="lightbox__caption">
-          <h3 id="lbTitle"></h3>
-          <span id="lbYear"></span>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(lb);
-
-    /* Закрыть по кнопке и по клику на фон */
-    document.getElementById('lbClose').addEventListener('click', close);
-    lb.addEventListener('click', (e) => {
-      if (e.target === lb) close();
-    });
-
-    document.getElementById('lbPrev').addEventListener('click', prev);
-    document.getElementById('lbNext').addEventListener('click', next);
-  }
-
-  function open(index) {
-    current = index;
-    render();
-    document.getElementById('lightbox').classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function close() {
-    const lb = document.getElementById('lightbox');
-    if (lb) lb.classList.remove('open');
-    document.body.style.overflow = '';
-  }
-
-  function prev() {
-    current = (current - 1 + items.length) % items.length;
-    render();
-  }
-
-  function next() {
-    current = (current + 1) % items.length;
-    render();
-  }
-
-  function render() {
-    const item = items[current];
-    if (!item) return;
-
-    const img   = document.getElementById('lbImg');
-    const title = document.getElementById('lbTitle');
-    const year  = document.getElementById('lbYear');
-
-    /* Плавное появление нового изображения */
-    if (img) {
-      img.style.opacity = '0';
-      img.src = item.src;
-      img.alt = item.title || '';
-      img.onload = () => {
-        img.style.transition = 'opacity 0.3s ease';
-        img.style.opacity = '1';
-      };
-    }
-
-    if (title) title.textContent = item.title || '';
-    if (year)  year.textContent  = item.year  || '';
-  }
-
-  /* Keyboard navigation */
-  function onKeydown(e) {
-    const lb = document.getElementById('lightbox');
-    if (!lb || !lb.classList.contains('open')) return;
-
-    if (e.key === 'ArrowLeft')  prev();
-    if (e.key === 'ArrowRight') next();
-    if (e.key === 'Escape')     close();
-  }
-
-  function init() {
-    createDOM();
-    if (!keyBound) {
-      document.addEventListener('keydown', onKeydown);
-      keyBound = true;
-    }
-
-    /* Собираем фото-элементы галереи (не YouTube — у них свой lightbox в gallery.html) */
-    const galleryItems = document.querySelectorAll('.gallery-item:not(.gallery-item--video)');
-    if (!galleryItems.length) return;
-
-    items = Array.from(galleryItems).map(el => ({
-      src:   el.dataset.src   || el.querySelector('img')?.src || '',
-      title: el.dataset.title || '',
-      year:  el.dataset.year  || '',
-    }));
-
-    galleryItems.forEach((el, i) => {
-      el.addEventListener('click', () => open(i));
-      el.style.cursor = 'pointer';
-    });
-  }
-
-  return { init, open, close };
-
-})();
-
-
-
-/* ─────────────────────────────────────────────────────────────
-   7. МОБИЛЬНОЕ МЕНЮ (вызывается из onclick в base.html)
-   ───────────────────────────────────────────────────────────── */
 window.toggleNav = function () {
   const menu   = document.getElementById('navMobile');
   const burger = document.getElementById('navBurger');
@@ -261,12 +99,6 @@ window.toggleNav = function () {
   document.body.style.overflow = isOpen ? 'hidden' : '';
 };
 
-
-
-/* ─────────────────────────────────────────────────────────────
-   10. СЧЁТЧИКИ СТАТИСТИКИ
-   Элементы .stat__n[data-target="57"]
-   ───────────────────────────────────────────────────────────── */
 const Counters = (function () {
 
   function animateAll() {
@@ -278,7 +110,7 @@ const Counters = (function () {
       (function update() {
         const elapsed  = Date.now() - start;
         const progress = Math.min(elapsed / duration, 1);
-        /* easeOutCubic */
+
         const eased = 1 - Math.pow(1 - progress, 3);
         el.textContent = Math.round(target * eased);
         if (progress < 1) requestAnimationFrame(update);
@@ -306,11 +138,6 @@ const Counters = (function () {
 
 })();
 
-
-
-/* ─────────────────────────────────────────────────────────────
-   12. ПЛАВНЫЙ СКРОЛЛ К ЯКОРЯМ
-   ───────────────────────────────────────────────────────────── */
 function initSmoothScroll() {
   document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener('click', (e) => {
@@ -322,12 +149,6 @@ function initSmoothScroll() {
   });
 }
 
-
-
-/* ─────────────────────────────────────────────────────────────
-   SPA-НАВИГАЦИЯ — переходы без перезагрузки страницы
-   Аудио в base.html остаётся нетронутым при смене страниц.
-   ───────────────────────────────────────────────────────────── */
 const SpaNav = (function () {
 
   const SKIP_PREFIXES = ['/admin/', '/media/', '/static/'];
@@ -385,7 +206,6 @@ const SpaNav = (function () {
         const curMain = document.querySelector('main');
         if (newMain && curMain) curMain.innerHTML = newMain.innerHTML;
 
-        /* Заменяем inline-стили страницы ({% block extra_head %}) */
         document.querySelectorAll('head style').forEach(el => el.remove());
         doc.querySelectorAll('head style').forEach(style => {
           document.head.appendChild(style.cloneNode(true));
@@ -409,7 +229,7 @@ const SpaNav = (function () {
     history.replaceState({ href: location.href }, '', location.href);
 
     document.addEventListener('click', e => {
-      if (e.defaultPrevented) return;   // HTMX или другая библиотека уже обработала
+      if (e.defaultPrevented) return;
       if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       const a = e.target.closest('a[href]');
       if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
@@ -425,61 +245,16 @@ const SpaNav = (function () {
 
 })();
 
-
-/* ─────────────────────────────────────────────────────────────
-   ИНИЦИАЛИЗАЦИЯ — запускаем всё после загрузки DOM
-   ───────────────────────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', function () {
 
-  Nav.init();          // навигация
-  Reveal.init();       // анимации появления
-  Counters.init();     // счётчики статистики
-  initSmoothScroll();  // плавный скролл
-  SpaNav.init();       // SPA-навигация (музыка не прерывается)
+  Nav.init();
+  Reveal.init();
+  Counters.init();
+  initSmoothScroll();
+  SpaNav.init();
 
 });
 
-/* ВЕРТИКАЛЬНЫЙ ЗИГЗАГ TIMELINE — JS
-   Добавь в конец main.js
-   ИЛИ вставь в {% block extra_js %} в about.html
-*/
-
-function toggleVTL(id) {
-  const item = document.getElementById(id);
-  if (!item) return;
-
-  const isOpen = item.classList.contains('open');
-
-  // Закрываем все открытые
-  document.querySelectorAll('.vtl__item.open').forEach(el => {
-    el.classList.remove('open');
-    el.querySelector('.vtl__card')?.classList.remove('active');
-  });
-
-  // Открываем нажатый если не был открыт
-  if (!isOpen) {
-    item.classList.add('open');
-    item.querySelector('.vtl__card')?.classList.add('active');
-    // Плавная прокрутка
-    setTimeout(() => {
-      item.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 100);
-  }
-}
-
-// Закрыть по клику вне timeline
-document.addEventListener('click', function(e) {
-  if (!e.target.closest('.vtl__item')) {
-    document.querySelectorAll('.vtl__item.open').forEach(el => {
-      el.classList.remove('open');
-      el.querySelector('.vtl__card')?.classList.remove('active');
-    });
-  }
-});
-
-/* ─────────────────────────────────────────────────────────────
-   ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКОВ
-   ───────────────────────────────────────────────────────────── */
 window.switchLang = function switchLang(lang) {
   var path = window.location.pathname;
   var base = path.replace(/^\/(kk|en)(\/|$)/, '/');

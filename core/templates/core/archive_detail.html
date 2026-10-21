@@ -2,7 +2,7 @@
 {% load i18n static %}
 {% block title %}{{ page_title }}{% endblock %}
 {% block meta_description %}{{ doc.title }}{% if doc.year %} ({{ doc.year }}){% endif %} — {{ doc.description|striptags|truncatechars:130 }}{% endblock %}
-{% block og_description %}{{ doc.title }}{% if doc.year %} ({{ doc.year }}){% endif %} · {% trans "Статьи об ансамбле «Дос-Мұқасан»." %} {{ doc.description|striptags|truncatechars:100 }}{% endblock %}
+{% block og_description %}{{ doc.title }}{% if doc.year %} ({{ doc.year }}){% endif %} · {% trans "Электронный архив ансамбля «Дос-Мұқасан»." %} {{ doc.description|striptags|truncatechars:100 }}{% endblock %}
 {% block og_image %}{% if doc.preview_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ doc.preview_image.url }}">{% else %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/img/dos-m.jpg' %}">{% endif %}{% endblock %}
 {% block twitter_image %}{% if doc.preview_image %}<meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ doc.preview_image.url }}">{% else %}<meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/img/dos-m.jpg' %}">{% endif %}{% endblock %}
 {% block og_type %}article{% endblock %}
@@ -66,7 +66,6 @@
 
 .doc-hero__author { margin-top: 1.2rem; color: var(--text-muted); font-size: .9rem; }
 
-/* ХЛЕБНЫЕ КРОШКИ */
 .breadcrumb {
   display: flex; align-items: center; gap: 0.6rem;
   font-size: 0.8rem; color: var(--text-muted);
@@ -76,33 +75,30 @@
 .breadcrumb a:hover { color: var(--gold); }
 .breadcrumb__sep { color: var(--text-dim); }
 
-/* LAYOUT */
 .doc-layout {
   display: grid; grid-template-columns: 1fr 260px;
   gap: 3.6rem; align-items: start;
 }
 
-/* ── Планшет / мобильный (≤900px) ── */
 @media(max-width: 900px) {
   .doc-layout {
     grid-template-columns: 1fr;
     gap: 2rem;
   }
-  /* «О материале» идёт первым — выше основного контента */
+
   .doc-layout > aside {
     order: -1;
   }
   .doc-sidebar-block {
     padding: 0.9rem 1rem;
   }
-  /* Метаданные в 2 колонки на планшете */
+
   .doc-sidebar-block .doc-meta-row {
     display: grid;
     grid-template-columns: 70px 1fr;
   }
 }
 
-/* ── Мобильный (≤640px) ── */
 @media(max-width: 640px) {
   .doc-hero { padding: 5rem 0 2rem; }
   .doc-hero__title { font-size: clamp(1.4rem, 5vw, 2rem); }
@@ -117,7 +113,6 @@
 
 {% include "core/partials/article_body_styles.html" %}
 
-/* САЙДБАР */
 .doc-sidebar-block {
   background: rgba(255,255,255,0.03);
   border: 1px solid var(--border-light);
@@ -157,7 +152,6 @@
   transform: translateY(-2px); color: #000;
 }
 
-/* ПОХОЖИЕ */
 .related-section { margin-top: 4rem; }
 .related-grid {
   display: grid;
@@ -186,7 +180,6 @@
 }
 .related-card__source { font-size: 0.72rem; color: var(--text-dim); }
 
-/* LIGHTBOX */
 #docLb {
   display: none; position: fixed; inset: 0; z-index: 99999;
   background: rgba(0,0,0,0.96);
@@ -218,7 +211,7 @@
   <div class="container">
     <div class="doc-hero__badge">
       {% if doc.doc_type == 'newspaper' %}📰
-      {% elif doc.doc_type == 'book' %}📚{% elif doc.doc_type == 'certificate' %}🏅
+      {% elif doc.doc_type == 'certificate' %}🏅
       {% else %}📄{% endif %}
       {{ doc.get_doc_type_display }}
     </div>
@@ -231,7 +224,7 @@
   <div class="container">
 
     <div class="breadcrumb">
-      <a href="{% url 'core:archive' %}">{% trans "Статьи" %}</a>
+      <a href="{% url 'core:archive' %}">{% trans "Электронный архив" %}</a>
       {% if doc.year %}
       <span class="breadcrumb__sep">›</span>
       <a href="{% url 'core:archive' %}?selected_year={{ doc.year }}">{{ doc.year }}</a>
@@ -242,13 +235,11 @@
 
     <div class="doc-layout">
 
-      <!-- ОСНОВНОЙ КОНТЕНТ -->
       <div>
 
         {% include "core/partials/article_body.html" %}
       </div>
 
-      <!-- САЙДБАР -->
       <aside>
 
         <div class="doc-sidebar-block">
@@ -276,7 +267,6 @@
           {% endif %}
         </div>
 
-
         {% if doc.file %}
         <div class="doc-sidebar-block">
           <div class="doc-sidebar-title">{% trans "Файл" %}</div>
@@ -285,7 +275,6 @@
           </a>
         </div>
         {% endif %}
-
 
       </aside>
     </div>

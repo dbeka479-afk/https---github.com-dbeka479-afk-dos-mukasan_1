@@ -28,7 +28,7 @@
 
 {% block extra_head %}
 <style>
-/* HERO */
+
 .member-hero {
   position: relative; min-height: 70vh;
   display: flex; align-items: flex-end;
@@ -102,13 +102,11 @@
   font-size: 0.82rem; color: rgba(255,255,255,0.5);
 }
 
-/* LAYOUT */
 .member-layout {
   max-width: 760px;
   margin: 0 auto;
 }
 
-/* ── Мобильный (≤640px) ── */
 @media(max-width: 640px) {
   .member-hero { min-height: 52vh; }
   .member-bio__text p,
@@ -117,7 +115,6 @@
   .member-rich__paragraph { font-size: 0.92rem; line-height: 1.8; }
 }
 
-/* ── Маленький телефон (≤480px) ── */
 @media(max-width: 480px) {
   .member-hero { min-height: 46vh; }
   .member-hero__name { font-size: clamp(1.8rem, 8vw, 2.6rem) !important; }
@@ -127,7 +124,6 @@
   }
 }
 
-/* БИОГРАФИЯ */
 .member-bio__section {
   margin-bottom: 2.5rem;
 }
@@ -266,7 +262,6 @@
   }
 }
 
-/* ФОТО ГАЛЕРЕЯ */
 .member-gallery__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -293,7 +288,6 @@
   font-size: 0.7rem; color: var(--text-muted);
 }
 
-/* ДРУГИЕ УЧАСТНИКИ */
 .others-grid {
   display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
   margin-top: 1.5rem;
@@ -330,7 +324,6 @@
 }
 .other-card__role { font-size: 0.72rem; color: var(--text-muted); }
 
-/* LIGHTBOX */
 #memberLb {
   display: none; position: fixed; inset: 0; z-index: 99999;
   background: rgba(0,0,0,0.96);
@@ -354,7 +347,6 @@
 
 {% block content %}
 
-<!-- HERO -->
 <section class="member-hero">
   <div class="member-hero__bg">
     {% if member.photo_hero %}
@@ -383,12 +375,10 @@
   </div>
 </section>
 
-<!-- КОНТЕНТ -->
 <section class="section">
   <div class="container">
     <div class="member-layout">
 
-        <!-- Биография (единым текстом: кратко + полная + награды) -->
         {% if short_blocks or content_blocks or member.achievements %}
         <div class="member-bio__section">
           <div class="member-bio__text">
@@ -477,7 +467,6 @@
         </div>
         {% endif %}
 
-        <!-- Фото галерея -->
         {% if photos %}
         <div class="member-bio__section">
           <div class="member-bio__label">{% trans "Фотографии" %} ({{ photos|length }})</div>
@@ -501,7 +490,6 @@
   </div>
 </section>
 
-<!-- LIGHTBOX -->
 <div id="memberLb" onclick="closeMemberLb()">
   <button id="memberLbClose" onclick="closeMemberLb()">✕</button>
   <img id="memberLbImg" src="" alt="">
@@ -526,7 +514,6 @@ function closeMemberLb() {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMemberLb(); });
 
-// Умное позиционирование фото в галерее и карточках других участников
 document.querySelectorAll('.member-gallery__item img, .other-card__photo img').forEach(function(img) {
   function smartPos() {
     var w = img.naturalWidth, h = img.naturalHeight;

@@ -6,7 +6,7 @@
 
 {% block extra_head %}
 <style>
-/* ── LIGHTBOX ── */
+
 .lightbox {
   display: none; position: fixed; inset: 0; z-index: 2000;
   background: rgba(0,0,0,0.93);
@@ -45,7 +45,6 @@
   font-size: 0.82rem; text-align: center; max-width: 600px;
 }
 
-/* ── PLAY BUTTON ── */
 .gallery-item--video .gallery-item__play {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
@@ -71,7 +70,6 @@
   border-color: #fff;
 }
 
-/* ── VIDEO BADGE ── */
 .gallery-item__yt-badge {
   position: absolute; top: 8px; left: 8px; z-index: 3;
   background: rgba(180,10,10,0.88);
@@ -95,7 +93,6 @@
 <section class="section">
   <div class="container">
 
-    <!-- Фильтры -->
     <div class="filter-bar">
       <button class="filter-btn {% if active_category == 'all' %}active{% endif %}"
               data-category="all">{% trans "Все" %}</button>
@@ -107,7 +104,6 @@
               data-category="video">▶ {% trans "Видео" %}</button>
     </div>
 
-    <!-- Сетка -->
     {% if items %}
     <div class="gallery-grid">
       {% for item in items %}
@@ -156,22 +152,20 @@
   </div>
 </section>
 
-<!-- Lightbox -->
 <div class="lightbox" id="lightbox" onclick="if(event.target===this)closeLightbox()">
   <button class="lightbox__close" onclick="closeLightbox()">✕</button>
   <div class="lightbox__inner">
     <img class="lightbox__img" id="lbImg" src="" alt="" style="display:none">
 
-    <!-- YouTube: встроенный плеер -->
     <div id="lbYt" style="display:none;text-align:center">
-      <!-- iframe загружается сразу при открытии -->
+
       <iframe id="lbYtFrame" src="" frameborder="0"
               allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
               allowfullscreen
               style="width:min(88vw,900px);aspect-ratio:16/9;border-radius:8px;
                      box-shadow:0 20px 60px rgba(0,0,0,0.8);display:block">
       </iframe>
-      <!-- Запасная ссылка — если браузер заблокировал встраивание -->
+
       <div style="margin-top:0.75rem">
         <a id="lbYtLink" href="#" target="_blank" rel="noopener"
            style="color:rgba(255,255,255,0.45);font-size:0.78rem;text-decoration:none;
@@ -196,7 +190,7 @@
 
 {% block extra_js %}
 <script>
-/* ── Фильтр ── */
+
 document.querySelectorAll('.filter-btn').forEach(function(btn) {
   btn.addEventListener('click', function() {
     var cat = this.dataset.category;
@@ -211,11 +205,10 @@ document.querySelectorAll('.filter-btn').forEach(function(btn) {
   });
 });
 
-/* ── Lightbox ── */
 window.openLightbox = function(el) {
   var type  = el.dataset.type;
   var src   = el.dataset.src;
-  var embed = el.dataset.embed;   // embed_url из модели (youtube-nocookie.com/embed/ID)
+  var embed = el.dataset.embed;
   var cap   = el.dataset.title + (el.dataset.year ? ' · ' + el.dataset.year : '');
 
   var img   = document.getElementById('lbImg');
@@ -226,11 +219,10 @@ window.openLightbox = function(el) {
   ytDiv.style.display = 'none';
 
   if (type === 'youtube' && embed) {
-    // Извлекаем ID из embed_url (вида .../embed/VIDEO_ID)
+
     var videoId  = embed.split('/embed/').pop().split('?')[0];
     var watchUrl = 'https://www.youtube.com/watch?v=' + videoId;
 
-    // Загружаем iframe сразу с autoplay
     frame.src = embed + '?autoplay=1&rel=0&modestbranding=1';
     document.getElementById('lbYtLink').href = watchUrl;
     ytDiv.style.display = 'block';
@@ -243,7 +235,7 @@ window.openLightbox = function(el) {
   document.getElementById('lbCaption').textContent = cap;
   var lb = document.getElementById('lightbox');
   lb.classList.add('active');
-  lb.classList.remove('open');   // убираем класс от main.js если был добавлен ранее
+  lb.classList.remove('open');
   document.body.style.overflow = 'hidden';
 };
 
@@ -253,7 +245,7 @@ window.closeLightbox = function() {
   var frame = document.getElementById('lbYtFrame');
   if (lb)    { lb.classList.remove('active'); lb.classList.remove('open'); }
   if (ytDiv) ytDiv.style.display = 'none';
-  if (frame) frame.src = '';    // останавливаем видео
+  if (frame) frame.src = '';
   document.body.style.overflow = '';
 };
 

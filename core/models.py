@@ -3,7 +3,6 @@ from django.core.validators import FileExtensionValidator
 from django.utils.translation import gettext_lazy as _
 from .article_presentation import legacy_source_author, split_byline
 
-
 class EnsembleMember(models.Model):
     ROLE_CHOICES = [
         ('vocalist',    'Вокалист'),
@@ -15,40 +14,33 @@ class EnsembleMember(models.Model):
         ('other',       'Другое'),
     ]
 
-    # Основное
     name        = models.CharField("Полное имя", max_length=200)
     nickname    = models.CharField("Псевдоним / краткое имя", max_length=200, blank=True)
     role        = models.CharField("Роль / инструмент", max_length=200)
     role_type   = models.CharField("Тип роли", max_length=50, choices=ROLE_CHOICES, default='vocalist', blank=True)
 
-    # Фото
     photo       = models.ImageField("Главное фото (для карточки на странице участников)", upload_to='members/', blank=True)
     photo_hero  = models.ImageField("Фото для страницы участника (фон сверху)", upload_to='members/', blank=True)
 
-    # Даты
     birth_date  = models.DateField("Дата рождения", null=True, blank=True)
     death_date  = models.DateField("Дата смерти", null=True, blank=True,
                                     help_text="Оставьте пустым если жив")
     birth_place = models.CharField("Место рождения", max_length=300, blank=True)
 
-    # Годы в ансамбле
     years_in_ensemble = models.CharField(
         "Годы в ансамбле",
         max_length=100, blank=True,
         help_text="Например: 1967–1985"
     )
 
-    # Биография
     bio_short   = models.TextField("Краткая биография (для карточки)", blank=True,
                                     help_text="2-3 предложения для отображения в списке")
     bio_full    = models.TextField("Полная биография", blank=True,
                                     help_text="Подробная биография для отдельной страницы")
 
-    # Достижения и звания
     achievements = models.TextField("Награды и звания", blank=True,
                                      help_text="Каждое с новой строки")
 
-    # Выделение
     is_featured  = models.BooleanField("Ключевой участник (Досым Сулеев)", default=False)
     is_founding  = models.BooleanField("Основатель ансамбля", default=False)
     order        = models.IntegerField("Порядок отображения", default=0)
@@ -61,26 +53,7 @@ class EnsembleMember(models.Model):
     def __str__(self):
         return self.name
 
-    @property
-    def is_alive(self):
-        return self.death_date is None
-
-    @property
-    def age_or_years(self):
-        """Возраст или годы жизни"""
-        from datetime import date
-        if self.birth_date:
-            if self.death_date:
-                return f"{self.birth_date.year} — {self.death_date.year}"
-            else:
-                today = date.today()
-                age = today.year - self.birth_date.year
-                return f"{age} лет"
-        return ""
-
-
 class MemberPhoto(models.Model):
-    """Дополнительные фотографии участника"""
     member  = models.ForeignKey(
         EnsembleMember,
         on_delete=models.CASCADE,
@@ -99,7 +72,6 @@ class MemberPhoto(models.Model):
 
     def __str__(self):
         return f"{self.member.name} — фото"
-
 
 class Song(models.Model):
     title       = models.CharField("Название", max_length=300)
@@ -123,7 +95,6 @@ class Song(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.year})"
-
 
 class Photo(models.Model):
     CATEGORIES = [
@@ -161,11 +132,9 @@ class Photo(models.Model):
         from urllib.parse import urlparse, parse_qs
         import re
         url = self.video_url or ''
-        # youtu.be/ID, shorts/ID, live/ID, embed/ID
         m = re.search(r'(?:youtu\.be/|youtube\.com/(?:shorts/|live/|embed/))([a-zA-Z0-9_-]{11})', url)
         if m:
             return m.group(1)
-        # youtube.com/watch?v=ID (работает даже с &list=..., mobile m.youtube.com и т.д.)
         try:
             params = parse_qs(urlparse(url).query)
             vid = params.get('v', [None])[0]
@@ -191,20 +160,18 @@ class Photo(models.Model):
             return f'https://www.youtube-nocookie.com/embed/{vid}' if vid else ''
         return ''
 
-
 class ArchiveDocument(models.Model):
+    legacy_source_id = models.PositiveIntegerField("ID на старом сайте", null=True, blank=True, unique=True)
     TYPES = [
         ('article',     _('Статья')),
         ('newspaper',   _('Газетная статья')),
         ('certificate', _('Награды')),
-        ('book',        _('Книга')),
     ]
     title         = models.CharField("Заголовок", max_length=300)
     author        = models.CharField("Автор", max_length=300, blank=True,
                                     help_text="Имя автора. Если не указано, используется подпись из старого заголовка.")
     doc_type      = models.CharField("Тип", max_length=50, choices=TYPES, default='article')
 
-    # ← НОВОЕ: точная дата публикации
     pub_date      = models.DateField(
         "Точная дата публикации",
         null=True, blank=True,
@@ -231,7 +198,6 @@ class ArchiveDocument(models.Model):
         ordering            = ['-year', '-pub_date', '-created_at']
 
     def save(self, *args, **kwargs):
-        # Автоматически заполняем год из точной даты
         if self.pub_date and not self.year:
             self.year = self.pub_date.year
         super().save(*args, **kwargs)
@@ -255,9 +221,23 @@ class ArchiveDocument(models.Model):
         date_str = self.pub_date.strftime("%d.%m.%Y") if self.pub_date else str(self.year or '?')
         return f"{self.get_doc_type_display()}: {self.title} ({date_str})"
 
+class HistoryReference(models.Model):
+    chapter = models.CharField("Страница истории", max_length=60)
+    section = models.CharField("Подраздел", max_length=20, blank=True)
+    document = models.ForeignKey(ArchiveDocument, on_delete=models.CASCADE, related_name='history_references', verbose_name="Материал архива")
+    source_url = models.URLField("Исходная ссылка", blank=True)
+    order = models.PositiveIntegerField("Порядок", default=0)
+
+    class Meta:
+        verbose_name = "Источник раздела истории"
+        verbose_name_plural = "Источники разделов истории"
+        ordering = ['order', 'pk']
+        constraints = [models.UniqueConstraint(fields=['chapter', 'section', 'document'], name='unique_history_reference')]
+
+    def __str__(self):
+        return f'{self.chapter}: {self.document.display_title}'
 
 class ArchivePhoto(models.Model):
-    """Дополнительные фотографии внутри архивного документа"""
     document = models.ForeignKey(
         ArchiveDocument,
         on_delete=models.CASCADE,
@@ -275,9 +255,6 @@ class ArchivePhoto(models.Model):
 
     def __str__(self):
         return f"Фото к: {self.document.title}"
-
-
-
 
 class TimelineEvent(models.Model):
     year         = models.IntegerField("Год")

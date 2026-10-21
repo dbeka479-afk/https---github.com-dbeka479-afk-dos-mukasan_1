@@ -1,16 +1,20 @@
 import io
+import json
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import polib
 from django.conf import settings
 from django.core.management import call_command
-from django.test import SimpleTestCase, TestCase
+from django.core.management.base import CommandError
+from django.template import Context, Template
+from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils.translation import override
 
-from .models import ArchiveDocument, EnsembleMember
+from .models import ArchiveDocument, EnsembleMember, HistoryReference
 from .article_presentation import split_byline
 
 
@@ -54,9 +58,9 @@ class ArticleReaderTests(TestCase):
 
     def test_listing_only_shows_title_and_author_and_reader_loads_localized_body(self):
         for lang, heading, title, author, body in [
-            ('ru', 'Статьи', '«Во Франции»', 'Б.Джумадилов', self.doc.description_ru),
-            ('kk', 'Мақалалар', 'Францияда', 'Б. Жұмаділов', self.doc.description_kk),
-            ('en', 'Articles', 'In France', 'B. Dzhumadilov', self.doc.description_en),
+            ('ru', 'Электронный архив', '«Во Франции»', 'Б.Джумадилов', self.doc.description_ru),
+            ('kk', 'Электрондық мұрағат', 'Францияда', 'Б. Жұмаділов', self.doc.description_kk),
+            ('en', 'Electronic Archive', 'In France', 'B. Dzhumadilov', self.doc.description_en),
         ]:
             with self.subTest(lang=lang), override(lang):
                 listing = self.client.get(reverse('core:archive'))
@@ -109,31 +113,201 @@ class ArticleReaderTests(TestCase):
             self.assertEqual(self.doc.description_ru, 'Уникальный русский текст.')
 
 
-class ArchiveBookImportTests(TestCase):
-    def test_import_is_idempotent_and_preserves_editor_changes(self):
-        call_command('import_archive_books', stdout=io.StringIO())
-        self.assertEqual(ArchiveDocument.objects.filter(doc_type='book').count(), 2)
-        book = ArchiveDocument.objects.filter(doc_type='book').first()
-        ArchiveDocument.objects.filter(pk=book.pk).update(description_en='Editor revision')
-        call_command('import_archive_books', stdout=io.StringIO())
-        self.assertEqual(ArchiveDocument.objects.filter(doc_type='book').count(), 2)
-        book.refresh_from_db()
-        self.assertEqual(book.description_en, 'Editor revision')
+class ArchiveAuthorSearchTests(TestCase):
+    def setUp(self):
+        self.doc = ArchiveDocument.objects.create(
+            title_ru='Память о музыке', title_kk='Музыка туралы', title_en='Music memories',
+            author_ru='Б. Джумадилов', author_kk='Б. Жұмаділов', author_en='B. Dzhumadilov',
+            doc_type='newspaper', year=1985,
+        )
+        ArchiveDocument.objects.create(title_ru='Другой материал', year=1970)
 
-    def test_book_filter_and_download_links_work_in_every_language(self):
-        call_command('import_archive_books', stdout=io.StringIO())
-        ArchiveDocument.objects.create(title_ru='Other article', doc_type='article')
-        for lang, label in [('ru', 'Книга'), ('kk', 'Кітап'), ('en', 'Book')]:
+    def test_author_search_ignores_case_and_initial_spacing_in_all_languages(self):
+        for lang, queries in (
+            ('ru', ('джумадилов', 'ДЖУМАДИЛОВ', 'б.Джумадилов', 'Б. Джумадилов')),
+            ('kk', ('жұмаділов', 'ЖҰМАДІЛОВ', 'б.жұмаділов')),
+            ('en', ('dzhumadilov', 'B.DZHUMADILOV')),
+        ):
+            for query in queries:
+                with self.subTest(lang=lang, query=query), override(lang):
+                    response = self.client.get(reverse('core:archive'), {'q': query})
+                    self.assertEqual([doc.pk for doc in response.context['documents']], [self.doc.pk])
+
+    def test_search_finds_legacy_bylines_and_source_authors(self):
+        self.doc.author_ru = ''
+        self.doc.title_ru = 'Б.Джумадилов «Во Франции»'
+        self.doc.save()
+        source_doc = ArchiveDocument.objects.create(title_ru='Воспоминания', source_ru='Улукпан СЫДЫКОВ')
+        with override('ru'):
+            for query, expected in (('б. Джумадилов', self.doc.pk), ('Сыдыков', source_doc.pk)):
+                with self.subTest(query=query):
+                    response = self.client.get(reverse('core:archive'), {'q': query}, HTTP_HX_REQUEST='true')
+                    self.assertEqual([doc.pk for doc in response.context['documents']], [expected])
+
+    def test_author_search_uses_translations_and_preserves_filters(self):
+        ArchiveDocument.objects.create(title_ru='Ранний материал', author_ru='Б. Джумадилов', year=1970)
+        with override('en'):
+            response = self.client.get(reverse('core:archive'), {
+                'q': 'джумадилов', 'period': '1980-1989', 'type': 'newspaper', 'sort': 'old',
+            }, HTTP_HX_REQUEST='true')
+            self.assertEqual([doc.pk for doc in response.context['documents']], [self.doc.pk])
+            self.assertNotContains(response, '<html')
+
+    def test_autocomplete_finds_authors(self):
+        with override('ru'):
+            response = self.client.get(reverse('core:archive_autocomplete'), {'q': 'джумадилов'})
+            self.assertEqual([doc['id'] for doc in response.json()], [self.doc.pk])
+            self.assertEqual(self.client.get(reverse('core:archive_autocomplete'), {'q': ' '}).json(), [])
+
+    def test_search_only_checks_titles_and_authors_and_keeps_input_literal(self):
+        self.doc.description_ru = 'Редкий рассказ о гастролях'
+        self.doc.source_ru = 'Музыка (1985)'
+        self.doc.save()
+        with override('ru'):
+            for query in ('память', 'ПАМЯТЬ О МУЗЫКЕ'):
+                with self.subTest(query=query):
+                    response = self.client.get(reverse('core:archive'), {'q': query})
+                    self.assertEqual([doc.pk for doc in response.context['documents']], [self.doc.pk])
+            for query in ('.*', '[', 'несуществующий автор', 'РЕДКИЙ РАССКАЗ', 'музыка (1985)'):
+                with self.subTest(query=query):
+                    response = self.client.get(reverse('core:archive'), {'q': query})
+                    self.assertEqual(list(response.context['documents']), [])
+
+    def test_suleev_query_excludes_mentions_and_other_authors(self):
+        suleev = ArchiveDocument.objects.create(title_ru='Д.Сулеев «Все было здорово»', year=1973)
+        ArchiveDocument.objects.create(
+            title_ru='Интервью с Д.Сулеевым', author_ru='Л. Герций',
+            description_ru='Д.Сулеев вспоминает ансамбль.', source_ru='Беседа с Д.Сулеевым', year=2000,
+        )
+        with override('ru'):
+            for query in ('Д.Сулеев', 'д. сулеев', 'СУЛЕЕВ'):
+                with self.subTest(query=query):
+                    response = self.client.get(reverse('core:archive'), {'q': query})
+                    self.assertEqual([doc.pk for doc in response.context['documents']], [suleev.pk])
+                    autocomplete = self.client.get(reverse('core:archive_autocomplete'), {'q': query})
+                    self.assertEqual([doc['id'] for doc in autocomplete.json()], [suleev.pk])
+            filtered = self.client.get(reverse('core:archive'), {'q': 'Сулеев', 'selected_year': '2000'})
+            self.assertEqual(list(filtered.context['documents']), [])
+
+
+class HistoryReferenceTests(TestCase):
+    def test_inline_citations_share_numbers_with_sources_and_follow_reordering(self):
+        first = ArchiveDocument.objects.create(legacy_source_id=1414, title_ru='Первый источник')
+        second = ArchiveDocument.objects.create(legacy_source_id=1461, title_ru='Второй источник')
+        first_ref = HistoryReference.objects.create(chapter='history_prehistory', document=first, order=0)
+        HistoryReference.objects.create(chapter='history_prehistory', document=second, order=1)
+        template = Template('{% load history_sources %}{% history_cite 1461 %}{% history_sources %}')
+        for expected_number in (2, 1):
+            request = RequestFactory().get('/')
+            request.resolver_match = SimpleNamespace(url_name='history_prehistory')
+            with override('ru'), self.assertNumQueries(1):
+                html = template.render(Context({'request': request}))
+            self.assertIn(f'aria-label="Источник {expected_number}: Второй источник">{expected_number}</a>', html)
+            row = html.split(f'<li value="{expected_number}">', 1)[1].split('</li>', 1)[0]
+            self.assertIn(reverse('core:archive_detail', args=[second.pk]), row)
+            first_ref.order = 2
+            first_ref.save()
+
+    def test_translated_inline_citations_render_inside_paragraphs(self):
+        doc = ArchiveDocument.objects.create(
+            legacy_source_id=214, title_ru='Русский источник', title_kk='Қазақша дерек', title_en='English source',
+        )
+        HistoryReference.objects.create(chapter='history_birth', document=doc)
+        for lang, title in (('ru', 'Русский источник'), ('kk', 'Қазақша дерек'), ('en', 'English source')):
             with self.subTest(lang=lang), override(lang):
-                response = self.client.get(reverse('core:archive'), {'type': 'book'})
-                self.assertContains(response, label)
-                self.assertEqual(len(response.context['documents']), 2)
+                response = self.client.get(reverse('core:history_birth'))
+                html = response.content.decode()
+                article = html.split('<article class="hist-article">', 1)[1].split('</article>', 1)[0]
+                self.assertIn('<sup class="hist-citation">', article)
+                self.assertIn(f'title="{title}"', article)
+                self.assertIn(reverse('core:archive_detail', args=[doc.pk]), article)
+                self.assertNotIn('%(ref_', html)
+                self.assertNotIn('{{ ref_', html)
+
+    def test_citations_stay_within_section_and_escape_document_titles(self):
+        doc = ArchiveDocument.objects.create(legacy_source_id=823, title_ru='<script>alert("x")</script>')
+        HistoryReference.objects.create(chapter='history_anniversaries', section='10', document=doc)
+        request = RequestFactory().get('/')
+        request.resolver_match = SimpleNamespace(url_name='history_anniversaries')
+        context = Context({'request': request})
+        with override('ru'):
+            html = Template('{% load history_sources %}{% history_cite 823 section="10" %}').render(context)
+            self.assertIn('hist-citation', html)
+            self.assertIn('&lt;script&gt;', html)
+            self.assertNotIn('<script>', html)
+            missing = Template('{% load history_sources %}{% history_cite 823 999 section="20" %}').render(context)
+            self.assertEqual(missing, '')
+
+    def test_sources_link_to_local_archive_in_the_right_chapter_and_anniversary(self):
+        doc = ArchiveDocument.objects.create(title_ru='Нужный источник', title_kk='Қажетті дерек', title_en='Relevant source')
+        unrelated = ArchiveDocument.objects.create(title_ru='Чужой источник')
+        HistoryReference.objects.create(chapter='history_prehistory', document=doc)
+        HistoryReference.objects.create(chapter='history_birth', document=unrelated)
+        HistoryReference.objects.create(chapter='history_anniversaries', section='10', document=doc)
+        for lang in ('ru', 'kk', 'en'):
+            with self.subTest(lang=lang), override(lang):
+                response = self.client.get(reverse('core:history_prehistory'))
+                self.assertContains(response, reverse('core:archive_detail', args=[doc.pk]))
+                self.assertNotContains(response, reverse('core:archive_detail', args=[unrelated.pk]))
+                anniversary = self.client.get(reverse('core:history_anniversaries')).content.decode()
+                panel = anniversary.split('id="anniv-p-10"', 1)[1].split('id="anniv-p-20"', 1)[0]
+                self.assertIn(reverse('core:archive_detail', args=[doc.pk]), panel)
+
+    def test_import_preserves_existing_articles_and_is_repeatable(self):
+        existing = ArchiveDocument.objects.create(title_ru='Существующая статья', description_ru='Редакторский текст')
+        manifest = {
+            'documents': [
+                {'source_id': 101, 'match_title_ru': 'Существующая статья'},
+                {'source_id': 102, 'fields': {'title_ru': 'Новая статья', 'author_ru': 'М. Молдабеков'}},
+            ],
+            'references': [
+                {'chapter': 'history_birth', 'source_id': pid, 'source_url': f'http://dos-mukasan.kz/?p={pid}'}
+                for pid in (101, 102)
+            ],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'manifest.json'
+            path.write_text(json.dumps(manifest), encoding='utf-8')
+            call_command('import_history_sources', manifest=path, stdout=io.StringIO())
+            new = ArchiveDocument.objects.get(legacy_source_id=102)
+            new.description_ru = 'Дополнение редактора'
+            new.save()
+            call_command('import_history_sources', manifest=path, stdout=io.StringIO())
+        existing.refresh_from_db()
+        new.refresh_from_db()
+        self.assertEqual(ArchiveDocument.objects.count(), 2)
+        self.assertEqual(HistoryReference.objects.count(), 2)
+        self.assertEqual(existing.description_ru, 'Редакторский текст')
+        self.assertEqual(new.description_ru, 'Дополнение редактора')
+
+    def test_import_rolls_back_if_an_existing_source_cannot_be_resolved(self):
+        manifest = {'documents': [
+            {'source_id': 101, 'fields': {'title_ru': 'Новая статья'}},
+            {'source_id': 102, 'match_title_ru': 'Отсутствующая статья'},
+        ], 'references': []}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'manifest.json'
+            path.write_text(json.dumps(manifest), encoding='utf-8')
+            with self.assertRaises(CommandError):
+                call_command('import_history_sources', manifest=path, stdout=io.StringIO())
+        self.assertEqual(ArchiveDocument.objects.count(), 0)
+
+
+class ElectronicArchiveTests(TestCase):
+    def test_navigation_and_titles_use_electronic_archive_in_every_language(self):
+        ArchiveDocument.objects.create(title_ru='Материал', doc_type='article', year=1971)
+        for lang, label in [('ru', 'Электронный архив'), ('kk', 'Электрондық мұрағат'), ('en', 'Electronic Archive')]:
+            with self.subTest(lang=lang), override(lang):
+                response = self.client.get(reverse('core:archive'))
+                self.assertContains(response, f'<title>{label} · ')
+                self.assertContains(response, f'>{label}</a>', count=2)
                 self.assertNotContains(response, '%(period)s')
-                for book in ArchiveDocument.objects.filter(doc_type='book'):
-                    detail = self.client.get(reverse('core:archive_detail', args=[book.pk]))
-                    self.assertContains(detail, book.file.url)
-                    self.assertContains(detail, getattr(book, f'title_{lang}'))
-                    self.assertGreater(book.file.size, 1_000_000)
+
+    def test_book_type_is_no_longer_offered(self):
+        self.assertNotIn('book', dict(ArchiveDocument.TYPES))
+        with override('ru'):
+            response = self.client.get(reverse('core:archive'))
+            self.assertNotContains(response, 'value="book"')
 
 
 class MemberTranslationImportTests(TestCase):

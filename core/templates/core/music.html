@@ -7,7 +7,7 @@
 
 {% block extra_head %}
 <style>
-/* PAGE HERO */
+
 .music-hero {
   position: relative; padding: 8rem 0 4rem; text-align: center; overflow: hidden;
 }
@@ -32,7 +32,6 @@
   color: var(--text-muted);
 }
 
-/* TRACKS LIST */
 .tracks-list { display: flex; flex-direction: column; }
 .track-row {
   display: flex; align-items: center; gap: 1.2rem;
@@ -75,7 +74,6 @@
   font-size: 0.78rem; color: var(--text-dim); flex-shrink: 0;
 }
 
-/* ── ПРОГРЕСС-БАР СВЕРХУ ── */
 .bp-progress-top {
   width: 100%;
   height: 3px;
@@ -96,7 +94,6 @@
   pointer-events: none;
 }
 
-/* Ползунок-точка */
 .bp-progress-top__thumb {
   position: absolute;
   top: 50%; right: calc(100% - var(--pct, 0%));
@@ -111,7 +108,6 @@
 }
 .bp-progress-top:hover .bp-progress-top__thumb { opacity: 1; }
 
-/* ── ОСНОВНАЯ СТРОКА ── */
 .bp-row {
   display: flex;
   align-items: center;
@@ -120,7 +116,6 @@
   height: 64px;
 }
 
-/* ЛЕВАЯ ЧАСТЬ — обложка + инфо */
 .bp-left {
   display: flex;
   align-items: center;
@@ -153,7 +148,6 @@
   max-width: 200px;
 }
 
-/* ЦЕНТРАЛЬНАЯ ЧАСТЬ — управление */
 .bp-center {
   display: flex;
   align-items: center;
@@ -179,7 +173,6 @@
 }
 .bp-ctrl.active { color: var(--gold); }
 
-/* Кнопка PLAY — большая, жёлтая */
 .bp-ctrl--play {
   width: 40px; height: 40px;
   background: var(--gold);
@@ -193,14 +186,12 @@
   transform: scale(1.06);
 }
 
-/* Иконки SVG кнопок */
 .bp-ctrl svg {
   width: 18px; height: 18px;
   fill: currentColor;
 }
 .bp-ctrl--play svg { width: 16px; height: 16px; }
 
-/* ПРАВАЯ ЧАСТЬ — время + громкость */
 .bp-right {
   display: flex;
   align-items: center;
@@ -216,7 +207,6 @@
   text-align: right;
 }
 
-/* Громкость */
 .bp-vol-wrap {
   display: flex; align-items: center; gap: 0.5rem;
 }
@@ -259,7 +249,6 @@
   background: #fff; cursor: pointer;
 }
 
-/* Отступ снизу для контента чтобы плеер не перекрывал */
 body.player-open { padding-bottom: 72px; }
 
 @media (max-width: 768px) {
@@ -269,7 +258,7 @@ body.player-open { padding-bottom: 72px; }
   .bp-vol-slider { width: 60px; }
   .bp-center { gap: 0.1rem; }
 }
-/* Прогресс */
+
 .bp-progress {
   flex: 1; max-width: 300px;
   display: flex; flex-direction: column; gap: 0.3rem;
@@ -288,7 +277,6 @@ body.player-open { padding-bottom: 72px; }
   font-size: 0.68rem; color: var(--text-dim);
 }
 
-/* Громкость */
 .bp-volume {
   display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;
 }
@@ -302,7 +290,6 @@ body.player-open { padding-bottom: 72px; }
   border-radius: 50%; background: var(--gold);
 }
 
-/* Пусто */
 .music-empty {
   text-align: center; padding: 5rem 2rem; color: var(--text-muted);
 }
@@ -312,7 +299,6 @@ body.player-open { padding-bottom: 72px; }
 
 {% block content %}
 
-<!-- HERO -->
 <section class="music-hero">
   <div class="container">
     <span class="tag">{% trans "Аудиоархив" %}</span>
@@ -321,7 +307,6 @@ body.player-open { padding-bottom: 72px; }
   </div>
 </section>
 
-<!-- ТРЕКИ -->
 <section class="section">
   <div class="container">
     <div class="section-header" style="text-align:left;margin-bottom:2rem">
@@ -367,6 +352,5 @@ body.player-open { padding-bottom: 72px; }
     {% endif %}
   </div>
 </section>
-
 
 {% endblock %}

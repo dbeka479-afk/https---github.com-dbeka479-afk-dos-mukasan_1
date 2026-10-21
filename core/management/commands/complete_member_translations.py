@@ -1,4 +1,3 @@
-"""Fill known gaps while preserving translations already edited in the admin."""
 import json
 from pathlib import Path
 

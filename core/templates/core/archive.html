@@ -1,8 +1,8 @@
 {% extends 'core/base.html' %}
 {% load i18n static %}
 {% block title %}{{ page_title }}{% endblock %}
-{% block meta_description %}{% trans "Статьи об ансамбле «Дос-Мұқасан»: публикации, воспоминания и газетные материалы." %}{% endblock %}
-{% block og_description %}{% trans "Статьи об ансамбле «Дос-Мұқасан»: публикации, воспоминания и газетные материалы." %}{% endblock %}
+{% block meta_description %}{% trans "Электронный архив ансамбля «Дос-Мұқасан»: статьи, газетные публикации, воспоминания и награды." %}{% endblock %}
+{% block og_description %}{% trans "Электронный архив ансамбля «Дос-Мұқасан»: статьи, газетные публикации, воспоминания и награды." %}{% endblock %}
 {% block extra_head %}
 <style>
 {% include "core/partials/archive_styles.html" %}
@@ -18,7 +18,7 @@
       </div>
       <div class="arch-hero__copy">
         <span class="arch-hero__eyebrow">{% trans "Дос-Мукасан" %} <span aria-hidden="true"> / </span> 1967 — {% trans "настоящее время" %}</span>
-        <h1 id="articles-title" class="arch-hero__title">{% trans "Статьи" %}</h1>
+        <h1 id="articles-title" class="arch-hero__title">{% trans "Электронный архив" %}</h1>
         <p class="arch-hero__lead">{% trans "История ансамбля — в словах современников." %}</p>
       </div>
     </div>
@@ -28,7 +28,7 @@
     <div class="container">
       <form id="article-filters" class="arch-filter-panel" method="get" action="{% url 'core:archive' %}" aria-label="{% trans 'Фильтры материалов' %}">
         <div class="arch-field arch-field--search">
-          <label for="archiveSearch">{% trans "Поиск по статьям" %}</label>
+          <label for="archiveSearch">{% trans "Поиск по архиву" %}</label>
           <div class="arch-search-wrap">
             <input id="archiveSearch" type="search" name="q" value="{{ search_query }}" placeholder="{% trans 'Название или автор' %}" autocomplete="off">
             <button type="submit" class="arch-search-submit" aria-label="{% trans 'Найти' %}">

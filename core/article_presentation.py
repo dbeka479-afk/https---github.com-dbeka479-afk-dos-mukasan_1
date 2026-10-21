@@ -1,4 +1,3 @@
-"""Display legacy bibliographic titles without changing the stored articles."""
 import re
 
 UPPER = 'A-ZА-ЯЁӘҒҚҢӨҰҮҺІ'
@@ -11,7 +10,7 @@ BYLINE = re.compile(
     r'(?:\.\s+|\s+(?=[«“"]))(?P<title>.+)$'
 )
 PERSON_ONLY = re.compile(rf'{PERSON}\.?$')
-# These older records use a full name (or omit the initial's full stop).
+
 KNOWN_PREFIXES = (
     'Sulu Байдабеккызы', 'Sulu Байдабекқызы', 'Sulu Baidabekkyzy',
     'Э Тореханов', 'Е Төреханов', 'E Torekhanov',
@@ -25,7 +24,6 @@ LEGACY_BYLINES = {
 
 
 def split_byline(title):
-    """Only split recognizable bibliographic bylines, never names in quotations."""
     match = BYLINE.match(title)
     if match:
         return match['title'].strip(), match['author'].strip()

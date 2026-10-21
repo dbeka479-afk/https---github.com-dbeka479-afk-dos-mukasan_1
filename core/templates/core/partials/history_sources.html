@@ -1,0 +1,18 @@
+{% load i18n %}
+{% if references %}
+<aside class="hist-sources" aria-label="{% trans 'Материалы к разделу' %}">
+  <h2 class="hist-sources__title">{% trans "Материалы к разделу" %}</h2>
+  <ol class="hist-sources__list" role="list">
+    {% for reference in references %}
+    <li value="{{ reference.number }}">
+      <a class="hist-sources__link" href="{% url 'core:archive_detail' reference.document.pk %}">
+        <span class="hist-sources__number">{{ reference.number }}</span>
+        <span class="hist-sources__body">
+          {% if reference.document.display_author %}<span class="hist-sources__author">{{ reference.document.display_author }}</span> — {% endif %}<span class="hist-sources__name">{{ reference.document.display_title }}</span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</aside>
+{% endif %}

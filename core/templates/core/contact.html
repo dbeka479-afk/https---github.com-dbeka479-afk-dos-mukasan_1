@@ -7,7 +7,7 @@
 
 {% block extra_head %}
 <style>
-/* ── HERO ── */
+
 .contact-hero {
   position: relative;
   padding: 9rem 0 4rem;
@@ -39,7 +39,6 @@
   line-height: 1.8;
 }
 
-/* ── LAYOUT ── */
 .contact-grid {
   display: grid;
   grid-template-columns: 1fr 1.3fr;
@@ -50,7 +49,6 @@
   .contact-grid { grid-template-columns: 1fr; }
 }
 
-/* ── КАРТОЧКИ КОНТАКТОВ ── */
 .contact-info { display: flex; flex-direction: column; gap: 1.2rem; }
 
 .contact-card {
@@ -89,7 +87,6 @@
 }
 .contact-card__value a:hover { color: var(--gold); }
 
-/* ── КАРТА ── */
 .contact-map-wrap {
   margin-top: 1.2rem;
   border-radius: 16px;
@@ -113,7 +110,6 @@
 }
 .contact-map-placeholder span { font-size: 2rem; opacity: 0.3; }
 
-/* ── ФОРМА ── */
 .contact-form-wrap {
   background: rgba(255,255,255,0.025);
   border: 1px solid rgba(255,255,255,0.08);
@@ -168,7 +164,6 @@
 .cf-submit:hover { opacity: 0.9; transform: translateY(-1px); }
 .cf-submit:active { transform: translateY(0); }
 
-/* Сообщение об успехе */
 .contact-success {
   display: flex; flex-direction: column; align-items: center;
   justify-content: center; padding: 3rem 1rem; text-align: center; gap: 1rem;
@@ -196,7 +191,6 @@
   <div class="container">
     <div class="contact-grid">
 
-      <!-- Левая колонка: контакты + карта -->
       <div class="contact-info">
 
         <div class="contact-card">
@@ -243,7 +237,6 @@
           </div>
         </div>
 
-        <!-- Карта Алматы (OpenStreetMap — без ключа) -->
         <div class="contact-map-wrap">
           <iframe
             src="https://www.openstreetmap.org/export/embed.html?bbox=76.8,43.22,76.97,43.30&amp;layer=mapnik&amp;marker=43.259,76.935"
@@ -255,7 +248,6 @@
 
       </div>
 
-      <!-- Правая колонка: форма -->
       <div class="contact-form-wrap">
         {% if success %}
         <div class="contact-success">

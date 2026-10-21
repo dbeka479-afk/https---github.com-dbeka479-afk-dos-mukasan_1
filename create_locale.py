@@ -1,17 +1,9 @@
-"""
-Compiles locale .po and .mo files for KK and EN using polib.
-Adds missing starter messages without replacing existing translations.
-Russian is the default language (LANGUAGE_CODE='ru') — Django falls back
-to the msgid when no translation is found, so ru/.po stays empty.
-
-Run after editing translations: python create_locale.py
-"""
 import polib
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 
-# msgid = Russian string (shown as-is for 'ru' locale)
+
 TRANSLATIONS = {
     'kk': {
         'Автор идеи и контента': 'Идея мен мазмұн авторы',
@@ -19,12 +11,13 @@ TRANSLATIONS = {
         'Copyright © %(year)s Дос-Мұқасан. Все права защищены.': 'Copyright © %(year)s Дос-Мұқасан. Барлық құқықтар қорғалған.',
         'История ансамбля — в словах современников.': 'Ансамбль тарихы — замандастарының сөзімен.',
         'Нажмите на название, чтобы открыть материал.': 'Материалды ашу үшін атауын басыңыз.',
-        'Статьи': 'Мақалалар',
-        'Статьи · %(period)s': 'Мақалалар · %(period)s',
-        '%(title)s | Статьи Дос-Мукасан': '%(title)s | Дос-Мұқасан туралы мақалалар',
-        'Статьи об ансамбле «Дос-Мұқасан»: публикации, воспоминания и газетные материалы.': '«Дос-Мұқасан» ансамблі туралы мақалалар: жарияланымдар, естеліктер және газет материалдары.',
-        'Статьи об ансамбле «Дос-Мұқасан».': '«Дос-Мұқасан» ансамблі туралы мақалалар.',
-        'Поиск по статьям': 'Мақалаларды іздеу',
+        'Электронный архив': 'Электрондық мұрағат',
+        'Электронный архив · %(period)s': 'Электрондық мұрағат · %(period)s',
+        '%(title)s | Электронный архив Дос-Мукасан': '%(title)s | Дос-Мұқасан электрондық мұрағаты',
+        'Электронный архив ансамбля «Дос-Мұқасан»: статьи, газетные публикации, воспоминания и награды.': '«Дос-Мұқасан» ансамблінің электрондық мұрағаты: мақалалар, газет жарияланымдары, естеліктер және марапаттар.',
+        'Электронный архив ансамбля «Дос-Мұқасан».': '«Дос-Мұқасан» ансамблінің электрондық мұрағаты.',
+        'Материалы к разделу': 'Бөлімге қатысты материалдар',
+        'Источник %(number)s: %(title)s': '%(number)s-дереккөз: %(title)s',
         'Название или автор': 'Атауы немесе авторы',
         'Автор не указан': 'Авторы көрсетілмеген',
         'Отдельная страница': 'Жеке бет',
@@ -66,12 +59,13 @@ TRANSLATIONS = {
         'Copyright © %(year)s Дос-Мұқасан. Все права защищены.': 'Copyright © %(year)s Dos-Mukasan. All rights reserved.',
         'История ансамбля — в словах современников.': 'The ensemble’s story — in the words of its contemporaries.',
         'Нажмите на название, чтобы открыть материал.': 'Select a title to open the material.',
-        'Статьи': 'Articles',
-        'Статьи · %(period)s': 'Articles · %(period)s',
-        '%(title)s | Статьи Дос-Мукасан': '%(title)s | Dos-Mukasan Articles',
-        'Статьи об ансамбле «Дос-Мұқасан»: публикации, воспоминания и газетные материалы.': 'Articles about Dos-Mukasan: publications, memories and newspaper stories.',
-        'Статьи об ансамбле «Дос-Мұқасан».': 'Articles about Dos-Mukasan.',
-        'Поиск по статьям': 'Search articles',
+        'Электронный архив': 'Electronic Archive',
+        'Электронный архив · %(period)s': 'Electronic Archive · %(period)s',
+        '%(title)s | Электронный архив Дос-Мукасан': '%(title)s | Dos-Mukasan Electronic Archive',
+        'Электронный архив ансамбля «Дос-Мұқасан»: статьи, газетные публикации, воспоминания и награды.': 'The Dos-Mukasan electronic archive: articles, newspaper publications, memories and awards.',
+        'Электронный архив ансамбля «Дос-Мұқасан».': 'The Dos-Mukasan electronic archive.',
+        'Материалы к разделу': 'Related archive materials',
+        'Источник %(number)s: %(title)s': 'Source %(number)s: %(title)s',
         'Название или автор': 'Title or author',
         'Автор не указан': 'Author not specified',
         'Отдельная страница': 'Separate page',

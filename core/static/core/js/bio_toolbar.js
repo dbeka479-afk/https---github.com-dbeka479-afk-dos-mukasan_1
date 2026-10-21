@@ -50,7 +50,6 @@ django.jQuery(function ($) {
 
   init();
 
-  // Наблюдаем за появлением textarea (inline формы)
   if (typeof MutationObserver !== 'undefined') {
     var observer = new MutationObserver(function () {
       $('textarea[name="bio_full"], textarea[name="bio_short"]').each(function () {

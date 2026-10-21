@@ -6,26 +6,26 @@ from modeltranslation.admin import TranslationAdmin, TranslationTabularInline
 from unfold.admin import ModelAdmin as UnfoldModelAdmin, TabularInline as UnfoldTabularInline
 from auditlog.registry import auditlog
 from .models import (EnsembleMember, MemberPhoto, Song,
-                     Photo, ArchiveDocument, ArchivePhoto, TimelineEvent)
+                     Photo, ArchiveDocument, ArchivePhoto, TimelineEvent, HistoryReference)
 
-# ─── Регистрация в журнале действий ──────────────────────────
 auditlog.register(EnsembleMember)
 auditlog.register(Song)
 auditlog.register(Photo)
 auditlog.register(ArchiveDocument)
 auditlog.register(TimelineEvent)
 
+@admin.register(HistoryReference)
+class HistoryReferenceAdmin(UnfoldModelAdmin):
+    list_display = ('chapter', 'section', 'document', 'order')
+    list_filter = ('chapter', 'section')
+    search_fields = ('document__title', 'document__author')
+    autocomplete_fields = ('document',)
 
-# ─── Гибридные базовые классы (unfold + modeltranslation) ────
 class UnfoldTranslationAdmin(UnfoldModelAdmin, TranslationAdmin):
     pass
 
-
 class UnfoldTranslationTabularInline(UnfoldTabularInline, TranslationTabularInline):
     pass
-
-
-# ─── Inlines ─────────────────────────────────────────────────
 
 class MemberPhotoInline(UnfoldTranslationTabularInline):
     model   = MemberPhoto
@@ -44,7 +44,6 @@ class MemberPhotoInline(UnfoldTranslationTabularInline):
         return "—"
     preview.short_description = "Превью"
 
-
 class ArchivePhotoInline(UnfoldTranslationTabularInline):
     model   = ArchivePhoto
     extra   = 2
@@ -61,9 +60,6 @@ class ArchivePhotoInline(UnfoldTranslationTabularInline):
             )
         return "—"
     preview.short_description = "Превью"
-
-
-# ─── Admin-классы ─────────────────────────────────────────────
 
 @admin.register(EnsembleMember)
 class EnsembleMemberAdmin(UnfoldTranslationAdmin):
@@ -111,14 +107,12 @@ class EnsembleMemberAdmin(UnfoldTranslationAdmin):
         )
     thumb.short_description = ""
 
-
 @admin.register(Song)
 class SongAdmin(UnfoldTranslationAdmin):
     list_display  = ('title', 'author', 'year', 'is_featured', 'duration')
     list_editable = ('is_featured',)
     list_filter   = ('is_featured',)
     search_fields = ('title', 'author')
-
 
 @admin.register(Photo)
 class PhotoAdmin(UnfoldTranslationAdmin):
@@ -161,7 +155,6 @@ class PhotoAdmin(UnfoldTranslationAdmin):
             )
         return '—'
     thumb.short_description = ""
-
 
 @admin.register(ArchiveDocument)
 class ArchiveDocumentAdmin(UnfoldTranslationAdmin):
@@ -214,11 +207,9 @@ class ArchiveDocumentAdmin(UnfoldTranslationAdmin):
             obj.year = obj.pub_date.year
         super().save_model(request, obj, form, change)
 
-
 @admin.register(TimelineEvent)
 class TimelineEventAdmin(UnfoldTranslationAdmin):
     list_display  = ('year', 'title', 'is_milestone')
     list_editable = ('is_milestone',)
     ordering      = ('year',)
-
 

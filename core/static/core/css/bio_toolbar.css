@@ -41,7 +41,6 @@
   font-style: italic;
 }
 
-/* Поле textarea без верхнего скругления (под тулбаром) */
 textarea[name="bio_full"],
 textarea[name="bio_short"] {
   border-radius: 0 0 4px 4px !important;

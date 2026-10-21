@@ -206,7 +206,6 @@
     if (volPopover) volPopover.classList.remove('open');
   }
 
-  /* Global entry points — вызываются и из HTML onclick, и из addEventListener */
   window.playTrack = function (row) {
     collectTracks();
     var idx = row ? Number(row.dataset.index) : 0;
@@ -221,7 +220,6 @@
   window.gp_toggleLyrics = function () { toggleLyrics(); };
   window.gp_toggleVol    = function () { toggleVol(); };
 
-  /* Вызывается после SPA-навигации — обновляет список треков */
   window.gp_collectTracks = function () {
     collectTracks();
     if (currentIdx >= 0) updateActiveRows();
@@ -286,20 +284,14 @@
 
     if (!audio || !bar) return;
 
-    /* Клик вне попапа громкости — закрыть */
     document.addEventListener('click', function (e) {
       if (volWrap && !volWrap.contains(e.target)) closeVol();
     });
 
-    /* Кнопки управляются через onclick в HTML (window.gp_* функции).
-       Здесь только прогресс, громкость и события аудио. */
-
-    /* Progress bars */
     var progBar = document.getElementById('gpProgress');
     if (progBar) progBar.addEventListener('click', seekBar);
     if (fullProgress) fullProgress.addEventListener('click', seekBar);
 
-    /* Volume sliders */
     if (volSlider) volSlider.addEventListener('input', function () {
       if (audio) audio.volume = this.value / 100;
       if (fullVolSlider) fullVolSlider.value = this.value;
@@ -309,7 +301,6 @@
       if (volSlider) volSlider.value = this.value;
     });
 
-    /* ── Audio events ── */
     audio.addEventListener('timeupdate', updateProgress);
     audio.addEventListener('ended', nextTrack);
     audio.addEventListener('loadedmetadata', function () {
@@ -317,7 +308,6 @@
       if (fullTotal) fullTotal.textContent = fmt(audio.duration);
     });
 
-    /* ── Keyboard ── */
     document.addEventListener('keydown', function (e) {
       if (['INPUT', 'TEXTAREA'].includes((e.target || {}).tagName)) return;
       if (e.code === 'Space' && currentIdx >= 0) { e.preventDefault(); togglePlay(); }

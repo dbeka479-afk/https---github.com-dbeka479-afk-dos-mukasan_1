@@ -1,8 +1,0 @@
-{% load i18n %}
-<div class="hist-hero__chapters">
-  <a href="{% url 'core:history_recognition' %}" class="hist-hero__chapter{% if active == 'recognition' %} hist-hero__chapter--active{% endif %}">{% trans "Признание" %}</a>
-  <a href="{% url 'core:history_recognition_reviews' %}" class="hist-hero__chapter{% if active == 'reviews' %} hist-hero__chapter--active{% endif %}">{% trans "Смотры, конкурсы, фестивали" %}</a>
-  <a href="{% url 'core:history_recognition_concerts' %}" class="hist-hero__chapter{% if active == 'concerts' %} hist-hero__chapter--active{% endif %}">{% trans "Концерты" %}</a>
-  <a href="{% url 'core:history_recognition_lineup' %}" class="hist-hero__chapter{% if active == 'lineup' %} hist-hero__chapter--active{% endif %}">{% trans "Состав ансамбля" %}</a>
-  <a href="{% url 'core:history_recognition_repertoire' %}" class="hist-hero__chapter{% if active == 'repertoire' %} hist-hero__chapter--active{% endif %}">{% trans "Репертуар" %}</a>
-</div>

@@ -7,14 +7,13 @@ from django.conf.urls.i18n import i18n_patterns
 from django.contrib.sitemaps.views import sitemap
 from django.http import HttpResponse
 from core.sitemaps import sitemaps
-from two_factor.admin import AdminSiteOTPRequired, unpatch_admin
+from two_factor.admin import unpatch_admin
 from two_factor.urls import urlpatterns as tf_urlpatterns
 
 unpatch_admin()
 
 admin.site.site_header = "Дос-Мукасан — Управление"
 admin.site.site_title  = "Дос-Мукасан"
-
 
 def robots_txt(request):
     lines = [
@@ -25,8 +24,6 @@ def robots_txt(request):
     ]
     return HttpResponse("\n".join(lines), content_type="text/plain")
 
-
-# Не-языковые URL (sitemap, robots, 2FA)
 urlpatterns = [
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='sitemap'),
     path('robots.txt', robots_txt),
@@ -34,7 +31,6 @@ urlpatterns = [
     path('', include(tf_urlpatterns)),
 ]
 
-# Языковые URL: /about/ (ru), /kk/about/ (kk), /en/about/ (en)
 urlpatterns += i18n_patterns(
     path('mukasan-panel/', admin.site.urls),
     path('', include('core.urls')),
