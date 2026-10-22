@@ -36,41 +36,47 @@
             </button>
           </div>
         </div>
-        <div class="arch-filter-row">
-          <div class="arch-field">
-            <label for="articlePeriod">{% trans "Период" %}</label>
-            <select id="articlePeriod" name="period">
-              <option value="">{% trans "Все периоды" %}</option>
-              {% for value, label in periods %}<option value="{{ value }}" {% if active_period == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
-              {% if custom_period %}<option value="{{ active_period }}" selected>{{ period_title }}</option>{% endif %}
-            </select>
+        <button type="button" id="archiveFilterToggle" class="arch-filter-toggle" aria-controls="archiveFilterOptions" aria-expanded="true" hidden>
+          <span>{% trans "Фильтры" %}<span id="archiveFilterCount"></span></span>
+          <span class="arch-filter-toggle__icon" aria-hidden="true">−</span>
+        </button>
+        <div id="archiveFilterOptions" class="arch-filter-options">
+          <div class="arch-filter-row">
+            <div class="arch-field">
+              <label for="articlePeriod">{% trans "Период" %}</label>
+              <select id="articlePeriod" name="period">
+                <option value="">{% trans "Все периоды" %}</option>
+                {% for value, label in periods %}<option value="{{ value }}" {% if active_period == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                {% if custom_period %}<option value="{{ active_period }}" selected>{{ period_title }}</option>{% endif %}
+              </select>
+            </div>
+            <div class="arch-field">
+              <label for="articleYear">{% trans "Год" %}</label>
+              <select id="articleYear" name="selected_year">
+                <option value="">{% trans "Все годы" %}</option>
+                {% for y in all_years %}<option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="arch-field">
+              <label for="articleType">{% trans "Тип материала" %}</label>
+              <select id="articleType" name="type">
+                <option value="all">{% trans "Все материалы" %}</option>
+                {% for value, label in doc_types %}<option value="{{ value }}" {% if active_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="arch-field">
+              <label for="articleSort">{% trans "Сортировка" %}</label>
+              <select id="articleSort" name="sort">
+                <option value="new" {% if sort == 'new' %}selected{% endif %}>{% trans "Сначала новые" %}</option>
+                <option value="old" {% if sort == 'old' %}selected{% endif %}>{% trans "Сначала старые" %}</option>
+                <option value="title" {% if sort == 'title' %}selected{% endif %}>{% trans "По названию" %}</option>
+              </select>
+            </div>
           </div>
-          <div class="arch-field">
-            <label for="articleYear">{% trans "Год" %}</label>
-            <select id="articleYear" name="selected_year">
-              <option value="">{% trans "Все годы" %}</option>
-              {% for y in all_years %}<option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>{% endfor %}
-            </select>
+          <div class="arch-filter-footer">
+            <p>{% trans "Нажмите на название, чтобы открыть материал." %}</p>
+            <a href="{% url 'core:archive' %}" class="arch-reset" data-reset>{% trans "Сбросить" %} <span aria-hidden="true">↺</span></a>
           </div>
-          <div class="arch-field">
-            <label for="articleType">{% trans "Тип материала" %}</label>
-            <select id="articleType" name="type">
-              <option value="all">{% trans "Все материалы" %}</option>
-              {% for value, label in doc_types %}<option value="{{ value }}" {% if active_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
-            </select>
-          </div>
-          <div class="arch-field">
-            <label for="articleSort">{% trans "Сортировка" %}</label>
-            <select id="articleSort" name="sort">
-              <option value="new" {% if sort == 'new' %}selected{% endif %}>{% trans "Сначала новые" %}</option>
-              <option value="old" {% if sort == 'old' %}selected{% endif %}>{% trans "Сначала старые" %}</option>
-              <option value="title" {% if sort == 'title' %}selected{% endif %}>{% trans "По названию" %}</option>
-            </select>
-          </div>
-        </div>
-        <div class="arch-filter-footer">
-          <p>{% trans "Нажмите на название, чтобы открыть материал." %}</p>
-          <a href="{% url 'core:archive' %}" class="arch-reset" data-reset>{% trans "Сбросить" %} <span aria-hidden="true">↺</span></a>
         </div>
       </form>
       <div id="arch-results-container" aria-busy="false">{% include "core/partials/archive_results.html" %}</div>

@@ -4,11 +4,35 @@
   root.dataset.ready = 'true';
   const form = root.querySelector('#article-filters');
   const results = root.querySelector('#arch-results-container');
+  const filterToggle = root.querySelector('#archiveFilterToggle');
+  const filterCount = root.querySelector('#archiveFilterCount');
   let filterRequest;
   let searchTimer;
 
+  function updateFilterCount() {
+    const count = [form.elements.period.value, form.elements.selected_year.value,
+      form.elements.type.value !== 'all', form.elements.sort.value !== 'new'].filter(Boolean).length;
+    filterCount.textContent = count ? ` · ${count}` : '';
+    return count;
+  }
+
+  function setFiltersExpanded(expanded) {
+    root.dataset.filtersCollapsed = String(!expanded);
+    filterToggle.setAttribute('aria-expanded', String(expanded));
+    filterToggle.querySelector('.arch-filter-toggle__icon').textContent = expanded ? '−' : '+';
+  }
+
+  // Without JavaScript every filter remains available as a normal GET form.
+  // Desktop always displays the options; only the mobile layout can collapse them.
+  filterToggle.hidden = false;
+  setFiltersExpanded(updateFilterCount() > 0);
+  filterToggle.addEventListener('click', () => {
+    setFiltersExpanded(filterToggle.getAttribute('aria-expanded') !== 'true');
+  });
+
   async function filterArticles() {
     clearTimeout(searchTimer);
+    updateFilterCount();
     filterRequest?.abort();
     const request = new AbortController();
     filterRequest = request;

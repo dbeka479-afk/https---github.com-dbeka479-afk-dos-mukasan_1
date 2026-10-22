@@ -60,12 +60,11 @@ msgstr "Voice of an era. Soul of a people."
 msgid "1967 — настоящее время"
 msgstr "1967 — present"
 
-msgid ""
-"Цифровой музей-архив создан студентом университета в рамках конкурсного "
-"проекта. Будущий официальный сайт ансамбля."
-msgstr ""
-"This digital museum and archive was created by a university student for a "
-"competition project. The ensemble's future official website."
+msgid "Цифровой музей-архив создан студентами Satbayev University."
+msgstr "This digital museum and archive was created by students of Satbayev University."
+
+msgid "Фильтры"
+msgstr "Filters"
 
 msgid "© 2026 Дос-Мукасан · Цифровой музей-архив · Алматы, Казахстан"
 msgstr "© 2026 Dos-Mukasan · Digital museum-archive · Almaty, Kazakhstan"

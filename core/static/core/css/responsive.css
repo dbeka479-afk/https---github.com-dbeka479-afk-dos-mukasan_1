@@ -130,12 +130,30 @@ textarea:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 4
   .hist-hero__title { font-size: clamp(2rem, 8vw, 2.6rem); }
   .recognition-nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; margin-top: 1.25rem; text-align: left; }
   .recognition-nav a { justify-content: flex-start; padding: .65rem .85rem; }
-  .arch-filter-panel { padding: 1rem; }
+  .arch-hero { padding: calc(var(--nav-height) + 1.25rem) 0 .75rem; }
+  .arch-hero__photo, .arch-hero__eyebrow, .arch-hero__lead { display: none; }
+  .arch-hero__copy { padding: 0; }
+  .arch-hero__title { font-size: clamp(1.65rem, 7vw, 2.2rem); margin: 0; }
+  .arch-filter-panel { padding: .85rem; margin-bottom: 1.25rem; border-radius: 12px; }
+  .arch-field--search { margin-bottom: 0; }
+  .arch-field--search input { height: 48px; }
+  .arch-search-submit { top: 2px; right: 2px; height: 44px; width: 44px; }
+  .arch-filter-toggle:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; min-height: 44px; margin-top: .6rem; padding: .5rem .75rem; color: var(--gold-light); background: rgba(226,215,151,.06); border: 1px solid var(--border); border-radius: 8px; font-size: .9rem; cursor: pointer; text-align: left; }
+  .arch-filter-toggle__icon { font-size: 1.25rem; line-height: 1; }
+  .arch-filter-options { padding-top: 1rem; }
+  #articles-page[data-filters-collapsed="true"] .arch-filter-options { display: none; }
   .arch-filter-row { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .arch-field select { padding-inline: .75rem; }
-  .arch-grid { grid-template-columns: minmax(0, 1fr); }
-  .arch-hero__eyebrow { letter-spacing: .06em; }
-  .arch-hero__lead { font-size: 1.2rem; }
+  .arch-results-head { margin-bottom: .75rem; }
+  .arch-results-title { font-size: 1.5rem; }
+  .arch-grid { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+  .arch-card { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: .75rem; align-items: start; padding: .75rem; border-radius: 10px; }
+  .arch-card:hover { transform: none; box-shadow: none; }
+  .arch-card__preview { width: 56px; height: 72px; border: 0; border-radius: 4px; }
+  .arch-card__placeholder svg { width: 30px; height: 30px; }
+  .arch-card__body { padding: 0; gap: .3rem; }
+  .arch-card__title { font-family: var(--font-body); font-size: .95rem; font-weight: 600; line-height: 1.45; }
+  .arch-card__author { font-size: .8rem; margin: 0; padding: 0; }
   .arch-reset { min-height: 44px; display: inline-flex; align-items: center; }
 }
 
