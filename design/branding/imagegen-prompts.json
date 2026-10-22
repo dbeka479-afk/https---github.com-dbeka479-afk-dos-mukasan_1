@@ -1,0 +1,20 @@
+{
+  "tool": "Built-in image_gen.imagegen (imagegen skill)",
+  "reference": "User-attached black vinyl record and snowy mountains logo, with red Cyrillic DOS-MUKASAN lettering and founding date",
+  "transparent_background": true,
+  "assets": [
+    {
+      "output": "core/static/core/img/logo-vinyl-full.png",
+      "prompt": "Use case: background-extraction. Edit target: the last user-attached DOS-MUKASAN logo (black vinyl record, red center, snowy mountain silhouette, red Cyrillic name and small founding date). Prepare this exact supplied logo as a clean high-resolution transparent PNG for website brand asset. Preserve the original composition, black vinyl grooves, red record label with white center hole, white snowy peaks with black shadows, and bold condensed red Cyrillic lettering exactly \"ДОС-МУКАСАН\" with smaller black \"С 1967 ГОДА\". Change only the exterior white background to genuine transparency and clean the low-resolution edge artifacts. Keep all white areas belonging to the mountains and center hole opaque white. Single centered complete logo, square canvas, close framing with modest 5% margins, no mockup, no extra badge, no extra text, no redesign."
+    },
+    {
+      "output": "design/branding/favicon-vinyl-master.png",
+      "prompt": "Use case: precise-object-edit. Edit target: the last user-attached DOS-MUKASAN logo. Create its favicon / browser-tab version, preserving the identity of the supplied black vinyl record with red center label, tiny white center hole, and black-and-white snowy mountain range across the lower third. Remove ONLY the entire lettering and the bottom founding-date line. Enlarge and center the record-with-mountains symbol so it fills a square image with about 4% margins. Simplify very fine vinyl groove highlights and tiny peak details enough for recognition at 16 and 32 pixels. Preserve strong black disc silhouette, unmistakable red central circle, opaque white snowy mountain faces and black shadows. Genuine transparent exterior background, clean sharp antialiased edges, no text, no border, no mockup, no extra elements. Return one square production-ready icon."
+    }
+  ],
+  "browser_exports": {
+    "method": "Mechanical size/format export from the generated favicon master; Pillow LANCZOS for PNG; original composition and alpha preserved",
+    "png_sizes": [32, 180, 192],
+    "ico_sizes": [16, 32, 48]
+  }
+}
