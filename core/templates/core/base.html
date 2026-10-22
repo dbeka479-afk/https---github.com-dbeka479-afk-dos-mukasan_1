@@ -63,7 +63,7 @@
 
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
   {% block extra_head %}{% endblock %}
-  <link rel="stylesheet" id="responsiveStyles" href="{% static 'core/css/responsive.css' %}?v=1">
+  <link rel="stylesheet" id="responsiveStyles" href="{% static 'core/css/responsive.css' %}?v=2">
   <link rel="icon" type="image/svg+xml" href="{% static 'core/img/emblem.svg' %}">
   <meta name="theme-color" content="#721E1E">
 </head>
@@ -73,7 +73,6 @@
   <div class="nav__inner">
 
     <a href="{% url 'core:home' %}" class="nav__logo">
-      <img src="{% static 'core/img/emblem.svg' %}" alt="" width="60" height="60" class="brand-emblem">
       <span class="nav__brand-copy">
         <img src="{% static 'core/img/logo-wordmark.png' %}" alt="Дос-Мукасан" class="nav__logo-img">
         <span class="nav__logo-sub">1967 · {% trans "Алматы" %}</span>
@@ -278,7 +277,7 @@
 
   <div class="footer__inner">
     <div>
-      <div class="footer__logo"><img src="{% static 'core/img/emblem.svg' %}" alt="" width="76" height="76" class="brand-emblem"><img src="{% static 'core/img/logo-wordmark.png' %}" alt="Дос-Мукасан" class="footer__logo-img"></div>
+      <div class="footer__logo"><img src="{% static 'core/img/logo-wordmark.png' %}" alt="Дос-Мукасан" class="footer__logo-img"></div>
       <p class="footer__tagline">{% trans "Голос эпохи. Душа народа." %}</p>
       <p style="font-size:0.8rem;color:var(--text-dim);margin-top:0.12rem;line-height:1.4">{% trans "1967 — настоящее время" %}</p>
     </div>
