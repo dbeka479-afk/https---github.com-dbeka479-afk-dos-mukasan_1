@@ -1,4 +1,5 @@
 import io
+import importlib
 import json
 import tempfile
 from pathlib import Path
@@ -9,6 +10,8 @@ import polib
 from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from django.template import Context, Template
 from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.urls import reverse
@@ -111,6 +114,49 @@ class ArticleReaderTests(TestCase):
             self.doc.refresh_from_db()
             self.assertEqual(self.doc.title_ru, 'Б.Джумадилов «Во Франции»')
             self.assertEqual(self.doc.description_ru, 'Уникальный русский текст.')
+
+
+class ArchiveSourceCleanupTests(TestCase):
+    def test_migration_removes_old_site_from_readers_and_preserves_publications(self):
+        document = ArchiveDocument.objects.create(
+            title_ru='Заголовок', author_ru='Д. Сулеев',
+            description_ru='Полный текст статьи.\n\n[ссылка:http://dos-mukasan.kz/?p=214]',
+            description_kk='Мақала мәтіні.\n\n[ссылка:https://www.dos-mukasan.kz/?p=214]',
+            description_en='Complete article.\r\n\r\n[ссылка:http://dos-mukasan.kz/?p=214]\r\n',
+            source_ru='Архив dos-mukasan.kz', source_kk='dos-mukasan.kz мұрағаты',
+            source_en='dos-mukasan.kz archive',
+        )
+        newspaper = ArchiveDocument.objects.create(
+            title_ru='Газетная статья', author_ru='Другой автор', year=1985,
+            source_ru='Казахстанская правда',
+            description_ru='Текст с источником.\n\n[ссылка:https://example.org/article]',
+        )
+        migration = importlib.import_module('core.migrations.0019_remove_old_site_mentions')
+        apps = MigrationExecutor(connection).loader.project_state(('core', '0018_history_references')).apps
+        for _ in range(2):
+            migration.clean_archive(apps, SimpleNamespace(connection=connection))
+        historical = apps.get_model('core', 'ArchiveDocument').objects.get(pk=document.pk)
+        for field in migration.FIELDS:
+            self.assertNotIn('dos-mukasan.kz', getattr(historical, field) or '')
+        self.assertEqual(historical.author_ru, 'Д. Сулеев')
+        for lang, body in [('ru', 'Полный текст статьи.'), ('kk', 'Мақала мәтіні.'), ('en', 'Complete article.')]:
+            with self.subTest(lang=lang), override(lang):
+                for params in ({}, {'reader': '1'}):
+                    response = self.client.get(reverse('core:archive_detail', args=[document.pk]), params)
+                    self.assertContains(response, body)
+                    self.assertNotContains(response, 'dos-mukasan.kz')
+        newspaper.refresh_from_db()
+        self.assertEqual(newspaper.source_ru, 'Казахстанская правда')
+        self.assertEqual(newspaper.author_ru, 'Другой автор')
+        self.assertEqual(newspaper.year, 1985)
+        self.assertEqual(newspaper.description_ru, 'Текст с источником.\n\n[ссылка:https://example.org/article]')
+
+    def test_bibliographic_line_keeps_author_title_and_year(self):
+        migration = importlib.import_module('core.migrations.0019_remove_old_site_mentions')
+        self.assertEqual(
+            migration.remove_old_site_mentions('A. Alishbaeva. Seven Young Men and One Young Woman // Архив dos-mukasan.kz. 2010'),
+            'A. Alishbaeva. Seven Young Men and One Young Woman. 2010',
+        )
 
 
 class ArchiveAuthorSearchTests(TestCase):
