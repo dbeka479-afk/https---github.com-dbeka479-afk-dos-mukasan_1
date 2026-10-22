@@ -205,6 +205,7 @@
           {% else %}
             <img src="{% static 'core/img/anonymous-avatar.jpg' %}" alt="{{ m.name }}" loading="lazy">
           {% endif %}
+        </div>
           <div class="member-big-card__badges">
             {% if m.is_featured %}
             <span class="member-big-card__badge member-big-card__badge--gold">★ {% trans "Ключевая фигура" %}</span>
@@ -218,7 +219,6 @@
             <div class="member-big-card__role">{{ m.role }}</div>
             <div class="member-big-card__link">{% trans "Читать биографию →" %}</div>
           </div>
-        </div>
       </a>
       {% endfor %}
     </div>

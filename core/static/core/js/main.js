@@ -22,6 +22,7 @@ const Nav = (function () {
 
     if (burger) {
       burger.classList.toggle('open', menuOpen);
+      burger.setAttribute('aria-expanded', String(menuOpen));
     }
 
     if (mobileMenu) {
@@ -51,9 +52,12 @@ const Nav = (function () {
     if (burger) burger.addEventListener('click', toggleMenu);
     bindMenuLinks();
     document.addEventListener('keydown', onKeydown);
+    window.matchMedia('(min-width: 1366px)').addEventListener('change', function(e) {
+      if (e.matches && menuOpen) toggleMenu();
+    });
   }
 
-  return { init };
+  return { init, toggleMenu };
 
 })();
 
@@ -76,8 +80,9 @@ const Reveal = (function () {
         });
       },
       {
-        threshold: 0.12,
-        rootMargin: '0px 0px -40px 0px',
+        // Long member lists can be taller than ten phone screens.
+        threshold: 0,
+        rootMargin: '0px 0px -20px 0px',
       }
     );
 
@@ -88,16 +93,7 @@ const Reveal = (function () {
 
 })();
 
-window.toggleNav = function () {
-  const menu   = document.getElementById('navMobile');
-  const burger = document.getElementById('navBurger');
-
-  if (!menu) return;
-
-  const isOpen = menu.classList.toggle('open');
-  if (burger) burger.classList.toggle('open', isOpen);
-  document.body.style.overflow = isOpen ? 'hidden' : '';
-};
+window.toggleNav = Nav.toggleMenu;
 
 const Counters = (function () {
 
@@ -208,7 +204,7 @@ const SpaNav = (function () {
 
         document.querySelectorAll('head style').forEach(el => el.remove());
         doc.querySelectorAll('head style').forEach(style => {
-          document.head.appendChild(style.cloneNode(true));
+          document.head.insertBefore(style.cloneNode(true), document.getElementById('responsiveStyles'));
         });
 
         document.title = doc.title;
