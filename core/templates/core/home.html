@@ -12,7 +12,8 @@
   position: relative !important;
   width: 100% !important;
   height: 100vh !important;
-  min-height: 650px !important;
+  height: 100svh !important;
+  min-height: 480px !important;
   overflow: hidden !important;
 }
 #hero-bg {
@@ -25,8 +26,8 @@
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
-  object-position: center 10% !important;
-  filter: sepia(20%) brightness(0.65) !important;
+  object-position: 50% 0% !important;
+  filter: sepia(10%) brightness(0.85) !important;
   display: block !important;
 }
 #hero-dim {
@@ -158,19 +159,7 @@
     radial-gradient(circle at 88% 42%, rgba(255,238,150,0.55) 0 0.8px, transparent 2.2px) !important;
   animation: titleDustFloat 12s ease-in-out infinite !important;
 }
-#hero-sub {
-  font-family: 'Nunito Sans', sans-serif !important;
-  font-size: clamp(1.2rem, 2.2vw, 1.6rem) !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.3em !important;
-  text-transform: uppercase !important;
-  color: #E2D797 !important;
-  text-shadow: 0 2px 12px rgba(0,0,0,0.5) !important;
-  margin: 0 !important;
-}
-
 @media (min-width: 1440px) {
-  #hero { max-height: 920px !important; }
   #hero-content {
     padding: 0 0 clamp(3rem, 6vh, 6rem) clamp(4rem, 9vw, 11rem) !important;
   }
@@ -181,43 +170,53 @@
 }
 
 @media (max-width: 768px) {
-  #hero {
-    height: 65vh !important;
-    min-height: 440px !important;
-  }
   #hero-title {
     font-size: clamp(2.2rem, 9vw, 3.4rem) !important;
-    margin: 0 0 0.5rem 0 !important;
+    margin: 0 !important;
     line-height: 0.9 !important;
   }
-  #hero-sub {
-    font-size: 0.98rem !important;
-    letter-spacing: 0.18em !important;
-    margin: 0 !important;
-  }
-  #hero-bg img {
-    height: 100% !important;
-    object-fit: cover !important;
-    object-position: 42% 18% !important;
-  }
   #hero-content {
-    padding: 0 1.25rem 1.8rem !important;
+    padding: 0 1.25rem 2.4rem !important;
     width: min(92vw, 420px) !important;
   }
 }
 
 @media (max-width: 480px) {
-  #hero {
-    height: 60vh !important;
-    min-height: 360px !important;
-  }
   #hero-title {
     font-size: clamp(1.9rem, 10vw, 2.6rem) !important;
   }
-  #hero-bg img {
-    object-position: 40% 20% !important;
-  }
 }
+
+/* Narrow portrait screens see only part of the photo's width: keep the saxophonist and the guitarists behind him. */
+@media (max-aspect-ratio: 5/8) {
+  #hero-bg img { object-position: 68% 0% !important; }
+}
+/* Ultra-wide screens see a thin strip: lower it so the saxophonist's face is not cut off. */
+@media (min-aspect-ratio: 2/1) {
+  #hero-bg img { object-position: 50% 6% !important; }
+}
+
+/* Whole-photo mode requested by the client: the photo is never cropped, a blurred copy of it fills the rest of the screen.
+   Remove the hero--whole class from <section id="hero"> to return to the full-bleed crop above. */
+#hero.hero--whole { background: #050403 !important; isolation: isolate; }
+#hero.hero--whole::before {
+  content: '';
+  position: absolute;
+  inset: -60px;
+  z-index: -1;
+  background: url("{% static 'core/img/home-cover.jpg' %}") center / cover no-repeat;
+  filter: blur(32px) brightness(0.7);
+}
+#hero.hero--whole #hero-bg {
+  top: var(--nav-height, 88px) !important;
+  background: transparent !important;
+}
+#hero.hero--whole #hero-bg img {
+  object-fit: contain !important;
+  object-position: 50% 50% !important;
+  filter: none !important;
+}
+#hero.hero--whole #hero-dim { opacity: 0.5; }
 @keyframes heroTitleGlow {
   0%, 100% { filter: brightness(1); }
   50%      { filter: brightness(1.06); }
@@ -653,9 +652,9 @@
 
 {% block content %}
 
-<section id="hero">
+<section id="hero" class="hero--whole">
   <div id="hero-bg">
-    <img src="{% static 'core/img/home1.jpg' %}" alt="{% trans 'Дос-Мукасан' %}">
+    <img src="{% static 'core/img/home-cover.jpg' %}" alt="{% trans 'Дос-Мукасан' %}">
     <div id="hero-dim"></div>
   </div>
   <div id="hero-content">
@@ -665,7 +664,6 @@
       <span class="hero-title__dust hero-title__dust--two"></span>
       <span class="hero-title__dust hero-title__dust--three"></span>
     </h1>
-    <p  id="hero-sub">{% trans "ФЕНОМЕН ЛЕГЕНДАРНОГО АНСАМБЛЯ" %}</p>
   </div>
 </section>
 
@@ -756,7 +754,7 @@
     <div class="stats">
       <div class="stat"><div class="stat__n" data-target="57">0</div><div class="stat__l">{% trans "лет на сцене" %}</div></div>
       <div class="stat"><div class="stat__n" data-target="200">0</div><div class="stat__l">{% trans "записанных песен" %}</div></div>
-      <div class="stat"><div class="stat__n" data-target="6">0</div><div class="stat__l">{% trans "участников" %}</div></div>
+      <div class="stat"><div class="stat__n" data-target="4">0</div><div class="stat__l">{% trans "участников" %}</div></div>
       <div class="stat"><div class="stat__n" data-target="1967">0</div><div class="stat__l">{% trans "год основания" %}</div></div>
     </div>
   </div>
