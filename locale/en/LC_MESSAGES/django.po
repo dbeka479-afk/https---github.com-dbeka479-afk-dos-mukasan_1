@@ -61,7 +61,9 @@ msgid "1967 — настоящее время"
 msgstr "1967 — present"
 
 msgid "Цифровой музей-архив создан студентами Satbayev University."
-msgstr "This digital museum and archive was created by students of Satbayev University."
+msgstr ""
+"This digital museum and archive was created by students of Satbayev "
+"University."
 
 msgid "Фильтры"
 msgstr "Filters"
@@ -5164,3 +5166,29 @@ msgstr ""
 
 msgid "Сулеева Людмила Байдабековна"
 msgstr "Lyudmila Baidabekovna Suleeva"
+
+msgid "Эпоха 60-х годов прошлого столетия"
+msgstr "The Era of the 1960s"
+
+msgid "Ансамбль «автоматчиков» КазПТИ им. В. И. Ленина"
+msgstr ""
+"The Automation Students’ Ensemble at the V. I. Lenin Kazakh Polytechnic "
+"Institute"
+
+msgid "Стройотряд в Баянауле"
+msgstr "The Construction Brigade in Bayanaul"
+
+msgid "стр. 75, 77"
+msgstr "pp. 75, 77"
+
+msgid "С. Романовский"
+msgstr "S. Romanovsky"
+
+msgid "«Дос-Мукасан», увековеченный в бронзе"
+msgstr "Dos-Mukasan Immortalised in Bronze"
+
+msgid "Отрывок из книги"
+msgstr "Excerpt from the book"
+
+msgid "Страницы"
+msgstr "Pages"

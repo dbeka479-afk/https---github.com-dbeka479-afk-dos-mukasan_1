@@ -52,6 +52,12 @@ class Command(BaseCommand):
                 defaults={'source_url': entry['source_url'], 'order': order},
             )
             added_references += created
+            replaced_source_id = entry.get('replaces_source_id')
+            if replaced_source_id and replaced_source_id != entry['source_id']:
+                HistoryReference.objects.filter(
+                    chapter=entry['chapter'], section=entry.get('section', ''),
+                    document__legacy_source_id=replaced_source_id,
+                ).delete()
         self.stdout.write(self.style.SUCCESS(
             f'Added {added_documents} documents and {added_references} history references.'
         ))

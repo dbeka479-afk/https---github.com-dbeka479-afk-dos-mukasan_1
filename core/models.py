@@ -160,6 +160,21 @@ class Photo(models.Model):
             return f'https://www.youtube-nocookie.com/embed/{vid}' if vid else ''
         return ''
 
+class Book(models.Model):
+    title  = models.CharField("Название", max_length=300)
+    author = models.CharField("Автор", max_length=300, blank=True)
+    year   = models.IntegerField("Год издания", null=True, blank=True)
+    cover  = models.ImageField("Фото обложки", upload_to='books/', blank=True,
+                               help_text="Показывается над каждым отрывком из этой книги.")
+
+    class Meta:
+        verbose_name        = "Книга"
+        verbose_name_plural = "Книги"
+        ordering            = ['author', 'title']
+
+    def __str__(self):
+        return ' — '.join(filter(None, (self.author, self.title)))
+
 class ArchiveDocument(models.Model):
     legacy_source_id = models.PositiveIntegerField("ID на старом сайте", null=True, blank=True, unique=True)
     TYPES = [
@@ -190,6 +205,13 @@ class ArchiveDocument(models.Model):
         validators=[FileExtensionValidator(allowed_extensions=['pdf'])]
     )
     source        = models.CharField("Источник (издание)", max_length=200, blank=True)
+    book          = models.ForeignKey(
+        Book, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='excerpts', verbose_name="Книга",
+        help_text="Заполните, если материал — отрывок из книги."
+    )
+    pages         = models.CharField("Страницы", max_length=50, blank=True, default='', db_default='',
+                                     help_text="Например: 75–77")
     created_at    = models.DateTimeField("Дата добавления", auto_now_add=True)
 
     class Meta:

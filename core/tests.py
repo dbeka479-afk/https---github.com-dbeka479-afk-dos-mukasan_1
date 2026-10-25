@@ -1,6 +1,7 @@
 import io
 import importlib
 import json
+import re
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -17,7 +18,7 @@ from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils.translation import override
 
-from .models import ArchiveDocument, EnsembleMember, HistoryReference
+from .models import ArchiveDocument, Book, EnsembleMember, HistoryReference
 from .article_presentation import split_byline
 
 
@@ -337,6 +338,138 @@ class HistoryReferenceTests(TestCase):
             with self.assertRaises(CommandError):
                 call_command('import_history_sources', manifest=path, stdout=io.StringIO())
         self.assertEqual(ArchiveDocument.objects.count(), 0)
+
+
+class PrehistoryRevisionTests(TestCase):
+    def setUp(self):
+        self.originals = {}
+        for order, source_id in enumerate((1414, 1461, 907)):
+            doc = ArchiveDocument.objects.create(
+                legacy_source_id=source_id, title_ru=f'Источник {source_id}',
+                description_ru=f'Полный текст {source_id}',
+            )
+            self.originals[source_id] = doc
+            HistoryReference.objects.create(chapter='history_prehistory', document=doc, order=order)
+        HistoryReference.objects.create(chapter='history_choice', document=self.originals[907])
+        self.migration = importlib.import_module('core.migrations.0020_prehistory_excerpts')
+        self.apps = MigrationExecutor(connection).loader.project_state(('core', '0020_prehistory_excerpts')).apps
+        self.migration.restore_prehistory_excerpts(self.apps, SimpleNamespace(connection=connection))
+
+    def test_migration_keeps_full_articles_and_other_chapter_links(self):
+        self.migration.restore_prehistory_excerpts(self.apps, SimpleNamespace(connection=connection))
+        self.assertEqual(list(HistoryReference.objects.filter(chapter='history_prehistory').values_list(
+            'document__legacy_source_id', flat=True,
+        )), [1793, 1461, 1802])
+        self.assertEqual(HistoryReference.objects.get(chapter='history_choice').document_id, self.originals[907].pk)
+        for source_id, doc in self.originals.items():
+            doc.refresh_from_db()
+            self.assertEqual(doc.description_ru, f'Полный текст {source_id}')
+        meir = ArchiveDocument.objects.get(legacy_source_id=1793)
+        express = ArchiveDocument.objects.get(legacy_source_id=1802)
+        self.assertIn('это были Досым Сулеев и Мурат Кусаинов', meir.description_ru)
+        self.assertNotIn('Лидерские качества', meir.description_ru)
+        self.assertNotIn('Когда вы поняли', express.description_ru)
+        self.assertEqual(express.archive_photos.count(), 1)
+        with override('ru'):
+            response = self.client.get(reverse('core:archive_detail', args=[express.pk]))
+        self.assertContains(response, '/media/archive_photos/express-1995-06-30-masthead.jpg')
+        self.assertContains(response, '30 июня 1995 года')
+
+    def test_page_links_to_excerpts_and_bibliography_in_all_languages(self):
+        for lang in ('ru', 'kk', 'en'):
+            with self.subTest(lang=lang), override(lang):
+                response = self.client.get(reverse('core:history_prehistory'))
+                html = response.content.decode()
+                article = html.split('<article class="hist-article">', 1)[1].split('</article>', 1)[0]
+                self.assertEqual(re.findall(r'<sup class="hist-citation">.*?>(\d+)</a>', article), ['1', '2', '3', '4'])
+                for source_id in (1793, 1461, 1802):
+                    doc = ArchiveDocument.objects.get(legacy_source_id=source_id)
+                    self.assertIn(reverse('core:archive_detail', args=[doc.pk]), article)
+                self.assertIn('href="#prehistory-bronze-source"', article)
+                self.assertIn('<li value="4" id="prehistory-bronze-source">', html)
+                self.assertNotIn('1965–1967', html)
+        with override('ru'):
+            html = self.client.get(reverse('core:history_prehistory')).content.decode()
+        self.assertIn('<h2>Эпоха 60-х годов прошлого столетия</h2>', html)
+        self.assertIn('<h2>Ансамбль «автоматчиков» КазПТИ им. В. И. Ленина</h2>', html)
+        self.assertIn('<h2>Стройотряд в Баянауле</h2>', html)
+        self.assertIn('стр. 75, 77', html)
+        self.assertIn('ворвалась музыка ансамбля «Битлз»', html)
+        self.assertNotIn('<h2>Битлз', html)
+
+    def test_import_replaces_only_superseded_references_and_preserves_edits(self):
+        excerpt = ArchiveDocument.objects.get(legacy_source_id=1802)
+        excerpt.description_ru = 'Редакторская правка отрывка'
+        excerpt.save()
+        HistoryReference.objects.create(chapter='history_prehistory', document=self.originals[907], order=20)
+        manifest = {
+            'documents': self.migration.DOCUMENTS,
+            'references': [{
+                'chapter': 'history_prehistory', 'source_id': 1802,
+                'source_url': 'http://dos-mukasan.kz/?p=1802', 'replaces_source_id': 907,
+            }],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'manifest.json'
+            path.write_text(json.dumps(manifest), encoding='utf-8')
+            for _ in range(2):
+                call_command('import_history_sources', manifest=path, stdout=io.StringIO())
+        excerpt.refresh_from_db()
+        self.assertEqual(excerpt.description_ru, 'Редакторская правка отрывка')
+        self.assertFalse(HistoryReference.objects.filter(chapter='history_prehistory', document=self.originals[907]).exists())
+        self.assertTrue(HistoryReference.objects.filter(chapter='history_choice', document=self.originals[907]).exists())
+
+
+class BookExcerptTests(TestCase):
+    def test_migration_links_book_excerpts_with_pages(self):
+        migration = importlib.import_module('core.migrations.0021_book_excerpts')
+        epoch = ArchiveDocument.objects.create(
+            title_ru='Б. Джумадилов «Эпоха 60-х»', source_ru=migration.BOOK_SOURCE,
+            description_ru='Текст отрывка.\n\n[разделитель]\n\n«Эпоха 60-х», стр.75-77.',
+        )
+        berlin = ArchiveDocument.objects.create(
+            title_ru='Б.Джумадилов «В Берлине»', source_ru=migration.BOOK_SOURCE,
+            description_ru='Текст.\n\n«В Берлине», стр. 82-88,',
+        )
+        unpaged = ArchiveDocument.objects.create(
+            title_ru='Б. Джумадилов «Окунуться в мир искусства»', source_ru=migration.BOOK_SOURCE,
+            description_ru='Текст.\n\n«Окунуться в мир искусства»',
+        )
+        other = ArchiveDocument.objects.create(title_ru='Другая статья', source_ru='Время', description_ru='стр. 5')
+        apps = MigrationExecutor(connection).loader.project_state(('core', '0021_book_excerpts')).apps
+        for _ in range(2):
+            migration.link_dzhumadilov_excerpts(apps, SimpleNamespace(connection=connection))
+        book = Book.objects.get()
+        self.assertEqual((book.title_kk, book.author_en, book.year), ('Дос-Мұқасан: Жылдар мен жолдар', 'B. Dzhumadilov', 2008))
+        for doc, pages in ((epoch, '75–77'), (berlin, '82–88'), (unpaged, ''), (other, '')):
+            doc.refresh_from_db()
+            self.assertEqual(doc.pages, pages)
+        self.assertEqual(set(book.excerpts.all()), {epoch, berlin, unpaged})
+        self.assertIsNone(other.book)
+
+    def test_excerpt_shows_book_and_pages_above_text(self):
+        book = Book.objects.create(title_ru='Дос-Мукасан: Годы и дороги', title_en='Dos-Mukasan: Years and Roads',
+                                   author_ru='Б. Джумадилов', author_en='B. Dzhumadilov', year=2008)
+        doc = ArchiveDocument.objects.create(title_ru='Б. Джумадилов «Эпоха 60-х»', description_ru='Текст отрывка.',
+                                             book=book, pages='75–77')
+        with override('en'):
+            html = self.client.get(reverse('core:archive_detail', args=[doc.pk])).content.decode()
+        self.assertLess(html.index('class="doc-book"'), html.index('class="doc-content"'))
+        self.assertIn('Excerpt from the book', html)
+        self.assertIn('Dos-Mukasan: Years and Roads', html)
+        self.assertIn('B. Dzhumadilov, 2008', html)
+        self.assertIn('Pages: 75–77', html)
+        self.assertNotIn('class="doc-book__cover"', html)
+
+        book.cover.name = 'books/gody-i-dorogi.jpg'
+        book.save()
+        with override('ru'):
+            response = self.client.get(reverse('core:archive_detail', args=[doc.pk]))
+        self.assertContains(response, '<img src="/media/books/gody-i-dorogi.jpg"')
+        self.assertContains(response, 'Страницы: 75–77')
+
+        plain = ArchiveDocument.objects.create(title_ru='Газетная статья', description_ru='Текст.')
+        self.assertNotContains(self.client.get(reverse('core:archive_detail', args=[plain.pk])), 'class="doc-book"')
 
 
 class ElectronicArchiveTests(TestCase):

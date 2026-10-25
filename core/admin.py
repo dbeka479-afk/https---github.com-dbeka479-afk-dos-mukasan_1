@@ -6,11 +6,12 @@ from modeltranslation.admin import TranslationAdmin, TranslationTabularInline
 from unfold.admin import ModelAdmin as UnfoldModelAdmin, TabularInline as UnfoldTabularInline
 from auditlog.registry import auditlog
 from .models import (EnsembleMember, MemberPhoto, Song,
-                     Photo, ArchiveDocument, ArchivePhoto, TimelineEvent, HistoryReference)
+                     Photo, Book, ArchiveDocument, ArchivePhoto, TimelineEvent, HistoryReference)
 
 auditlog.register(EnsembleMember)
 auditlog.register(Song)
 auditlog.register(Photo)
+auditlog.register(Book)
 auditlog.register(ArchiveDocument)
 auditlog.register(TimelineEvent)
 
@@ -156,16 +157,39 @@ class PhotoAdmin(UnfoldTranslationAdmin):
         return '—'
     thumb.short_description = ""
 
+@admin.register(Book)
+class BookAdmin(UnfoldTranslationAdmin):
+    list_display  = ('thumb', 'title', 'author', 'year', 'excerpts_count')
+    search_fields = ('title', 'author')
+
+    def thumb(self, obj):
+        if obj.cover:
+            return format_html(
+                '<img src="{}" style="height:44px;width:44px;border-radius:6px;object-fit:cover">',
+                obj.cover.url
+            )
+        return '📖'
+    thumb.short_description = ""
+
+    def excerpts_count(self, obj):
+        return obj.excerpts.count()
+    excerpts_count.short_description = "Отрывков"
+
 @admin.register(ArchiveDocument)
 class ArchiveDocumentAdmin(UnfoldTranslationAdmin):
     list_display   = ('thumb', 'title', 'author', 'doc_type', 'year', 'source', 'photos_count')
-    list_filter    = ('doc_type', 'year')
+    list_filter    = ('doc_type', 'year', 'book')
     search_fields  = ('title', 'author', 'source')
     date_hierarchy = 'pub_date'
+    autocomplete_fields = ('book',)
 
     fieldsets = (
         ('Основная информация', {
             'fields': ('title', 'author', 'doc_type', 'source', 'pub_date', 'year')
+        }),
+        ('Книга', {
+            'fields': ('book', 'pages'),
+            'description': 'Для отрывков из книги: обложка книги показывается над текстом вместе со страницами.'
         }),
         ('Обложка', {
             'fields': ('preview_image',),

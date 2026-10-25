@@ -44,6 +44,12 @@ def history_idols(request):
 def history_prehistory(request):
     context = {
         'page_title': _('Предыстория ансамбля') + ' | ' + _('Дос-Мукасан'),
+        'history_citation_details': {1461: _('стр. 75, 77')},
+        'history_bibliography': [{
+            'anchor': 'prehistory-bronze-source',
+            'author': _('С. Романовский'),
+            'title': _('«Дос-Мукасан», увековеченный в бронзе'),
+        }],
     }
     return render(request, 'core/history_prehistory.html', context)
 
@@ -420,7 +426,7 @@ def render_description_with_photos(doc):
 
 
 def archive_detail(request, pk):
-    doc = get_object_or_404(ArchiveDocument, pk=pk)
+    doc = get_object_or_404(ArchiveDocument.objects.select_related('book'), pk=pk)
     related = ArchiveDocument.objects.filter(year=doc.year).exclude(pk=pk)[:4]
     content_blocks = render_description_with_photos(doc)
     photos_in_text = {b['url'] for b in content_blocks if b['type'] in ('photo', 'media_text')}

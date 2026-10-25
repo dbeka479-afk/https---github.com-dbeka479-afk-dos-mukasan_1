@@ -1,3 +1,31 @@
+.doc-book {
+  display: flex; align-items: center; gap: 1.3rem;
+  margin-bottom: 2rem; padding: 1.1rem 1.3rem;
+  border: 1px solid var(--border-light); border-radius: 14px;
+  background: rgba(255,255,255,0.03);
+}
+.doc-book__cover {
+  display: block; flex: none; width: 110px;
+  border-radius: 4px; overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  cursor: pointer;
+}
+.doc-book__cover img { width: 100%; height: auto; display: block; }
+.doc-book__info { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.doc-book__label {
+  font-size: 0.62rem; font-weight: 700; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--gold);
+}
+.doc-book__title {
+  font-family: 'Cormorant Garamond', serif; font-style: normal;
+  font-size: 1.35rem; line-height: 1.25; color: var(--text);
+}
+.doc-book__meta { font-size: 0.85rem; color: var(--text-muted); }
+.doc-book__pages { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+@media(max-width: 520px) {
+  .doc-book { flex-direction: column; align-items: flex-start; }
+}
+
 .doc-main-photo {
   width: 100%; border-radius: 14px; overflow: hidden;
   margin-bottom: 2rem; border: 1px solid var(--border-light);
