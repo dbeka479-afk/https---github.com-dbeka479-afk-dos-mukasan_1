@@ -151,6 +151,18 @@ const SpaNav = (function () {
   const SKIP_EXTS    = ['.pdf', '.mp3', '.zip', '.jpg', '.jpeg', '.png', '.gif', '.svg', '.webp'];
 
   let busy = false;
+  let saveTimer = null;
+
+  // Each history entry remembers its scroll position, so "Back" from an
+  // article opened via a footnote returns to the footnote, not the page top.
+  function saveScroll() {
+    clearTimeout(saveTimer);
+    history.replaceState(Object.assign({}, history.state, { scrollY: window.scrollY }), '', location.href);
+  }
+
+  function restoreScroll(y) {
+    window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+  }
 
   function shouldSkip(href) {
     if (!href) return true;
@@ -190,13 +202,15 @@ const SpaNav = (function () {
     if (typeof window.gp_collectTracks === 'function') window.gp_collectTracks();
   }
 
-  function navigate(href, push) {
+  function navigate(href, push, scrollY) {
     if (busy) return;
     busy = true;
+    clearTimeout(saveTimer);
 
     fetch(href, { headers: { 'X-SPA': '1' } })
       .then(r => { if (!r.ok) throw r; return r.text(); })
       .then(html => {
+        if (push !== false) saveScroll();
         const doc     = new DOMParser().parseFromString(html, 'text/html');
         const newMain = doc.querySelector('main');
         const curMain = document.querySelector('main');
@@ -212,7 +226,8 @@ const SpaNav = (function () {
 
         const pathname = new URL(href, location.href).pathname;
         updateActiveNav(pathname);
-        window.scrollTo(0, 0);
+        if (push === false) restoreScroll(scrollY || 0);
+        else window.scrollTo(0, 0);
 
         runPageScripts(doc);
         reinit();
@@ -222,7 +237,16 @@ const SpaNav = (function () {
   }
 
   function init() {
-    history.replaceState({ href: location.href }, '', location.href);
+    history.scrollRestoration = 'manual';
+    const savedY = history.state && history.state.scrollY;
+    history.replaceState(Object.assign({}, history.state, { href: location.href }), '', location.href);
+    if (savedY) restoreScroll(savedY);
+
+    window.addEventListener('scroll', () => {
+      if (busy) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveScroll, 200);
+    }, { passive: true });
 
     document.addEventListener('click', e => {
       if (e.defaultPrevented) return;
@@ -234,7 +258,7 @@ const SpaNav = (function () {
       navigate(a.getAttribute('href'));
     });
 
-    window.addEventListener('popstate', () => navigate(location.href, false));
+    window.addEventListener('popstate', e => navigate(location.href, false, e.state && e.state.scrollY));
   }
 
   return { init, navigate };
