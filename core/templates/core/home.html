@@ -264,15 +264,24 @@
 
 .vinyl-section-inner {
   display: grid;
-  grid-template-columns: 1fr 1.1fr;
+  grid-template-columns: 1.25fr 1fr;
   align-items: center;
   gap: 3rem;
-  max-width: 1060px;
+  max-width: 1140px;
   margin: 0 auto;
 }
 .vinyl-text .tag { display: inline-block; margin-bottom: 1rem; }
-.vinyl-text .section-title { text-align: left; margin-bottom: 1.4rem; }
-.vinyl-text p { color: var(--text-muted); line-height: 1.9; margin-bottom: 2rem; }
+.vinyl-text .section-title { text-align: left; margin-bottom: 1.4rem; font-size: clamp(1.7rem, 2.6vw, 2.3rem); line-height: 1.2; }
+.vinyl-text p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.8; margin-bottom: 1rem; }
+.vinyl-text .about-signature { margin: 1.8rem 0 2rem; text-align: left; line-height: 1.6; }
+.about-signature__name {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+}
 
 .vinyl-side {
   display: flex;
@@ -617,7 +626,7 @@
   .vinyl-text p { text-align: left; }
   .vinyl-text .section-title { text-align: center; }
   .vinyl-text .tag { display: block; text-align: center; }
-  .vinyl-side { justify-content: center; }
+  .vinyl-side { justify-content: center; padding-top: 3.5rem; }
   .vinyl-quote {
     border-left: 2px solid rgba(226,215,151,0.4);
     border-top: none;
@@ -667,55 +676,24 @@
   </div>
 </section>
 
-<div class="ticker-band" aria-hidden="true">
-  <div class="ticker-track">
-    <span class="ticker-item"><span class="tk-note">♪</span>Дударай</span>
-    <span class="ticker-item"><span class="tk-note">◆</span>Жайдарман</span>
-    <span class="ticker-item"><span class="tk-note">♫</span>Алия</span>
-    <span class="ticker-item"><span class="tk-note">◆</span>1967 · Алматы</span>
-    <span class="ticker-item"><span class="tk-note">♬</span>Сарыарқа</span>
-    <span class="ticker-item"><span class="tk-note">◆</span><strong>57 лет на сцене</strong></span>
-    <span class="ticker-item"><span class="tk-note">♩</span>Достық жыры</span>
-    <span class="ticker-item"><span class="tk-note">◆</span>Дос-Мукасан</span>
-    <span class="ticker-item"><span class="tk-note">♪</span>Казахская эстрада</span>
-    <span class="ticker-item"><span class="tk-note">◆</span>Голос эпохи</span>
-    <span class="ticker-item"><span class="tk-note">♫</span>Дударай</span>
-    <span class="ticker-item"><span class="tk-note">◆</span>Жайдарман</span>
-    <span class="ticker-item"><span class="tk-note">♬</span>Алия</span>
-    <span class="ticker-item"><span class="tk-note">◆</span>1967 · Алматы</span>
-    <span class="ticker-item"><span class="tk-note">♩</span>Сарыарқа</span>
-    <span class="ticker-item"><span class="tk-note">◆</span><strong>57 лет на сцене</strong></span>
-    <span class="ticker-item"><span class="tk-note">♪</span>Достық жыры</span>
-    <span class="ticker-item"><span class="tk-note">◆</span>Дос-Мукасан</span>
-    <span class="ticker-item"><span class="tk-note">♫</span>Казахская эстрада</span>
-    <span class="ticker-item"><span class="tk-note">◆</span>Голос эпохи</span>
-  </div>
-</div>
-
-<section class="section reveal">
+<section class="section reveal" id="about" aria-labelledby="about-title">
   <div class="container">
     <div class="vinyl-section-inner">
 
       <div class="vinyl-text">
-        <span class="tag">{% trans "Об ансамбле" %}</span>
-        <h2 class="section-title">{% trans "Больше полувека" %}<br><em>{% trans "музыкальной истории" %}</em></h2>
-        <p>
-          {% blocktrans %}В 1967 году на небосклоне казахстанской эстрады зажглась 
-          самая яркая звезда, которая уже много лет светит всем, кто любит музыку, 
-          дарит им счастье и любовь.{% endblocktrans %}
+        <span class="tag">{% trans "О проекте" %}</span>
+        <h2 id="about-title" class="section-title">{% trans "Добро пожаловать на официальный сайт ансамбля «Дос-Мукасан»!" %}</h2>
+        <p>{% trans "Этот проект создан для сохранения истории, творческого наследия ансамбля и памяти о людях, стоявших у его истоков." %}</p>
+        <p>{% trans "В основе сайта — бережно собранный уникальный архив публикаций об ансамбле. Газетные и журнальные статьи, интервью и другие материалы пошагово воссоздают документальную летопись «Дос-Мукасана»." %}</p>
+        <p>{% trans "Историческое повествование сопровождается ссылками на первоисточники. Это позволяет обратиться к оригинальным публикациям, познакомиться с подробностями и составить собственное представление о событиях." %}</p>
+        <p>{% trans "Сайт объединяет тех, кому дорога музыка «Дос-Мукасана», и тех, кто только открывает для себя ансамбль. Здесь прошлое обретает голоса и лица, а творческое наследие ансамбля становится ближе новым поколениям." %}</p>
+        <p class="about-signature">
+          {% trans "С уважением," %}<br>
+          {% trans "Автор и руководитель проекта," %}<br>
+          {% trans "профессор кафедры физики КазНТУ им. К. И. Сатпаева" %}
+          <span class="about-signature__name">{% trans "Сулеева Людмила Байдабековна" %}</span>
         </p>
-        <p>
-          {% blocktrans %}«Дос-Мукасан» для казахстанцев был чем-то вроде «Битлз» 
-          для всего мира. И это сравнение не случайно, ведь если говорить о той роли, 
-          которую досмукасановцы сыграли в казахской музыке и об уровне их популярности, 
-          они были подобны известным парням из Ливерпуля. «Дос-Мукасан» был первым 
-          в своем роде вокально-инструментальным ансамблем не только в Казахстане, 
-          но и во всей Средней Азии.{% endblocktrans %}
-        </p>
-        <blockquote class="vinyl-quote">
-          {% trans "«Дос-Мукасан» и его творчество будут жить вечно. По крайней мере, пока живо поколение, помнящее и ценящее их." %}
-        </blockquote>
-        <a href="{% url 'core:history_birth' %}" class="btn btn--outline">{% trans "Рождение и становление ансамбля →" %}</a>
+        <a href="{% url 'core:history_prehistory' %}" class="btn btn--outline">{% trans "Предыстория ансамбля" %} →</a>
       </div>
 
       <div class="vinyl-side">
@@ -740,22 +718,6 @@
         </div>
       </div>
 
-    </div>
-  </div>
-</section>
-
-<section class="section section--with-notes reveal">
-  <div class="notes-rain" aria-hidden="true">
-    <span>♪</span><span>♫</span><span>♬</span><span>♩</span>
-    <span>♪</span><span>♩</span><span>♫</span><span>♬</span>
-    <span>♩</span><span>♪</span><span>♬</span><span>♫</span>
-  </div>
-  <div class="container" style="position:relative;z-index:1">
-    <div class="stats">
-      <div class="stat"><div class="stat__n" data-target="57">0</div><div class="stat__l">{% trans "лет на сцене" %}</div></div>
-      <div class="stat"><div class="stat__n" data-target="200">0</div><div class="stat__l">{% trans "записанных песен" %}</div></div>
-      <div class="stat"><div class="stat__n" data-target="4">0</div><div class="stat__l">{% trans "участников" %}</div></div>
-      <div class="stat"><div class="stat__n" data-target="1967">0</div><div class="stat__l">{% trans "год основания" %}</div></div>
     </div>
   </div>
 </section>

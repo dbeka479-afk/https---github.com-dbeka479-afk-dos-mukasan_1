@@ -9,7 +9,7 @@ class StaticSitemap(Sitemap):
 
     def items(self):
         return ['core:home', 'core:history_idols', 'core:members',
-                'core:gallery', 'core:music', 'core:archive', 'core:project']
+                'core:gallery', 'core:music', 'core:archive']
 
     def location(self, item):
         return reverse(item)

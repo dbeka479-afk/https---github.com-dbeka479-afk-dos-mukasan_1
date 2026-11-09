@@ -117,10 +117,10 @@
         {% if request.resolver_match.url_name == 'music' %}class="active"{% endif %}>{% trans "Репертуар" %}</a></li>
 
       <li><a href="{% url 'core:gallery' %}"
-        {% if request.resolver_match.url_name == 'gallery' %}class="active"{% endif %}>{% trans "Фотоархив" %}</a></li>
+        {% if request.resolver_match.url_name == 'gallery' %}class="active"{% endif %}>{% trans "Галерея" %}</a></li>
 
       <li><a href="{% url 'core:archive' %}"
-        {% if request.resolver_match.url_name == 'archive' or request.resolver_match.url_name == 'archive_detail' %}class="active"{% endif %}>{% trans "Электронный архив" %}</a></li>
+        {% if request.resolver_match.url_name == 'archive' or request.resolver_match.url_name == 'archive_detail' %}class="active"{% endif %}>{% trans "Публикации" %}</a></li>
     </ul>
 
     <div class="lang-switch">
@@ -143,8 +143,8 @@
   <a href="{% url 'core:history_idols' %}">{% trans "Страницы истории" %}</a>
   <a href="{% url 'core:members' %}">{% trans "Состав" %}</a>
   <a href="{% url 'core:music' %}">{% trans "Репертуар" %}</a>
-  <a href="{% url 'core:gallery' %}">{% trans "Фотоархив" %}</a>
-  <a href="{% url 'core:archive' %}">{% trans "Электронный архив" %}</a>
+  <a href="{% url 'core:gallery' %}">{% trans "Галерея" %}</a>
+  <a href="{% url 'core:archive' %}">{% trans "Публикации" %}</a>
 
   <div class="lang-switch lang-switch--mobile">
     <button onclick="switchLang('ru')" class="lang-switch__btn {% if LANGUAGE_CODE == 'ru' %}lang-switch__btn--active{% endif %}">RU</button>
@@ -287,12 +287,12 @@
     <div>
       <h4 class="footer__col-title">{% trans "Навигация" %}</h4>
       <nav class="footer__nav">
-        <a href="{% url 'core:project' %}">{% trans "О проекте" %}</a>
+        <a href="{% url 'core:home' %}#about">{% trans "О проекте" %}</a>
         <a href="{% url 'core:contact' %}">{% trans "Контакты" %}</a>
       </nav>
     </div>
     <div>
-      <h4 class="footer__col-title"><a href="{% url 'core:project' %}">{% trans "О проекте" %}</a></h4>
+      <h4 class="footer__col-title"><a href="{% url 'core:home' %}#about">{% trans "О проекте" %}</a></h4>
       <p class="footer__info">{% trans "Цифровой музей-архив создан студентами Satbayev University." %}</p>
     </div>
   </div>

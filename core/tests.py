@@ -62,9 +62,9 @@ class ArticleReaderTests(TestCase):
 
     def test_listing_only_shows_title_and_author_and_reader_loads_localized_body(self):
         for lang, heading, title, author, body in [
-            ('ru', 'Электронный архив', '«Во Франции»', 'Б.Джумадилов', self.doc.description_ru),
-            ('kk', 'Электрондық мұрағат', 'Францияда', 'Б. Жұмаділов', self.doc.description_kk),
-            ('en', 'Electronic Archive', 'In France', 'B. Dzhumadilov', self.doc.description_en),
+            ('ru', 'Публикации', '«Во Франции»', 'Б.Джумадилов', self.doc.description_ru),
+            ('kk', 'Жарияланымдар', 'Францияда', 'Б. Жұмаділов', self.doc.description_kk),
+            ('en', 'Publications', 'In France', 'B. Dzhumadilov', self.doc.description_en),
         ]:
             with self.subTest(lang=lang), override(lang):
                 listing = self.client.get(reverse('core:archive'))
@@ -472,10 +472,10 @@ class BookExcerptTests(TestCase):
         self.assertNotContains(self.client.get(reverse('core:archive_detail', args=[plain.pk])), 'class="doc-book"')
 
 
-class ElectronicArchiveTests(TestCase):
-    def test_navigation_and_titles_use_electronic_archive_in_every_language(self):
+class PublicationsSectionTests(TestCase):
+    def test_navigation_and_titles_use_publications_in_every_language(self):
         ArchiveDocument.objects.create(title_ru='Материал', doc_type='article', year=1971)
-        for lang, label in [('ru', 'Электронный архив'), ('kk', 'Электрондық мұрағат'), ('en', 'Electronic Archive')]:
+        for lang, label in [('ru', 'Публикации'), ('kk', 'Жарияланымдар'), ('en', 'Publications')]:
             with self.subTest(lang=lang), override(lang):
                 response = self.client.get(reverse('core:archive'))
                 self.assertContains(response, f'<title>{label} · ')
@@ -547,3 +547,37 @@ class HistoryLanguageTests(TestCase):
                     create_locale.create_po(lang, create_locale.TRANSLATIONS[lang])
                 after = {entry.msgid: entry.msgstr for entry in polib.pofile(str(folder / 'django.po'))}
                 self.assertEqual(before, after)
+
+
+class HomePageTests(TestCase):
+    def test_home_shows_cover_project_text_beside_the_record_and_prehistory_button(self):
+        for lang, about, welcome, button in [
+            ('ru', 'О проекте', 'Добро пожаловать на официальный сайт ансамбля «Дос-Мукасан»!', 'Предыстория ансамбля'),
+            ('kk', 'Жоба туралы', '«Дос-Мұқасан» ансамблінің ресми сайтына қош келдіңіздер!', 'Ансамбльдің алғышарттары'),
+            ('en', 'About the project', 'Welcome to the official website of the Dos-Mukasan ensemble!', 'Before the ensemble'),
+        ]:
+            with self.subTest(lang=lang), override(lang):
+                html = self.client.get(reverse('core:home')).content.decode()
+                self.assertIn('core/img/home-cover.jpg', html)
+                self.assertIn(f'<span class="tag">{about}</span>', html)
+                self.assertIn(f'id="about-title" class="section-title">{welcome}</h2>', html)
+                self.assertIn(f'href="{reverse("core:history_prehistory")}" class="btn btn--outline">{button} ', html)
+                about_block = html[html.index('id="about"'):]
+                self.assertLess(about_block.index('class="vinyl-text"'), about_block.index('class="vinyl-player"'))
+                for removed in ('ticker-band', 'stat__n', 'notes-rain', 'Спустя годы, отмечая заслуги'):
+                    self.assertNotIn(removed, html)
+
+    def test_navigation_lists_the_six_sections_in_order(self):
+        html = self.client.get(reverse('core:home')).content.decode()
+        nav = html[html.index('<ul class="nav__links">'):html.index('</ul>', html.index('<ul class="nav__links">'))]
+        labels = re.findall(r'<li[^>]*>\s*<a [^>]*>\s*([^<]+?)\s*</a>', nav)
+        self.assertEqual(labels, ['Главная', 'Страницы истории', 'Состав', 'Репертуар', 'Галерея', 'Публикации'])
+
+    def test_history_landing_shares_the_updated_preface(self):
+        html = self.client.get(reverse('core:history_idols')).content.decode()
+        self.assertIn('в Павлодаре, в Атырау и в Алматы.', html)
+        self.assertNotIn('композиция в Павлодаре и Атырау', html)
+
+    def test_old_project_page_points_to_the_home_page_section(self):
+        response = self.client.get(reverse('core:project'))
+        self.assertRedirects(response, reverse('core:home') + '#about', fetch_redirect_response=False)

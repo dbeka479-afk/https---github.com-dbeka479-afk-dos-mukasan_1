@@ -224,7 +224,7 @@
   <div class="container">
 
     <div class="breadcrumb">
-      <a href="{% url 'core:archive' %}">{% trans "Электронный архив" %}</a>
+      <a href="{% url 'core:archive' %}">{% trans "Публикации" %}</a>
       {% if doc.year %}
       <span class="breadcrumb__sep">›</span>
       <a href="{% url 'core:archive' %}?selected_year={{ doc.year }}">{{ doc.year }}</a>

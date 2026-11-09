@@ -3,7 +3,8 @@ from html import escape as html_escape
 
 from django.http import JsonResponse
 from django.utils.translation import gettext as _
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_GET
 from django.views.decorators.vary import vary_on_headers
 from modeltranslation.utils import get_translation_fields
@@ -14,17 +15,14 @@ from .article_presentation import PERSON, legacy_source_author, split_byline
 
 def home(request):
     context = {
-        'featured_song': Song.objects.filter(is_featured=True).first(),
         'page_title': _('Дос-Мукасан — Легенда казахской музыки'),
     }
     return render(request, 'core/home.html', context)
 
 
 def project(request):
-    context = {
-        'page_title': _('О проекте') + ' | ' + _('Дос-Мукасан'),
-    }
-    return render(request, 'core/project.html', context)
+    # The project introduction now lives on the home page.
+    return redirect(reverse('core:home') + '#about')
 
 
 def history_birth(request):
@@ -290,7 +288,7 @@ def gallery(request):
         'items': items,
         'categories': Photo.CATEGORIES,
         'active_category': category,
-        'page_title': _('Фотоархив') + ' | ' + _('Дос-Мукасан'),
+        'page_title': _('Галерея') + ' | ' + _('Дос-Мукасан'),
     }
     return render(request, 'core/gallery.html', context)
 
@@ -414,7 +412,7 @@ def archive(request):
         'sort': sort,
         'period_title': period_title,
         'all_years': all_years,
-        'page_title': (_('Электронный архив · %(period)s') % {'period': period_title}) + ' | ' + _('Дос-Мукасан'),
+        'page_title': (_('Публикации · %(period)s') % {'period': period_title}) + ' | ' + _('Дос-Мукасан'),
     }
     if request.headers.get('HX-Request'):
         return render(request, 'core/partials/archive_results.html', context)
@@ -436,7 +434,7 @@ def archive_detail(request, pk):
         'related': related,
         'content_blocks': content_blocks,
         'remaining_photos': remaining_photos,
-        'page_title': _('%(title)s | Электронный архив Дос-Мукасан') % {'title': doc.display_title},
+        'page_title': _('%(title)s | Публикации · Дос-Мукасан') % {'title': doc.display_title},
     }
     if request.GET.get('reader') == '1':
         return render(request, 'core/partials/article_reader.html', context)
@@ -473,8 +471,8 @@ def dashboard_callback(request, context):
             {'title': 'Страницы истории', 'url': '/about/kumiry-molodezhi/'},
             {'title': 'Участники', 'url': '/members/'},
             {'title': 'Музыка',    'url': '/music/'},
-            {'title': 'Фотоархив', 'url': '/gallery/'},
-            {'title': 'Электронный архив', 'url': '/archive/'},
+            {'title': 'Галерея', 'url': '/gallery/'},
+            {'title': 'Публикации', 'url': '/archive/'},
             {'title': 'Контакты',  'url': '/contact/'},
         ],
     })

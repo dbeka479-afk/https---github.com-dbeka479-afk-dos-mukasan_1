@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
 {% load i18n static %}
-{% block title %}Фотоархив | Дос-Мукасан{% endblock %}
+{% block title %}{{ page_title }}{% endblock %}
 {% block meta_description %}Фотогалерея и видеоархив ансамбля «Дос-Мұқасан» — концерты, гастроли, исторические снимки и редкие архивные материалы.{% endblock %}
 {% block og_description %}Фотогалерея и видеоархив «Дос-Мұқасан»: концерты, гастроли, закулисные и архивные материалы с 1967 года.{% endblock %}
 
@@ -85,7 +85,7 @@
 <section class="page-hero">
   <div class="container">
     <span class="tag">{% trans "Архив" %}</span>
-    <h1 class="page-hero__title">{% trans "Фотоархив" %}</h1>
+    <h1 class="page-hero__title">{% trans "Галерея" %}</h1>
     <p class="page-hero__sub">{% trans "Архивные снимки, концерты, видео" %}</p>
   </div>
 </section>
