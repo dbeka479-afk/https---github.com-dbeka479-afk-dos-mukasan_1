@@ -2,6 +2,7 @@ from django.db import models
 from django.core.validators import FileExtensionValidator
 from django.utils.translation import gettext_lazy as _
 from .article_presentation import legacy_source_author, split_byline
+from .validators import AUDIO_MAX_MB, PDF_MAX_MB, FileContentValidator, MaxFileSizeValidator, image_size
 
 class EnsembleMember(models.Model):
     ROLE_CHOICES = [
@@ -19,8 +20,8 @@ class EnsembleMember(models.Model):
     role        = models.CharField("Роль / инструмент", max_length=200)
     role_type   = models.CharField("Тип роли", max_length=50, choices=ROLE_CHOICES, default='vocalist', blank=True)
 
-    photo       = models.ImageField("Главное фото (для карточки на странице участников)", upload_to='members/', blank=True)
-    photo_hero  = models.ImageField("Фото для страницы участника (фон сверху)", upload_to='members/', blank=True)
+    photo       = models.ImageField("Главное фото (для карточки на странице участников)", upload_to='members/', validators=[image_size], blank=True)
+    photo_hero  = models.ImageField("Фото для страницы участника (фон сверху)", upload_to='members/', validators=[image_size], blank=True)
 
     birth_date  = models.DateField("Дата рождения", null=True, blank=True)
     death_date  = models.DateField("Дата смерти", null=True, blank=True,
@@ -60,7 +61,7 @@ class MemberPhoto(models.Model):
         related_name='member_photos',
         verbose_name="Участник"
     )
-    image   = models.ImageField("Фото", upload_to='members/gallery/')
+    image   = models.ImageField("Фото", upload_to='members/gallery/', validators=[image_size])
     caption = models.CharField("Подпись", max_length=300, blank=True)
     year    = models.IntegerField("Год фото", null=True, blank=True)
     order   = models.IntegerField("Порядок", default=0)
@@ -81,9 +82,10 @@ class Song(models.Model):
     lyrics      = models.TextField("Текст песни", blank=True, help_text="Показывается слушателю в плеере по кнопке с текстом песни")
     audio_file  = models.FileField(
         "MP3 файл", upload_to='music/',
-        validators=[FileExtensionValidator(allowed_extensions=['mp3', 'ogg', 'wav', 'flac', 'm4a'])]
+        validators=[FileExtensionValidator(allowed_extensions=['mp3', 'ogg', 'wav', 'flac', 'm4a']),
+                    MaxFileSizeValidator(AUDIO_MAX_MB), FileContentValidator('audio')]
     )
-    cover_image = models.ImageField("Обложка", upload_to='covers/', blank=True)
+    cover_image = models.ImageField("Обложка", upload_to='covers/', validators=[image_size], blank=True)
     duration    = models.CharField("Длительность", max_length=20, blank=True)
     is_featured = models.BooleanField("На главной", default=False)
     order       = models.IntegerField("Порядок", default=0)
@@ -110,7 +112,7 @@ class Photo(models.Model):
     ]
     title       = models.CharField("Заголовок", max_length=300)
     media_type  = models.CharField("Тип", max_length=20, choices=MEDIA_TYPES, default='photo')
-    image       = models.ImageField("Фото (загрузить файл)", upload_to='photos/', blank=True)
+    image       = models.ImageField("Фото (загрузить файл)", upload_to='photos/', validators=[image_size], blank=True)
     image_url   = models.URLField("Ссылка на фото/видео (внешняя)", blank=True,
                                   help_text="Прямая ссылка на изображение или видео в интернете")
     video_url   = models.URLField("Ссылка на YouTube", blank=True,
@@ -164,7 +166,7 @@ class Book(models.Model):
     title  = models.CharField("Название", max_length=300)
     author = models.CharField("Автор", max_length=300, blank=True)
     year   = models.IntegerField("Год издания", null=True, blank=True)
-    cover  = models.ImageField("Фото обложки", upload_to='books/', blank=True,
+    cover  = models.ImageField("Фото обложки", upload_to='books/', validators=[image_size], blank=True,
                                help_text="Показывается над каждым отрывком из этой книги.")
 
     class Meta:
@@ -198,11 +200,12 @@ class ArchiveDocument(models.Model):
         help_text="Заполняется автоматически из даты. Или введите вручную если дата неизвестна."
     )
 
-    preview_image = models.ImageField("Обложка", upload_to='doc_previews/', blank=True)
+    preview_image = models.ImageField("Обложка", upload_to='doc_previews/', validators=[image_size], blank=True)
     description   = models.TextField("Текст / описание", blank=True)
     file          = models.FileField(
         "Файл (PDF)", upload_to='documents/', blank=True,
-        validators=[FileExtensionValidator(allowed_extensions=['pdf'])]
+        validators=[FileExtensionValidator(allowed_extensions=['pdf']),
+                    MaxFileSizeValidator(PDF_MAX_MB), FileContentValidator('pdf')]
     )
     source        = models.CharField("Источник (издание)", max_length=200, blank=True)
     book          = models.ForeignKey(
@@ -266,7 +269,7 @@ class ArchivePhoto(models.Model):
         related_name='archive_photos',
         verbose_name="Документ"
     )
-    image   = models.ImageField("Фото", upload_to='archive_photos/')
+    image   = models.ImageField("Фото", upload_to='archive_photos/', validators=[image_size])
     caption = models.CharField("Подпись к фото", max_length=300, blank=True)
     order   = models.IntegerField("Порядок", default=0)
 
@@ -282,7 +285,7 @@ class TimelineEvent(models.Model):
     year         = models.IntegerField("Год")
     title        = models.CharField("Заголовок", max_length=300)
     description  = models.TextField("Описание")
-    image        = models.ImageField("Фото", upload_to='timeline/', blank=True)
+    image        = models.ImageField("Фото", upload_to='timeline/', validators=[image_size], blank=True)
     is_milestone = models.BooleanField("Ключевое событие", default=False)
 
     class Meta:

@@ -426,7 +426,7 @@
 
               {% elif block.type == 'photo' %}
                 <div class="member-rich__photo {% if block.size == 'половина' %}member-rich__photo--half{% elif block.size == 'маленький' %}member-rich__photo--small{% endif %}"
-                     onclick="openMemberLb(event,'{{ block.url }}','{{ block.caption }}')">
+                     onclick="openMemberLb(event,'{{ block.url|escapejs }}','{{ block.caption|escapejs }}')">
                   <img src="{{ block.url }}" alt="{{ block.caption }}" loading="lazy">
                   {% if block.caption %}
                   <div class="member-rich__caption">{{ block.caption }}</div>
@@ -436,7 +436,7 @@
               {% elif block.type == 'media_text' %}
                 <div class="member-rich__media-text {% if block.size == 'половина' %}member-rich__media-text--half{% elif block.size == 'маленький' %}member-rich__media-text--small{% endif %}">
                   <div class="member-rich__media-img"
-                       onclick="openMemberLb(event,'{{ block.url }}','{{ block.caption }}')">
+                       onclick="openMemberLb(event,'{{ block.url|escapejs }}','{{ block.caption|escapejs }}')">
                     <img src="{{ block.url }}" alt="{{ block.caption }}" loading="lazy">
                   </div>
                   <div class="member-rich__media-copy">{{ block.content|safe }}</div>
@@ -461,8 +461,10 @@
         <div class="member-bio__section">
           <p style="color:var(--text-muted)">
             {% trans "Биография добавляется через панель управления." %}
-            <a href="/mukasan-panel/core/ensemblemember/{{ member.pk }}/change/"
+            {% if request.user.is_staff %}
+            <a href="{% url 'admin:core_ensemblemember_change' member.pk %}" target="_blank" rel="noopener"
                style="color:var(--gold)">{% trans "Редактировать →" %}</a>
+            {% endif %}
           </p>
         </div>
         {% endif %}
@@ -473,7 +475,7 @@
           <div class="member-gallery__grid">
             {% for p in photos %}
             <div class="member-gallery__item"
-                 onclick="openMemberLb(event,'{{ p.image.url }}','{{ p.caption }}{% if p.year %} ({{ p.year }}){% endif %}')">
+                 onclick="openMemberLb(event,'{{ p.image.url|escapejs }}','{{ p.caption|escapejs }}{% if p.year %} ({{ p.year }}){% endif %}')">
               <img src="{{ p.image.url }}" alt="{{ p.caption }}" loading="lazy">
               {% if p.caption or p.year %}
               <div class="member-gallery__caption">

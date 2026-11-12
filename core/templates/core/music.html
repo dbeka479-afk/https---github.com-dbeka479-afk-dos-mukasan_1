@@ -345,9 +345,11 @@ body.player-open { padding-bottom: 72px; }
       <div class="music-empty__icon">♪</div>
       <h3>{% trans "Музыкальный архив пополняется" %}</h3>
       <p>{% trans "Добавьте MP3 файлы через панель управления" %}</p>
-      <a href="/mukasan-panel/core/song/add/" class="btn btn--gold" style="margin-top:1.5rem">
+      {% if request.user.is_staff %}
+      <a href="{% url 'admin:core_song_add' %}" class="btn btn--gold" style="margin-top:1.5rem" target="_blank" rel="noopener">
         {% trans "Добавить песню →" %}
       </a>
+      {% endif %}
     </div>
     {% endif %}
   </div>

@@ -145,7 +145,9 @@
       <div class="gallery-empty__icon">◈</div>
       <h3>{% trans "Материалы скоро появятся" %}</h3>
       <p>{% trans "Фотографии и видео добавляются через панель управления" %}</p>
-      <a href="/mukasan-panel/core/photo/add/" class="btn btn--outline" style="margin-top:1.5rem">{% trans "Добавить →" %}</a>
+      {% if request.user.is_staff %}
+      <a href="{% url 'admin:core_photo_add' %}" class="btn btn--outline" style="margin-top:1.5rem" target="_blank" rel="noopener">{% trans "Добавить →" %}</a>
+      {% endif %}
     </div>
     {% endif %}
 

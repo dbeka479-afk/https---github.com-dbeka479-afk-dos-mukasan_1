@@ -55,9 +55,13 @@
 
   function setCover(el, coverSrc) {
     if (!el) return;
-    el.innerHTML = coverSrc
-      ? '<img src="' + coverSrc + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">'
-      : '♪';
+    el.textContent = coverSrc ? '' : '♪';
+    if (!coverSrc) return;
+    var img = document.createElement('img');
+    img.src = coverSrc;
+    img.alt = '';
+    img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
+    el.appendChild(img);
   }
 
   function updateTrackUI() {

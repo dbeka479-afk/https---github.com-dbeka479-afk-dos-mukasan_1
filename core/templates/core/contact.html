@@ -151,6 +151,9 @@
   box-shadow: 0 0 0 2px rgba(226,215,151,0.08);
 }
 .cf-field textarea { min-height: 140px; resize: vertical; }
+.cf-field [aria-invalid="true"] { border-color: #FFB4A0; }
+.cf-error { margin: 0; font-size: 0.8rem; line-height: 1.5; color: #FFC9B8; }
+.cf-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .cf-submit {
   display: inline-flex; align-items: center; gap: 0.5rem;
   padding: 0.9rem 2.2rem;
@@ -261,21 +264,31 @@
         <p class="contact-form-sub">{% trans "Все поля обязательны для заполнения." %}</p>
         <form method="post" action="{% url 'core:contact' %}">
           {% csrf_token %}
+          {# The browser checks below are a convenience; ContactForm repeats every one of them on the server. #}
           <div class="cf-field">
             <label for="cf-name">{% trans "Ваше имя" %}</label>
-            <input id="cf-name" type="text" name="name" placeholder="{% trans 'Иван Иванов' %}" required>
+            <input id="cf-name" type="text" name="name" value="{{ form.name.value|default:'' }}" maxlength="200" placeholder="{% trans 'Иван Иванов' %}" required{% if form.name.errors %} aria-invalid="true" aria-describedby="cf-name-error"{% endif %}>
+            {% if form.name.errors %}<p class="cf-error" id="cf-name-error">{{ form.name.errors|join:" " }}</p>{% endif %}
           </div>
           <div class="cf-field">
             <label for="cf-email">{% trans "Электронная почта" %}</label>
-            <input id="cf-email" type="email" name="email" placeholder="example@mail.com" required>
+            <input id="cf-email" type="email" name="email" value="{{ form.email.value|default:'' }}" maxlength="254" placeholder="example@mail.com" required{% if form.email.errors %} aria-invalid="true" aria-describedby="cf-email-error"{% endif %}>
+            {% if form.email.errors %}<p class="cf-error" id="cf-email-error">{{ form.email.errors|join:" " }}</p>{% endif %}
           </div>
           <div class="cf-field">
             <label for="cf-subject">{% trans "Тема" %}</label>
-            <input id="cf-subject" type="text" name="subject" placeholder="{% trans 'Предложение о сотрудничестве' %}">
+            <input id="cf-subject" type="text" name="subject" value="{{ form.subject.value|default:'' }}" maxlength="300" placeholder="{% trans 'Предложение о сотрудничестве' %}"{% if form.subject.errors %} aria-invalid="true" aria-describedby="cf-subject-error"{% endif %}>
+            {% if form.subject.errors %}<p class="cf-error" id="cf-subject-error">{{ form.subject.errors|join:" " }}</p>{% endif %}
           </div>
           <div class="cf-field">
             <label for="cf-message">{% trans "Сообщение" %}</label>
-            <textarea id="cf-message" name="message" placeholder="{% trans 'Напишите ваш вопрос или предложение...' %}" required></textarea>
+            <textarea id="cf-message" name="message" maxlength="5000" placeholder="{% trans 'Напишите ваш вопрос или предложение...' %}" required{% if form.message.errors %} aria-invalid="true" aria-describedby="cf-message-error"{% endif %}>{{ form.message.value|default:'' }}</textarea>
+            {% if form.message.errors %}<p class="cf-error" id="cf-message-error">{{ form.message.errors|join:" " }}</p>{% endif %}
+          </div>
+          {# People never see or reach this field; scripts that fill every input give themselves away. #}
+          <div class="cf-trap" aria-hidden="true">
+            <label for="cf-website">Website</label>
+            <input id="cf-website" type="text" name="website" tabindex="-1" autocomplete="off">
           </div>
           <button type="submit" class="cf-submit">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>

@@ -234,7 +234,9 @@
     <p style="color:var(--text-muted);margin-bottom:2rem">
       {% trans "Добавьте участников через панель управления" %}
     </p>
-    <a href="/mukasan-panel/core/ensemblemember/add/" class="btn btn--gold">{% trans "Добавить участника →" %}</a>
+    {% if request.user.is_staff %}
+    <a href="{% url 'admin:core_ensemblemember_add' %}" class="btn btn--gold" target="_blank" rel="noopener">{% trans "Добавить участника →" %}</a>
+    {% endif %}
   </div>
 </section>
 {% endif %}

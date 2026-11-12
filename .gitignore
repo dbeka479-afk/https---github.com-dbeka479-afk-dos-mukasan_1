@@ -11,6 +11,7 @@ env/
 
 .env
 .env.*
+.dev-secret-key
 !.env.example
 *.secret
 cleanup-recovery.zip

@@ -11,6 +11,11 @@ from modeltranslation.utils import get_translation_fields
 
 from .models import ArchiveDocument, EnsembleMember, Photo, Song, TimelineEvent
 from .article_presentation import PERSON, legacy_source_author, split_byline
+from .forms import ContactForm
+from .security import CONTACT_LIMIT, CONTACT_WINDOW, SEARCH_LIMIT, SEARCH_WINDOW, client_ip, log, rate_limit
+
+# Longest search text the archive accepts; nothing in the archive has a longer title or author.
+MAX_SEARCH_LENGTH = 100
 
 
 def home(request):
@@ -330,9 +335,10 @@ def search_archive_documents(documents, query):
     return documents.filter(pk__in=author_ids if author_query else title_ids)
 
 
+@rate_limit('search', SEARCH_LIMIT, SEARCH_WINDOW)
 @vary_on_headers('HX-Request')
 def archive(request):
-    search_query = request.GET.get('q', '').strip()
+    search_query = request.GET.get('q', '').strip()[:MAX_SEARCH_LENGTH]
     period = request.GET.get('period', '')
     year_from = request.GET.get('year')
     year_to = request.GET.get('to')
@@ -441,17 +447,20 @@ def archive_detail(request, pk):
     return render(request, 'core/archive_detail.html', context)
 
 
+@rate_limit('contact', CONTACT_LIMIT, CONTACT_WINDOW, methods=('POST',))
 def contact(request):
     success = False
-    if request.method == 'POST':
-        name    = request.POST.get('name', '').strip()
-        email   = request.POST.get('email', '').strip()
-        message = request.POST.get('message', '').strip()
-        if name and email and message:
-            success = True
+    form = ContactForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        if form.cleaned_data['website']:
+            # Looks accepted to the script that filled the hidden field, so it learns nothing.
+            log.warning('contact form: hidden field filled, treated as a bot ip=%s', client_ip(request))
+        success = True
+        form = ContactForm()
     context = {
         'page_title': _('Контакты') + ' | ' + _('Дос-Мукасан'),
         'success': success,
+        'form': form,
     }
     return render(request, 'core/contact.html', context)
 
@@ -479,10 +488,11 @@ def dashboard_callback(request, context):
     return context
 
 
+@rate_limit('search', SEARCH_LIMIT, SEARCH_WINDOW)
 @require_GET
 def archive_autocomplete(request):
     q = request.GET.get('q', '').strip()
-    if len(q) < 1:
+    if not 1 <= len(q) <= MAX_SEARCH_LENGTH:
         return JsonResponse([], safe=False)
     results = (
         search_archive_documents(ArchiveDocument.objects.all(), q)
