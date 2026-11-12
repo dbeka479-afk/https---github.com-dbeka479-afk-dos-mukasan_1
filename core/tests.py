@@ -564,8 +564,40 @@ class HomePageTests(TestCase):
                 self.assertIn(f'href="{reverse("core:history_prehistory")}" class="btn btn--outline">{button} ', html)
                 about_block = html[html.index('id="about"'):]
                 self.assertLess(about_block.index('class="vinyl-text"'), about_block.index('class="vinyl-player"'))
-                for removed in ('ticker-band', 'stat__n', 'notes-rain', 'Спустя годы, отмечая заслуги'):
+                for removed in ('ticker-band', 'stat__n', 'notes-rain'):
                     self.assertNotIn(removed, html)
+
+    def test_home_signature_names_the_research_technical_university(self):
+        for lang, university in [
+            ('ru', 'профессор кафедры физики КазНИТУ им.&nbsp;К.&nbsp;И.&nbsp;Сатпаева'),
+            ('kk', 'Қ. И. Сәтбаев атындағы ҚазҰТЗУ физика кафедрасының профессоры'),
+            ('en', 'Professor of the Department of Physics, K. I. Satpayev Kazakh National Research Technical University'),
+        ]:
+            with self.subTest(lang=lang), override(lang):
+                html = self.client.get(reverse('core:home')).content.decode()
+                self.assertIn(university, html)
+                for outdated in ('КазНТУ', 'ҚазҰТУ', 'KazNTU'):
+                    self.assertNotIn(outdated, html)
+
+    def test_home_places_the_preface_between_the_signature_and_the_prehistory_button(self):
+        for lang, author, preface, closing in [
+            ('ru', 'Сулеева Людмила Байдабековна', 'Предисловие', 'и в Алматы (2026&nbsp;г.).'),
+            ('kk', 'Сүлеева Людмила Байдабекқызы', 'Алғы сөз', 'Алматыда (2026&nbsp;ж.)'),
+            ('en', 'Lyudmila Baidabekovna Suleeva', 'Preface', 'and Almaty (2026)'),
+        ]:
+            with self.subTest(lang=lang), override(lang):
+                html = self.client.get(reverse('core:home')).content.decode()
+                heading = f'<h2 id="preface-title" class="preface__title">{preface}</h2>'
+                button = f'href="{reverse("core:history_prehistory")}" class="btn btn--outline"'
+                for part in (author, heading, closing, button):
+                    self.assertIn(part, html)
+                self.assertLess(html.index(author), html.index(heading))
+                self.assertLess(html.index(heading), html.index(closing))
+                self.assertLess(html.index(closing), html.index(button))
+
+    def test_home_preface_does_not_repeat_its_own_sentence_as_a_pull_quote(self):
+        html = self.client.get(reverse('core:home')).content.decode()
+        self.assertEqual(html.count('Он стал визитной карточкой казахстанской эстрады'), 1)
 
     def test_navigation_lists_the_six_sections_in_order(self):
         html = self.client.get(reverse('core:home')).content.decode()
@@ -574,9 +606,11 @@ class HomePageTests(TestCase):
         self.assertEqual(labels, ['Главная', 'Страницы истории', 'Состав', 'Репертуар', 'Галерея', 'Публикации'])
 
     def test_history_landing_shares_the_updated_preface(self):
-        html = self.client.get(reverse('core:history_idols')).content.decode()
-        self.assertIn('в Павлодаре, в Атырау и в Алматы.', html)
-        self.assertNotIn('композиция в Павлодаре и Атырау', html)
+        for page in ('core:home', 'core:history_idols'):
+            with self.subTest(page=page):
+                html = self.client.get(reverse(page)).content.decode()
+                self.assertIn('в Павлодаре (2008&nbsp;г.), в Атырау (2017&nbsp;г.) и в Алматы (2026&nbsp;г.).', html)
+                self.assertNotIn('композиция в Павлодаре и Атырау', html)
 
     def test_old_project_page_points_to_the_home_page_section(self):
         response = self.client.get(reverse('core:project'))
