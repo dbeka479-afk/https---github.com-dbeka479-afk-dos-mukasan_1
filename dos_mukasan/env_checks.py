@@ -42,9 +42,3 @@ def whole_number(name, value, default, lowest, highest):
     if not text.isascii() or not text.isdigit() or not lowest <= int(text) <= highest:
         raise ImproperlyConfigured(f'{name} must be a whole number from {lowest} to {highest}, got {text!r}.')
     return int(text)
-
-
-def flag(value, default):
-    if value is None or not value.strip():
-        return default
-    return value.strip().lower() not in ('0', 'false', 'no', 'off')

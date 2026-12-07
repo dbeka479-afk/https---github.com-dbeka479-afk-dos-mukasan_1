@@ -1,15 +1,12 @@
 import os
 
-from .env_checks import flag, parse_allowed_hosts, require_strong_secret_key, whole_number
+from .env_checks import parse_allowed_hosts, require_strong_secret_key, whole_number
 from .settings import *
 
 # Start-up stops here if the environment is unsafe: no key, a weak or development key, or a wildcard host.
 DEBUG = False
 SECRET_KEY = require_strong_secret_key(os.environ.get('DJANGO_SECRET_KEY'))
 ALLOWED_HOSTS = parse_allowed_hosts(os.environ.get('ALLOWED_HOSTS', 'dos-mukasan.kz,www.dos-mukasan.kz'))
-
-# The admin opens only after a one-time code. ADMIN_REQUIRE_2FA=0 is an emergency switch for the server owner.
-ADMIN_REQUIRE_2FA = flag(os.environ.get('ADMIN_REQUIRE_2FA'), True)
 
 # The hosting proxy terminates HTTPS and adds the visitor address as the last X-Forwarded-For entry.
 TRUSTED_PROXY_COUNT = whole_number('TRUSTED_PROXY_COUNT', os.environ.get('TRUSTED_PROXY_COUNT'), 1, 0, 5)

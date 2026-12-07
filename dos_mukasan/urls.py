@@ -9,14 +9,10 @@ from django.contrib.sitemaps.views import sitemap
 from django.http import HttpResponse
 from core.security import PASSWORD_RESET_LIMIT, PASSWORD_RESET_WINDOW, rate_limit
 from core.sitemaps import sitemaps
-from two_factor.admin import unpatch_admin
-from two_factor.urls import urlpatterns as tf_urlpatterns
+from unfold.sites import UnfoldAdminSite
 
-from .admin_site import SecureAdminSite
-
-# SecureAdminSite decides per request whether the one-time code is required (settings.ADMIN_REQUIRE_2FA).
-unpatch_admin()
-admin.site.__class__ = SecureAdminSite
+# The admin opens with the login and password alone.
+admin.site.__class__ = UnfoldAdminSite
 
 admin.site.site_header = "Дос-Мукасан — Управление"
 admin.site.site_title  = "Дос-Мукасан"
@@ -42,10 +38,11 @@ urlpatterns = [
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='sitemap'),
     path('robots.txt', robots_txt),
     path('i18n/', include('django.conf.urls.i18n')),
-    path('', include(tf_urlpatterns)),
 
     # Password reset by a one-time emailed link (valid for settings.PASSWORD_RESET_TIMEOUT, dead after use).
     path('account/password-reset/', password_reset, name='password_reset'),
+    # Same page under the name the admin sign-in form looks for: it then shows a "forgot password" button.
+    path('account/password-reset/', password_reset, name='admin_password_reset'),
     path('account/password-reset/sent/',
          auth_views.PasswordResetDoneView.as_view(template_name='account/password_reset_done.html'),
          name='password_reset_done'),

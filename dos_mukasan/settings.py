@@ -67,10 +67,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.sitemaps',
     'auditlog',
-    'django_otp',
-    'django_otp.plugins.otp_totp',
-    'django_otp.plugins.otp_static',
-    'two_factor',
     'axes',
     'core',
 ]
@@ -84,7 +80,6 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'core.middleware.RequestSizeLimitMiddleware',
-    'django_otp.middleware.OTPMiddleware',
     'auditlog.middleware.AuditlogMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -162,13 +157,10 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-LOGIN_URL = '/account/login/'
+LOGIN_URL = 'admin:login'
 LOGIN_REDIRECT_URL = 'core:home'
 
 # --- Sign-in protection -------------------------------------------------------
-# The server (settings_prod) turns this on: the admin then opens only after a one-time code.
-ADMIN_REQUIRE_2FA = False
-
 # How many reverse proxies stand between visitors and Django. 0 = none, so X-Forwarded-For is ignored.
 TRUSTED_PROXY_COUNT = 0
 
@@ -186,7 +178,7 @@ AXES_LOCKOUT_PARAMETERS = ['ip_address']
 AXES_RESET_ON_SUCCESS = True
 AXES_CLIENT_IP_CALLABLE = 'core.security.client_ip'
 AXES_ENABLE_ACCESS_FAILURE_LOG = True
-AXES_SENSITIVE_PARAMETERS = ['auth-password', 'token-otp_token', 'backup-otp_token']
+AXES_SENSITIVE_PARAMETERS = ['password']
 AXES_LOCKOUT_TEMPLATE = 'account/locked.html'
 AXES_ENABLE_RETRY_AFTER_HEADER = True
 AXES_VERBOSE = False

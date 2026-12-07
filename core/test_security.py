@@ -17,12 +17,10 @@ from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.forms import modelform_factory
+from django.shortcuts import resolve_url
 from django.test import Client, RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escapejs
-from django_otp import DEVICE_ID_SESSION_KEY
-from django_otp.oath import totp
-from django_otp.plugins.otp_totp.models import TOTPDevice
 from PIL import Image
 
 from core import security, validators
@@ -146,7 +144,7 @@ class ProductionSettingsTests(SimpleTestCase):
     def test_production_switches_are_locked_down(self):
         code = (
             "from django.conf import settings as s;"
-            "print('FLAGS', s.DEBUG, s.ADMIN_REQUIRE_2FA, s.SECURE_SSL_REDIRECT, s.SESSION_COOKIE_SECURE,"
+            "print('FLAGS', s.DEBUG, s.SECURE_SSL_REDIRECT, s.SESSION_COOKIE_SECURE,"
             " s.CSRF_COOKIE_SECURE, s.SESSION_COOKIE_HTTPONLY, s.SECURE_HSTS_SECONDS >= 31536000, '*' in s.ALLOWED_HOSTS);"
             "print('COOKIES', s.SESSION_COOKIE_NAME, s.CSRF_COOKIE_NAME, s.SESSION_COOKIE_SAMESITE, s.CSRF_COOKIE_HTTPONLY)"
         )
@@ -154,7 +152,7 @@ class ProductionSettingsTests(SimpleTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         lines = result.stdout.splitlines()
         flags = [line for line in lines if line.startswith('FLAGS')][-1]
-        self.assertEqual(flags, 'FLAGS False True True True True True True False')
+        self.assertEqual(flags, 'FLAGS False True True True True True False')
         cookies = [line for line in lines if line.startswith('COOKIES')][-1]
         self.assertEqual(cookies, 'COOKIES __Host-sessionid __Host-csrftoken Lax True')
 
@@ -192,122 +190,39 @@ class AdminAccessTests(TestCase):
         self.index = reverse('admin:index')
         self.staff = make_user()
 
-    def verify(self, user):
-        device = TOTPDevice.objects.create(user=user, name='default', confirmed=True)
-        session = self.client.session
-        session[DEVICE_ID_SESSION_KEY] = device.persistent_id
-        session.save()
-
     def test_anonymous_visitor_is_sent_to_the_login_page(self):
-        for required in (False, True):
-            with self.subTest(two_factor=required), override_settings(ADMIN_REQUIRE_2FA=required):
-                response = self.client.get(self.index)
-                self.assertEqual(response.status_code, 302)
-                self.assertIn('login', response['Location'])
+        response = self.client.get(self.index)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('login', response['Location'])
 
     def test_ordinary_account_cannot_open_the_admin(self):
         self.client.force_login(make_user('reader', staff=False), backend=MODEL_BACKEND)
-        for required in (False, True):
-            with self.subTest(two_factor=required), override_settings(ADMIN_REQUIRE_2FA=required):
-                self.assertEqual(self.client.get(self.index).status_code, 302)
-
-    @override_settings(ADMIN_REQUIRE_2FA=False)
-    def test_local_development_keeps_password_only_admin(self):
-        self.client.force_login(self.staff, backend=MODEL_BACKEND)
-        self.assertEqual(self.client.get(self.index).status_code, 200)
-
-    @override_settings(ADMIN_REQUIRE_2FA=True)
-    def test_password_alone_does_not_open_the_admin_and_leads_to_two_factor_setup(self):
-        self.client.force_login(self.staff, backend=MODEL_BACKEND)
-        response = self.client.get(self.index)
-        self.assertEqual(response.status_code, 302)
-        login = self.client.get(response['Location'])
-        self.assertRedirects(login, reverse('two_factor:setup'), fetch_redirect_response=False)
-
-    @override_settings(ADMIN_REQUIRE_2FA=True)
-    def test_account_with_a_device_must_pass_the_code_step_again(self):
-        TOTPDevice.objects.create(user=self.staff, name='default', confirmed=True)
-        self.client.force_login(self.staff, backend=MODEL_BACKEND)
-        login = self.client.get(self.client.get(self.index)['Location'])
-        self.assertEqual(login.status_code, 302)
-        self.assertTrue(login['Location'].startswith(settings.LOGIN_URL))
-
-    @override_settings(ADMIN_REQUIRE_2FA=True)
-    def test_staff_with_a_verified_code_gets_in(self):
-        self.client.force_login(self.staff, backend=MODEL_BACKEND)
-        self.verify(self.staff)
-        self.assertEqual(self.client.get(self.index).status_code, 200)
-
-    @override_settings(ADMIN_REQUIRE_2FA=True)
-    def test_verified_code_does_not_make_an_ordinary_account_an_admin(self):
-        reader = make_user('reader', staff=False)
-        self.client.force_login(reader, backend=MODEL_BACKEND)
-        self.verify(reader)
         self.assertEqual(self.client.get(self.index).status_code, 302)
 
-    @override_settings(ADMIN_REQUIRE_2FA=True)
-    def test_old_password_only_login_form_is_not_served(self):
-        response = self.client.get(reverse('admin:login'))
-        self.assertEqual(response.status_code, 302)
-        self.assertTrue(response['Location'].startswith(settings.LOGIN_URL))
-        posted = self.client.post(reverse('admin:login'), {'username': 'boss', 'password': GOOD_PASSWORD})
-        self.assertEqual(posted.status_code, 302)
-        self.assertNotIn('_auth_user_id', self.client.session)
+    def test_staff_signs_in_with_login_and_password_alone(self):
+        response = self.client.post(reverse('admin:login'), {
+            'username': 'boss', 'password': GOOD_PASSWORD, 'next': self.index,
+        }, REMOTE_ADDR='203.0.113.70')
+        self.assertRedirects(response, self.index, fetch_redirect_response=False)
+        self.assertEqual(self.client.get(self.index).status_code, 200)
 
-
-@override_settings(ADMIN_REQUIRE_2FA=True, TRUSTED_PROXY_COUNT=0)
-class TwoFactorSignInTests(TestCase):
-    """The whole sign-in the way a person does it: the password page, then the code from the authenticator app."""
-
-    def setUp(self):
-        cache.clear()
-        self.staff = make_user()
-        self.device = TOTPDevice.objects.create(user=self.staff, name='default', confirmed=True)
-        self.index = reverse('admin:index')
-
-    def current_code(self):
-        device = self.device
-        number = totp(device.bin_key, step=device.step, t0=device.t0, digits=device.digits, drift=device.drift)
-        return str(number).zfill(device.digits)
-
-    def enter_password(self):
-        return self.client.post(settings.LOGIN_URL, {
-            'login_view-current_step': 'auth', 'auth-username': 'boss', 'auth-password': GOOD_PASSWORD,
-        })
-
-    def enter_code(self, code):
-        return self.client.post(settings.LOGIN_URL, {'login_view-current_step': 'token', 'token-otp_token': code})
-
-    def test_correct_password_only_leads_to_the_code_question(self):
-        response = self.enter_password()
+    def test_wrong_password_keeps_the_admin_closed(self):
+        response = self.client.post(reverse('admin:login'), {
+            'username': 'boss', 'password': 'wrong-password', 'next': self.index,
+        }, REMOTE_ADDR='203.0.113.71')
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'token-otp_token')
-        self.assertNotIn('_auth_user_id', self.client.session)
-        self.assertEqual(self.client.get(self.index).status_code, 302)
-
-    def test_wrong_code_keeps_the_admin_closed(self):
-        self.enter_password()
-        wrong = str((int(self.current_code()) + 1) % 10 ** self.device.digits).zfill(self.device.digits)
-        self.assertEqual(self.enter_code(wrong).status_code, 200)
-        self.assertNotIn('_auth_user_id', self.client.session)
-        self.assertEqual(self.client.get(self.index).status_code, 302)
-
-    def test_password_and_correct_code_open_the_admin(self):
-        self.enter_password()
-        self.assertEqual(self.enter_code(self.current_code()).status_code, 302)
-        self.assertEqual(self.client.get(self.index).status_code, 200)
-
-    def test_used_code_cannot_be_replayed_from_another_browser(self):
-        self.enter_password()
-        code = self.current_code()
-        self.assertEqual(self.enter_code(code).status_code, 302)
-        self.client = Client()
-        self.enter_password()
-        self.assertEqual(self.enter_code(code).status_code, 200)
         self.assertNotIn('_auth_user_id', self.client.session)
 
+    def test_login_page_offers_the_password_reset(self):
+        self.assertContains(self.client.get(reverse('admin:login')), reverse('password_reset'))
 
-@override_settings(ADMINS=['owner@example.com'], ADMIN_REQUIRE_2FA=False, TRUSTED_PROXY_COUNT=0)
+    def test_one_time_code_pages_are_gone(self):
+        for url in ('/account/login/', '/account/two_factor/setup/', '/account/two_factor/'):
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 404)
+
+
+@override_settings(ADMINS=['owner@example.com'], TRUSTED_PROXY_COUNT=0)
 class LoginProtectionTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -317,13 +232,6 @@ class LoginProtectionTests(TestCase):
     def attempt(self, password='wrong-password', username='boss', ip='203.0.113.50', client=None):
         return (client or self.client).post(
             self.login_url, {'username': username, 'password': password, 'next': reverse('admin:index')},
-            REMOTE_ADDR=ip,
-        )
-
-    def wizard_attempt(self, password='wrong-password', ip='203.0.113.60'):
-        return self.client.post(
-            settings.LOGIN_URL,
-            {'login_view-current_step': 'auth', 'auth-username': 'boss', 'auth-password': password},
             REMOTE_ADDR=ip,
         )
 
@@ -362,13 +270,8 @@ class LoginProtectionTests(TestCase):
         self.assertEqual(locked[0].to, ['owner@example.com'])
         self.assertIn('203.0.113.50', locked[0].body)
 
-    def test_two_factor_login_page_is_locked_the_same_way(self):
-        for _ in range(settings.AXES_FAILURE_LIMIT):
-            self.wizard_attempt()
-        self.assertEqual(self.wizard_attempt(password=GOOD_PASSWORD).status_code, 429)
-
     def test_attempted_passwords_are_not_stored_with_the_attempt(self):
-        self.wizard_attempt(password='Almost-Right-Password-1')
+        self.attempt(password='Almost-Right-Password-1')
         self.attempt(password='Almost-Right-Password-2')
         stored = ' '.join(f'{a.post_data} {a.get_data}' for a in AccessAttempt.objects.all())
         self.assertTrue(AccessAttempt.objects.exists())
@@ -511,7 +414,7 @@ class CrossOriginTests(TestCase):
 
     def test_no_answer_grants_access_to_another_site(self):
         urls = [reverse('core:home'), reverse('core:archive_autocomplete') + '?q=Алатау', reverse('core:contact'),
-                settings.LOGIN_URL, '/robots.txt', '/sitemap.xml']
+                resolve_url(settings.LOGIN_URL), '/robots.txt', '/sitemap.xml']
         for url in urls:
             with self.subTest(url=url):
                 response = self.client.get(url, HTTP_ORIGIN=self.foreign)
@@ -519,7 +422,7 @@ class CrossOriginTests(TestCase):
                 self.assertEqual(self.grants(response), [])
 
     def test_permission_question_from_another_site_is_not_approved(self):
-        for url in (reverse('core:archive_autocomplete'), reverse('core:contact'), settings.LOGIN_URL):
+        for url in (reverse('core:archive_autocomplete'), reverse('core:contact'), resolve_url(settings.LOGIN_URL)):
             with self.subTest(url=url):
                 response = self.client.options(
                     url, HTTP_ORIGIN=self.foreign,
@@ -707,7 +610,6 @@ class ResponseHeaderTests(TestCase):
         for feature in ('camera=()', 'microphone=()', 'geolocation=()', 'payment=()'):
             self.assertIn(feature, response['Permissions-Policy'])
 
-    @override_settings(ADMIN_REQUIRE_2FA=False)
     def test_admin_keeps_its_own_scripts_working(self):
         self.client.force_login(make_user(), backend=MODEL_BACKEND)
         response = self.client.get(reverse('admin:index'))
@@ -736,10 +638,11 @@ class ServiceFileExposureTests(TestCase):
 
 class LoginPageTests(TestCase):
     def test_sign_in_and_reset_pages_load_nothing_from_other_sites(self):
-        for url in (settings.LOGIN_URL, reverse('password_reset'), reverse('password_reset_done')):
+        for url in (resolve_url(settings.LOGIN_URL), reverse('password_reset'), reverse('password_reset_done')):
             with self.subTest(url=url):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, 200)
                 html = response.content.decode()
                 self.assertEqual(re.findall(r'''(?:src|href)=["'](?:https?:)?//[^"']+''', html), [])
-                self.assertIn('name="robots" content="noindex', html)
+                # The admin sign-in says NONE (Django's spelling of noindex, nofollow); our own pages say noindex.
+                self.assertRegex(html, r'name="robots" content="(noindex|NONE)')

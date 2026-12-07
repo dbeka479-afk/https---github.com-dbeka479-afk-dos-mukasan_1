@@ -13,7 +13,6 @@ from django.dispatch import receiver
 from django.http import HttpResponse
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django_otp.forms import otp_verification_failed
 
 log = logging.getLogger('security')
 
@@ -120,8 +119,3 @@ def note_lockout(sender, request=None, username='', ip_address='', **kwargs):
 def note_login(sender, request, user, **kwargs):
     if user.is_staff:
         log.info('login ok user=%r ip=%s agent=%r', user.get_username(), client_ip(request), _agent(request))
-
-
-@receiver(otp_verification_failed)
-def note_failed_code(sender, user=None, **kwargs):
-    log.warning('one-time code rejected user=%r', user.get_username() if user else '')
