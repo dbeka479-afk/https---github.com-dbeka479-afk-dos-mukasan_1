@@ -3,10 +3,10 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
-from django.views.static import serve
 from django.conf.urls.i18n import i18n_patterns
 from django.contrib.sitemaps.views import sitemap
 from django.http import HttpResponse
+from core.media import serve_media
 from core.security import PASSWORD_RESET_LIMIT, PASSWORD_RESET_WINDOW, rate_limit
 from core.sitemaps import sitemaps
 from unfold.sites import UnfoldAdminSite
@@ -61,7 +61,8 @@ urlpatterns += i18n_patterns(
 )
 
 urlpatterns += [
-    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+    # Sent in parts on request, so a song can be played from any moment.
+    re_path(r'^media/(?P<path>.*)$', serve_media),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

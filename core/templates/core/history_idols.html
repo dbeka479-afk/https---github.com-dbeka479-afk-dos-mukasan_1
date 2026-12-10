@@ -18,7 +18,7 @@
   content: '';
   position: absolute; bottom: 0; left: 50%;
   transform: translateX(-50%);
-  width: 80px; height: 2px;
+  width: calc(80 * var(--u)); height: 2px;
   background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
 .idols-legend-tag {
@@ -26,7 +26,7 @@
   letter-spacing: 0.15em;
   padding: 0.6rem 1.8rem;
   border-width: 1px;
-  box-shadow: 0 0 30px rgba(226,215,151,0.15);
+  box-shadow: 0 0 calc(30 * var(--u)) rgba(226,215,151,0.15);
 }
 </style>
 {% endblock %}

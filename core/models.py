@@ -1,7 +1,9 @@
 from django.db import models
 from django.core.validators import FileExtensionValidator
 from django.utils.translation import gettext_lazy as _
+from django.core.exceptions import ValidationError
 from .article_presentation import legacy_source_author, split_byline
+from .lyrics_align import LrcError, parse_lrc
 from .validators import AUDIO_MAX_MB, PDF_MAX_MB, FileContentValidator, MaxFileSizeValidator, image_size
 
 class EnsembleMember(models.Model):
@@ -80,6 +82,12 @@ class Song(models.Model):
     year        = models.IntegerField("Год", null=True, blank=True)
     description = models.TextField("Описание", blank=True)
     lyrics      = models.TextField("Текст песни", blank=True, help_text="Показывается слушателю в плеере по кнопке с текстом песни")
+    # Строки так, как их поют в этой записи (с повторами припева, в порядке записи), со временем начала.
+    lyrics_timed = models.TextField(
+        "Текст по времени", blank=True,
+        help_text="По одной строке: [01:23.40] Текст строки. Пустая строка со временем — проигрыш без слов. "
+                  "Заполняется автоматически или кнопкой «Синхронизировать текст»; можно вставить готовый LRC. "
+                  "Пока поле пустое, в плеере показывается обычный текст песни.")
     audio_file  = models.FileField(
         "MP3 файл", upload_to='music/',
         validators=[FileExtensionValidator(allowed_extensions=['mp3', 'ogg', 'wav', 'flac', 'm4a']),
@@ -96,7 +104,34 @@ class Song(models.Model):
         ordering            = ['order', 'year']
 
     def __str__(self):
-        return f"{self.title} ({self.year})"
+        return f"{self.title} ({self.year})" if self.year else self.title
+
+    def lyric_lines(self):
+        """Непустые строки текста — именно они подсвечиваются по очереди."""
+        return [line.strip() for line in (self.lyrics or "").splitlines() if line.strip()]
+
+    def timed_lines(self):
+        """[(секунды, строка), ...] из «Текста по времени»; пусто, если поле пустое или испорчено."""
+        try:
+            entries = parse_lrc(self.lyrics_timed)
+        except LrcError:
+            return []
+        return entries if any(text for _, text in entries) else []
+
+    def timed_json(self):
+        """Текст по времени для плеера на странице «Репертуар»."""
+        import json
+        return json.dumps([[t, text] for t, text in self.timed_lines()], ensure_ascii=False)
+
+    def clean(self):
+        super().clean()
+        if (self.lyrics_timed or '').strip():
+            try:
+                entries = parse_lrc(self.lyrics_timed)
+            except LrcError as error:
+                raise ValidationError({'lyrics_timed': str(error)})
+            if not any(text for _, text in entries):
+                raise ValidationError({'lyrics_timed': 'Нет ни одной строки текста со временем.'})
 
 class Photo(models.Model):
     CATEGORIES = [
@@ -299,3 +334,126 @@ class TimelineEvent(models.Model):
 
     def __str__(self):
         return f"{self.year} — {self.title}"
+
+
+class News(models.Model):
+    STATUS_CHOICES = [
+        ('draft',     'Черновик'),
+        ('published', 'Опубликовано'),
+        ('hidden',    'Скрыто'),
+    ]
+
+    title       = models.CharField("Заголовок", max_length=300)
+    slug        = models.SlugField(
+        "URL (slug)", max_length=320, unique=True, blank=True,
+        help_text="Заполняется автоматически из заголовка. Можно изменить вручную."
+    )
+    excerpt     = models.TextField(
+        "Краткое описание (для превью)", blank=True,
+        help_text="2-3 предложения. Показывается в списке новостей и в Open Graph при публикации в соцсетях."
+    )
+    content     = models.TextField(
+        "Текст новости", blank=True,
+        help_text=(
+            "Поддерживаются теги форматирования:\n"
+            "[жирный]...[/жирный] · [курсив]...[/курсив] · [заголовок]...[/заголовок] · "
+            "[подзаголовок]...[/подзаголовок] · [абзац]...[/абзац] · [центр]...[/центр] · "
+            "[по_ширине]...[/по_ширине] · [разделитель] · [ссылка:https://...] · "
+            "[фото:1] · [фото:1 половина] · [фото_с_текстом:1]...[/фото_с_текстом]"
+        )
+    )
+
+    # Главная обложка
+    image       = models.ImageField(
+        "Обложка (загрузить фото)", upload_to='news/', validators=[image_size], blank=True,
+        help_text="Рекомендуется: 1200×630 пикселей. Показывается в списке и в соцсетях."
+    )
+    image_url   = models.URLField(
+        "Обложка (внешняя ссылка на фото)", blank=True,
+        help_text="Если фото не загружать — можно указать прямую ссылку. "
+                  "Загруженное фото важнее — внешняя ссылка используется только если нет загруженного."
+    )
+
+    # Концерт/событие (необязательные поля)
+    is_event    = models.BooleanField(
+        "Это анонс события / концерта", default=False,
+        help_text="Включи, если новость — анонс концерта или мероприятия. Появится дата и кнопка билетов."
+    )
+    event_date  = models.DateField(
+        "Дата события (концерта)", null=True, blank=True,
+        help_text="Когда состоится концерт или мероприятие."
+    )
+    event_place = models.CharField(
+        "Место проведения", max_length=300, blank=True,
+        help_text="Например: Алматы, Дворец Республики"
+    )
+    ticket_url  = models.URLField(
+        "Ссылка на покупку билетов", blank=True,
+        help_text="Ссылка на сайт продажи билетов (kassir.kz, ticketon.kz и др.). "
+                  "Откроется в новой вкладке. Встраивание не используется — просто кнопка."
+    )
+
+    # Публикация
+    status      = models.CharField(
+        "Статус", max_length=20, choices=STATUS_CHOICES, default='draft',
+        help_text="Черновик — невидим на сайте. Опубликовано — видят все. Скрыто — убрано временно."
+    )
+    published_at = models.DateTimeField(
+        "Дата публикации", null=True, blank=True,
+        help_text="Заполняется автоматически при первой публикации."
+    )
+    created_at  = models.DateTimeField("Создано", auto_now_add=True)
+    updated_at  = models.DateTimeField("Обновлено", auto_now=True)
+
+    class Meta:
+        verbose_name        = "Новость"
+        verbose_name_plural = "Новости"
+        ordering            = ['-published_at', '-created_at']
+
+    def __str__(self):
+        return self.title
+
+    def save(self, *args, **kwargs):
+        # Автогенерация slug из заголовка
+        if not self.slug:
+            from django.utils.text import slugify
+            import time
+            base = slugify(self.title, allow_unicode=True)
+            if not base:
+                base = f"news-{int(time.time())}"
+            slug = base
+            n = 1
+            while News.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base}-{n}"
+                n += 1
+            self.slug = slug
+        # Автозапись даты публикации при первой публикации
+        if self.status == 'published' and not self.published_at:
+            from django.utils import timezone
+            self.published_at = timezone.now()
+        super().save(*args, **kwargs)
+
+    @property
+    def cover_url(self):
+        """Возвращает URL обложки: загруженное фото или внешняя ссылка как запасной вариант."""
+        if self.image:
+            return self.image.url
+        return self.image_url or ''
+
+
+class NewsPhoto(models.Model):
+    """Дополнительные фотографии к новости (используются через [фото:N] в тексте)."""
+    news    = models.ForeignKey(
+        News, on_delete=models.CASCADE, related_name='photos', verbose_name="Новость"
+    )
+    image   = models.ImageField("Фото", upload_to='news/photos/', validators=[image_size])
+    caption = models.CharField("Подпись", max_length=300, blank=True)
+    order   = models.IntegerField("Порядок", default=0)
+
+    class Meta:
+        verbose_name        = "Фото к новости"
+        verbose_name_plural = "Фото к новости"
+        ordering            = ['order']
+
+    def __str__(self):
+        return f"Фото к: {self.news.title}"

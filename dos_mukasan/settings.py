@@ -286,6 +286,11 @@ UNFOLD = {
                 "collapsible": False,
                 "items": [
                     {
+                        "title": "Новости",
+                        "icon": "newspaper",
+                        "link": reverse_lazy("admin:core_news_changelist"),
+                    },
+                    {
                         "title": "Участники",
                         "icon": "group",
                         "link": reverse_lazy("admin:core_ensemblemember_changelist"),

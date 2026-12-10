@@ -16,6 +16,15 @@
   var fullPlayIcon, miniPlayIcon;
   var lyricsBtn, lyricsBarBtn, lyricsCoverEl, lyricsTitleEl, lyricsAlbumEl, lyricsTextEl;
   var isLyricsOpen = false;
+  var emptyLyricsText = '';
+  // Текст песни по строкам: { el, start, fill } — start из разметки в админке
+  var lyricLines = [];
+  var lyricsSynced = false;
+  var curLine = -2;
+  var lyricsRaf = 0;
+  var userScrollUntil = 0;
+  var scrollAnim = 0;
+  var LEAD = 0.15;   // строка загорается чуть раньше, чем её начинают петь
   var volBtn, volWrap, volPopover;
 
   var ICON_PLAY  = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>';
@@ -36,6 +45,7 @@
           album:  row.dataset.album || 'Дос-Мукасан',
           cover:  row.dataset.cover || '',
           lyrics: row.dataset.lyrics || '',
+          timed:  row.dataset.lyricsTimed || '',
           index:  i
         };
       }).filter(function (t) { return t.src; });
@@ -80,8 +90,160 @@
     if (lyricsTitleEl) lyricsTitleEl.textContent = track.title;
     if (lyricsAlbumEl) lyricsAlbumEl.textContent = track.album;
     setCover(lyricsCoverEl, track.cover);
-    if (lyricsTextEl) lyricsTextEl.textContent = track.lyrics || 'Текст песни ещё не добавлен.';
+    renderLyrics(track);
     updateActiveRows();
+  }
+
+  /* ── Текст песни: строки подсвечиваются в такт, как в Spotify ── */
+  function splitLines(text) {
+    return String(text || '').split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/);
+  }
+
+  // Текст по времени: [[секунды, "строка"], ...] в порядке записи; "" — проигрыш без слов
+  function parseTimed(raw) {
+    if (!raw) return [];
+    var data;
+    try { data = JSON.parse(raw); } catch (err) { return []; }
+    if (!Array.isArray(data)) return [];
+    var out = data.filter(function (e) {
+      return Array.isArray(e) && typeof e[0] === 'number' && isFinite(e[0]) && e[0] >= 0 && typeof e[1] === 'string';
+    }).map(function (e) { return { start: e[0], text: e[1].trim() }; });
+    out.sort(function (a, b) { return a.start - b.start; });
+    return out.some(function (e) { return e.text; }) ? out : [];
+  }
+
+  function makeLine(text, extraClass) {
+    var el = document.createElement('div');
+    el.className = 'gp-lyric' + (extraClass ? ' ' + extraClass : '');
+    // Текст во внутреннем span: заливка идёт по длинной строке подряд — сначала первый ряд, потом перенос
+    var span = document.createElement('span');
+    span.className = 'gp-lyric__text';
+    span.textContent = text;
+    el.appendChild(span);
+    lyricsTextEl.appendChild(el);
+    return el;
+  }
+
+  function renderLyrics(track) {
+    if (!lyricsTextEl) return;
+    lyricsTextEl.textContent = '';
+    lyricLines = [];
+    curLine = -2;
+    userScrollUntil = 0;
+    var timed = parseTimed(track && track.timed);
+    var rows = splitLines(track && track.lyrics);
+    var hasText = timed.length > 0 || rows.some(function (r) { return r.trim(); });
+    lyricsSynced = timed.length > 0;
+    lyricsTextEl.classList.toggle('is-synced', lyricsSynced);
+    lyricsTextEl.classList.toggle('is-empty', !hasText);
+    if (!hasText) {
+      lyricsTextEl.textContent = emptyLyricsText || 'Текст песни ещё не добавлен.';
+      return;
+    }
+    if (lyricsSynced) {
+      timed.forEach(function (e) {
+        var entry = { start: e.start, fill: 1, pause: !e.text };
+        entry.el = makeLine(e.text || '♪ ♪ ♪', entry.pause ? 'gp-lyric--pause' : '');
+        entry.el.addEventListener('click', function () { seekToLine(entry); });
+        lyricLines.push(entry);
+      });
+      // Сколько времени «прокрашивается» строка: пока её поют, но не дольше, чем до следующей
+      lyricLines.forEach(function (l, i) {
+        var next = i + 1 < lyricLines.length ? lyricLines[i + 1].start : l.start + 8;
+        var sung = Math.max(2.5, l.el.textContent.length * 0.35);
+        l.fill = Math.max(0.3, Math.min(next - l.start, sung));
+      });
+    } else {
+      rows.forEach(function (row) {
+        var line = row.trim();
+        if (!line) {
+          var gap = document.createElement('div');
+          gap.className = 'gp-lyric-gap';
+          lyricsTextEl.appendChild(gap);
+          return;
+        }
+        makeLine(line);
+      });
+    }
+    lyricsTextEl.scrollTop = 0;
+  }
+
+  function seekToLine(entry) {
+    if (!audio || !audio.src) return;
+    audio.currentTime = entry.start;
+    userScrollUntil = 0;
+    if (audio.paused) togglePlay();
+    syncLyrics(true);
+    startLyricsLoop();
+  }
+
+  function stopScrollAnim() {
+    if (scrollAnim) { cancelAnimationFrame(scrollAnim); scrollAnim = 0; }
+  }
+
+  // Своя плавная прокрутка: её можно оборвать. Встроенную smooth Chrome докручивает
+  // даже после мгновенного перехода, и строка уезжает мимо центра.
+  function scrollToLine(idx, instant) {
+    if (!lyricsTextEl || Date.now() < userScrollUntil) return;
+    var top = 0;
+    if (idx >= 0 && lyricLines[idx]) {
+      var el = lyricLines[idx].el;
+      top = el.offsetTop - lyricsTextEl.clientHeight / 2 + el.offsetHeight / 2;
+    }
+    top = Math.max(0, Math.min(top, lyricsTextEl.scrollHeight - lyricsTextEl.clientHeight));
+    stopScrollAnim();
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var from = lyricsTextEl.scrollTop, dist = top - from;
+    if (instant || reduce || Math.abs(dist) < 1) { lyricsTextEl.scrollTop = top; return; }
+    var t0 = performance.now(), dur = 550;
+    var step = function (now) {
+      var k = Math.min(1, (now - t0) / dur);
+      k = 1 - Math.pow(1 - k, 3);
+      lyricsTextEl.scrollTop = from + dist * k;
+      scrollAnim = k < 1 ? requestAnimationFrame(step) : 0;
+    };
+    scrollAnim = requestAnimationFrame(step);
+  }
+
+  function syncLyrics(force) {
+    if (!lyricsSynced || !audio || !lyricLines.length) return;
+    var t = audio.currentTime + LEAD;
+    var idx = -1;
+    for (var i = 0; i < lyricLines.length; i++) {
+      if (lyricLines[i].start <= t) idx = i; else break;
+    }
+    if (idx !== curLine || force) {
+      // Плавно — только переход к соседней строке; перемотку показываем сразу,
+      // иначе плавная и мгновенная прокрутки складываются и строка уезжает мимо центра.
+      var jump = force || audio.seeking || Math.abs(idx - curLine) > 1;
+      lyricLines.forEach(function (l, i) {
+        l.el.classList.toggle('is-past', i < idx);
+        l.el.classList.toggle('is-current', i === idx);
+      });
+      curLine = idx;
+      scrollToLine(idx, jump);
+    }
+    if (idx >= 0) {
+      var l = lyricLines[idx];
+      var p = Math.max(0, Math.min(1, (t - l.start) / l.fill));
+      // от -6% до 106%, чтобы края градиента не были видны в начале и в конце
+      l.el.style.setProperty('--fill', (-6 + p * 112).toFixed(1) + '%');
+    }
+  }
+
+  function lyricsVisible() {
+    return isLyricsOpen && fullPanel && fullPanel.classList.contains('open');
+  }
+
+  function lyricsLoop() {
+    lyricsRaf = 0;
+    if (!lyricsSynced || !lyricsVisible() || !audio) return;
+    syncLyrics(false);
+    if (!audio.paused) lyricsRaf = requestAnimationFrame(lyricsLoop);
+  }
+
+  function startLyricsLoop() {
+    if (!lyricsRaf && lyricsSynced && lyricsVisible()) lyricsRaf = requestAnimationFrame(lyricsLoop);
   }
 
   function updateProgress() {
@@ -179,6 +341,7 @@
   function openFull() {
     if (currentIdx < 0 || !fullPanel) return;
     fullPanel.classList.add('open');
+    if (isLyricsOpen) { syncLyrics(true); startLyricsLoop(); }
   }
 
   function closeFull() {
@@ -190,6 +353,11 @@
     if (fullPanel) fullPanel.classList.toggle('lyrics-mode', on);
     if (lyricsBtn) lyricsBtn.classList.toggle('active', on);
     if (lyricsBarBtn) lyricsBarBtn.classList.toggle('active', on);
+    if (on) {
+      userScrollUntil = 0;
+      syncLyrics(true);
+      startLyricsLoop();
+    }
   }
 
   function toggleLyrics() {
@@ -281,6 +449,13 @@
     lyricsTitleEl = document.getElementById('gpLyricsTitle');
     lyricsAlbumEl = document.getElementById('gpLyricsAlbum');
     lyricsTextEl  = document.getElementById('gpLyricsText');
+    if (lyricsTextEl) {
+      emptyLyricsText = lyricsTextEl.textContent.trim();
+      // Человек сам листает текст — не мешаем ему несколько секунд
+      var holdScroll = function () { userScrollUntil = Date.now() + 3500; stopScrollAnim(); };
+      lyricsTextEl.addEventListener('wheel', holdScroll, { passive: true });
+      lyricsTextEl.addEventListener('touchmove', holdScroll, { passive: true });
+    }
 
     volBtn     = document.getElementById('gpVolBtn');
     volWrap    = document.getElementById('gpVolWrap');
@@ -306,6 +481,8 @@
     });
 
     audio.addEventListener('timeupdate', updateProgress);
+    audio.addEventListener('play', startLyricsLoop);
+    audio.addEventListener('seeked', function () { syncLyrics(true); startLyricsLoop(); });
     audio.addEventListener('ended', nextTrack);
     audio.addEventListener('loadedmetadata', function () {
       if (timeEl) timeEl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);

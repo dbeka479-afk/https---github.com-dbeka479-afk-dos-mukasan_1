@@ -74,7 +74,7 @@
 .member-hero__badge {
   font-size: 0.62rem; font-weight: 700;
   letter-spacing: 0.15em; text-transform: uppercase;
-  padding: 0.3rem 0.8rem; border-radius: 100px;
+  padding: 0.3rem 0.8rem; border-radius: calc(100 * var(--u));
 }
 .member-hero__badge--gold {
   background: rgba(226,215,151,0.2);
@@ -103,7 +103,7 @@
 }
 
 .member-layout {
-  max-width: 760px;
+  max-width: calc(760 * var(--u));
   margin: 0 auto;
 }
 
@@ -188,7 +188,7 @@
 .member-rich__photo {
   margin: 2rem 0;
   border: 1px solid var(--border-light);
-  border-radius: 12px;
+  border-radius: calc(12 * var(--u));
   overflow: hidden;
   cursor: pointer;
 }
@@ -197,7 +197,7 @@
   margin: 2rem auto;
 }
 .member-rich__photo--small {
-  max-width: 300px;
+  max-width: calc(300 * var(--u));
   margin: 2rem auto;
 }
 .member-rich__photo img {
@@ -214,20 +214,20 @@
 }
 .member-rich__media-text {
   display: grid;
-  grid-template-columns: minmax(180px, 34%) 1fr;
+  grid-template-columns: minmax(calc(180 * var(--u)), 34%) 1fr;
   gap: 1.35rem;
   align-items: start;
   margin: 1.8rem 0;
 }
 .member-rich__media-text--half {
-  grid-template-columns: minmax(220px, 42%) 1fr;
+  grid-template-columns: minmax(calc(220 * var(--u)), 42%) 1fr;
 }
 .member-rich__media-text--small {
-  grid-template-columns: minmax(140px, 26%) 1fr;
+  grid-template-columns: minmax(calc(140 * var(--u)), 26%) 1fr;
 }
 .member-rich__media-img {
   border: 1px solid var(--border-light);
-  border-radius: 8px;
+  border-radius: calc(8 * var(--u));
   overflow: hidden;
   cursor: pointer;
 }
@@ -246,7 +246,7 @@
   color: var(--gold);
   text-decoration: none;
   border: 1px solid rgba(226,215,151,0.25);
-  border-radius: 100px;
+  border-radius: calc(100 * var(--u));
   padding: 0.4rem 1rem;
   margin: 0.5rem 0;
 }
@@ -264,17 +264,17 @@
 
 .member-gallery__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(160 * var(--u)), 1fr));
   gap: 0.8rem; margin-top: 1.5rem;
 }
 .member-gallery__item {
-  border-radius: 10px; overflow: hidden;
+  border-radius: calc(10 * var(--u)); overflow: hidden;
   cursor: pointer; border: 1px solid var(--border-light);
   transition: all 0.3s; aspect-ratio: 3/4;
 }
 .member-gallery__item:hover {
   border-color: var(--gold);
-  box-shadow: 0 0 20px rgba(226,215,151,0.2);
+  box-shadow: 0 0 calc(20 * var(--u)) rgba(226,215,151,0.2);
 }
 .member-gallery__item img {
   width: 100%; height: 100%;
@@ -296,7 +296,7 @@
   display: block; text-decoration: none; color: inherit;
   background: rgba(255,255,255,0.03);
   border: 1px solid var(--border-light);
-  border-radius: 12px; overflow: hidden;
+  border-radius: calc(12 * var(--u)); overflow: hidden;
   transition: all 0.3s;
 }
 .other-card:hover {
@@ -333,7 +333,7 @@
 #memberLb.open { display: flex; }
 #memberLbImg {
   max-height: 88vh; max-width: 90vw;
-  border-radius: 10px; object-fit: contain;
+  border-radius: calc(10 * var(--u)); object-fit: contain;
 }
 #memberLbCaption { color: rgba(255,255,255,0.5); font-size: 0.85rem; text-align: center; }
 #memberLbClose {

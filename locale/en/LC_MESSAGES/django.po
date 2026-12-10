@@ -5280,3 +5280,60 @@ msgstr ""
 
 msgid "Это не PDF-файл: содержимое не начинается как PDF."
 msgstr "This is not a PDF file: the content does not start like a PDF."
+
+msgid "Анонс концерта"
+msgstr "Concert announcement"
+
+msgid "Анонсы концертов, события и обновления"
+msgstr "Concert announcements, events and updates"
+
+msgid "Билеты"
+msgstr "Tickets"
+
+msgid "Все новости"
+msgstr "All news"
+
+msgid "Дата концерта"
+msgstr "Concert date"
+
+msgid "Другие новости"
+msgstr "More news"
+
+msgid "Закрыть уведомление"
+msgstr "Close notification"
+
+msgid "Концерт"
+msgstr "Concert"
+
+msgid "Купить билеты"
+msgstr "Buy tickets"
+
+msgid "Место"
+msgstr "Venue"
+
+msgid "Новостей пока нет. Следите за обновлениями!"
+msgstr "No news yet. Stay tuned!"
+
+msgid "Новости"
+msgstr "News"
+
+msgid "Новость"
+msgstr "News"
+
+msgid "О новости"
+msgstr "About this news"
+
+msgid "Откроется в новой вкладке"
+msgstr "Opens in a new tab"
+
+msgid "Откроется на сайте продажи билетов в новой вкладке"
+msgstr "Opens on the ticket website in a new tab"
+
+msgid "Поделиться"
+msgstr "Share"
+
+msgid "Событие"
+msgstr "Event"
+
+msgid "Читать"
+msgstr "Read"

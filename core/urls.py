@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path, re_path
 from django.views.generic.base import RedirectView
 from . import views
 
@@ -24,6 +24,8 @@ urlpatterns = [
     path('members/<int:pk>/',           views.member_detail,         name='member_detail'),
     path('gallery/',                    views.gallery,               name='gallery'),
     path('music/',                      views.music,                 name='music'),
+    path('news/',                       views.news_list,             name='news_list'),
+    re_path(r'^news/(?P<slug>[\w-]+)/$', views.news_detail,          name='news_detail'),
     path('archive/',                    views.archive,               name='archive'),
     path('archive/<int:pk>/',           views.archive_detail,        name='archive_detail'),
     path('contact/',                    views.contact,               name='contact'),

@@ -9,7 +9,7 @@ from django.views.decorators.http import require_GET
 from django.views.decorators.vary import vary_on_headers
 from modeltranslation.utils import get_translation_fields
 
-from .models import ArchiveDocument, EnsembleMember, Photo, Song, TimelineEvent
+from .models import ArchiveDocument, EnsembleMember, News, Photo, Song, TimelineEvent
 from .article_presentation import PERSON, legacy_source_author, split_byline
 from .forms import ContactForm
 from .security import CONTACT_LIMIT, CONTACT_WINDOW, SEARCH_LIMIT, SEARCH_WINDOW, client_ip, log, rate_limit
@@ -21,6 +21,7 @@ MAX_SEARCH_LENGTH = 100
 def home(request):
     context = {
         'page_title': _('Дос-Мукасан — Легенда казахской музыки'),
+        'latest_news': News.objects.filter(status='published').order_by('-published_at', '-created_at').first(),
     }
     return render(request, 'core/home.html', context)
 
@@ -508,3 +509,28 @@ def archive_autocomplete(request):
         for r in results
     ]
     return JsonResponse(data, safe=False)
+
+def news_list(request):
+    articles = News.objects.filter(status='published').order_by('-published_at', '-created_at')
+    context = {
+        'articles': articles,
+        'page_title': _('Новости') + ' | ' + _('Дос-Мукасан'),
+    }
+    return render(request, 'core/news_list.html', context)
+
+
+def news_detail(request, slug):
+    article = get_object_or_404(News, slug=slug, status='published')
+    photos = article.photos.all()
+    content_blocks = parse_formatted_text(article.content, photos)
+    photos_in_text = {b['url'] for b in content_blocks if b['type'] in ('photo', 'media_text')}
+    remaining_photos = [p for p in photos if p.image.url not in photos_in_text]
+    related = News.objects.filter(status='published').exclude(pk=article.pk).order_by('-published_at')[:3]
+    context = {
+        'article': article,
+        'content_blocks': content_blocks,
+        'remaining_photos': remaining_photos,
+        'related': related,
+        'page_title': f'{article.title} | Дос-Мукасан',
+    }
+    return render(request, 'core/news_detail.html', context)

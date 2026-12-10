@@ -37,7 +37,7 @@
   display: flex; align-items: center; gap: 1.2rem;
   padding: 0.9rem 1rem;
   border-bottom: 1px solid rgba(255,255,255,0.05);
-  border-radius: 10px;
+  border-radius: calc(10 * var(--u));
   transition: background 0.2s;
   cursor: pointer;
 }
@@ -45,7 +45,7 @@
 .track-row:last-child { border-bottom: none; }
 
 .track-num {
-  width: 36px; height: 36px; border-radius: 50%;
+  width: calc(36 * var(--u)); height: calc(36 * var(--u)); border-radius: 50%;
   background: rgba(255,255,255,0.04);
   border: 1px solid rgba(255,255,255,0.08);
   display: flex; align-items: center; justify-content: center;
@@ -83,7 +83,7 @@
   flex-shrink: 0;
   transition: height 0.2s;
 }
-.bp-progress-top:hover { height: 5px; }
+.bp-progress-top:hover { height: calc(5 * var(--u)); }
 
 .bp-progress-top__fill {
   height: 100%;
@@ -98,13 +98,13 @@
   position: absolute;
   top: 50%; right: calc(100% - var(--pct, 0%));
   transform: translate(50%, -50%);
-  width: 12px; height: 12px;
+  width: calc(12 * var(--u)); height: calc(12 * var(--u));
   border-radius: 50%;
   background: var(--gold);
   opacity: 0;
   transition: opacity 0.2s;
   pointer-events: none;
-  box-shadow: 0 0 8px rgba(226,215,151,0.6);
+  box-shadow: 0 0 calc(8 * var(--u)) rgba(226,215,151,0.6);
 }
 .bp-progress-top:hover .bp-progress-top__thumb { opacity: 1; }
 
@@ -113,7 +113,7 @@
   align-items: center;
   padding: 0.7rem 2rem;
   gap: 0;
-  height: 64px;
+  height: calc(64 * var(--u));
 }
 
 .bp-left {
@@ -124,8 +124,8 @@
   min-width: 0;
 }
 .bp-cover {
-  width: 42px; height: 42px;
-  border-radius: 6px;
+  width: calc(42 * var(--u)); height: calc(42 * var(--u));
+  border-radius: calc(6 * var(--u));
   background: var(--bg-3);
   overflow: hidden;
   flex-shrink: 0;
@@ -139,13 +139,13 @@
   font-size: 0.85rem; font-weight: 600;
   color: var(--text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  max-width: 200px;
+  max-width: calc(200 * var(--u));
 }
 .bp-album {
   font-size: 0.72rem; color: var(--text-muted);
   margin-top: 1px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  max-width: 200px;
+  max-width: calc(200 * var(--u));
 }
 
 .bp-center {
@@ -161,7 +161,7 @@
   background: none; border: none;
   color: rgba(255,255,255,0.45);
   cursor: pointer;
-  width: 36px; height: 36px;
+  width: calc(36 * var(--u)); height: calc(36 * var(--u));
   display: flex; align-items: center; justify-content: center;
   border-radius: 50%;
   transition: color 0.2s, background 0.2s;
@@ -174,7 +174,7 @@
 .bp-ctrl.active { color: var(--gold); }
 
 .bp-ctrl--play {
-  width: 40px; height: 40px;
+  width: calc(40 * var(--u)); height: calc(40 * var(--u));
   background: var(--gold);
   color: #000;
   font-size: 1rem;
@@ -187,10 +187,10 @@
 }
 
 .bp-ctrl svg {
-  width: 18px; height: 18px;
+  width: calc(18 * var(--u)); height: calc(18 * var(--u));
   fill: currentColor;
 }
-.bp-ctrl--play svg { width: 16px; height: 16px; }
+.bp-ctrl--play svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
 
 .bp-right {
   display: flex;
@@ -203,7 +203,7 @@
   font-size: 0.72rem;
   color: var(--text-dim);
   white-space: nowrap;
-  min-width: 80px;
+  min-width: calc(80 * var(--u));
   text-align: right;
 }
 
@@ -214,7 +214,7 @@
   background: none; border: none;
   color: rgba(255,255,255,0.45);
   cursor: pointer; font-size: 1rem;
-  width: 32px; height: 32px;
+  width: calc(32 * var(--u)); height: calc(32 * var(--u));
   display: flex; align-items: center; justify-content: center;
   border-radius: 50%; transition: color 0.2s, background 0.2s;
 }
@@ -223,17 +223,17 @@
 .bp-vol-slider {
   -webkit-appearance: none;
   appearance: none;
-  width: 80px; height: 3px;
+  width: calc(80 * var(--u)); height: 3px;
   background: rgba(255,255,255,0.15);
   border-radius: 2px;
   outline: none;
   cursor: pointer;
   transition: height 0.2s;
 }
-.bp-vol-slider:hover { height: 4px; }
+.bp-vol-slider:hover { height: calc(4 * var(--u)); }
 .bp-vol-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 12px; height: 12px;
+  width: calc(12 * var(--u)); height: calc(12 * var(--u));
   border-radius: 50%;
   background: #fff;
   cursor: pointer;
@@ -244,23 +244,23 @@
   transform: scale(1.2);
 }
 .bp-vol-slider::-moz-range-thumb {
-  width: 12px; height: 12px;
+  width: calc(12 * var(--u)); height: calc(12 * var(--u));
   border-radius: 50%; border: none;
   background: #fff; cursor: pointer;
 }
 
-body.player-open { padding-bottom: 72px; }
+body.player-open { padding-bottom: calc(72 * var(--u)); }
 
 @media (max-width: 768px) {
   .bp-row { padding: 0.7rem 1rem; }
-  .bp-title, .bp-album { max-width: 120px; }
+  .bp-title, .bp-album { max-width: calc(120 * var(--u)); }
   .bp-times { display: none; }
-  .bp-vol-slider { width: 60px; }
+  .bp-vol-slider { width: calc(60 * var(--u)); }
   .bp-center { gap: 0.1rem; }
 }
 
 .bp-progress {
-  flex: 1; max-width: 300px;
+  flex: 1; max-width: calc(300 * var(--u));
   display: flex; flex-direction: column; gap: 0.3rem;
 }
 .bp-bar {
@@ -282,11 +282,11 @@ body.player-open { padding-bottom: 72px; }
 }
 .bp-volume-icon { font-size: 0.9rem; color: var(--text-muted); cursor: pointer; }
 .bp-volume input[type=range] {
-  width: 80px; height: 3px; appearance: none;
+  width: calc(80 * var(--u)); height: 3px; appearance: none;
   background: var(--bg-3); border-radius: 2px; cursor: pointer;
 }
 .bp-volume input[type=range]::-webkit-slider-thumb {
-  appearance: none; width: 11px; height: 11px;
+  appearance: none; width: calc(11 * var(--u)); height: calc(11 * var(--u));
   border-radius: 50%; background: var(--gold);
 }
 
@@ -324,6 +324,7 @@ body.player-open { padding-bottom: 72px; }
            data-album="{% if song.author %}{{ song.author }}{% else %}Дос-Мукасан{% endif %}"
            data-cover="{% if song.cover_image %}{{ song.cover_image.url }}{% endif %}"
            data-lyrics="{{ song.lyrics|default:'' }}"
+           data-lyrics-timed="{{ song.timed_json }}"
            onclick="playTrack(this)">
         <div class="track-num">{{ forloop.counter|stringformat:"02d" }}</div>
         <div class="track-info">
