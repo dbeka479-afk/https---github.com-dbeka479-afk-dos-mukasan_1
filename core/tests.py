@@ -532,21 +532,23 @@ class HistoryLanguageTests(TestCase):
                     self.assertEqual(response.status_code, 200)
                     self.assertContains(response, f'lang="{lang}"')
 
-    def test_recompiling_catalogues_preserves_full_chapter_translations(self):
-        import create_locale
-
+    def test_compiling_catalogues_keeps_every_translation(self):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
+            originals = {}
             for lang in ('kk', 'en'):
-                folder = base / 'locale' / lang / 'LC_MESSAGES'
+                folder = base / lang / 'LC_MESSAGES'
                 folder.mkdir(parents=True)
                 original = Path(settings.BASE_DIR) / 'locale' / lang / 'LC_MESSAGES/django.po'
                 (folder / 'django.po').write_bytes(original.read_bytes())
-                before = {entry.msgid: entry.msgstr for entry in polib.pofile(str(original))}
-                with patch.object(create_locale, 'BASE_DIR', base), patch('builtins.print'):
-                    create_locale.create_po(lang, create_locale.TRANSLATIONS[lang])
-                after = {entry.msgid: entry.msgstr for entry in polib.pofile(str(folder / 'django.po'))}
-                self.assertEqual(before, after)
+                originals[lang] = {e.msgid: e.msgstr for e in polib.pofile(str(original)).translated_entries()}
+            with self.settings(LOCALE_PATHS=[base]):
+                call_command('compile_translations', stdout=io.StringIO())
+            for lang, before in originals.items():
+                compiled = {e.msgid: e.msgstr for e in polib.mofile(str(base / lang / 'LC_MESSAGES/django.mo'))}
+                self.assertTrue(before)
+                for msgid, msgstr in before.items():
+                    self.assertEqual(compiled.get(msgid), msgstr)
 
 
 class HomePageTests(TestCase):
